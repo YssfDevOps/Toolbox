@@ -10,6 +10,7 @@ Ningún dato del usuario sale del PC.
 
 ## Equipo del usuario
 - PC: Windows 11, Ryzen 7 7800X3D (el usuario escribió "7780X3D", que no existe; se asume el 7800X3D), 32 GB de RAM, RTX 5070 Ti (16 GB de VRAM).
+- Smart App Control: el usuario lo desactivó el 2026-12-10 porque bloqueaba compilar y ejecutar programas sin firma. Defender sigue activo.
 - Móvil: iPhone 16 Pro. Solo interviene como cliente de la app oficial LocalSend. No se desarrolla app de iOS.
 
 ## Repositorios (3)
