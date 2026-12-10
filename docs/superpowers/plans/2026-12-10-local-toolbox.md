@@ -2,11 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Una app de escritorio para Windows 11 que convierte archivos, descarga vídeos, edita PDF e intercambia archivos con el iPhone, procesándolo todo en el PC.
+**Goal:** Una app de escritorio para Windows 11 que convierte archivos, descarga vídeos, edita PDF, intercambia archivos con el iPhone y ofrece una colección de utilidades, procesándolo todo en el PC.
 
-**Architecture:** Tauri 2 con backend Rust y una cola de trabajos. Cada motor es un programa externo fijado por SHA-256, que se lanza con argumentos en lista y dentro de un Job Object de Windows. Stirling-PDF es un servidor local que solo arranca cuando se usa PDF. LocalSend se implementa en Rust dentro de la app.
+**Architecture:** Tauri 2 con backend Rust y una cola de trabajos. Cada motor es un programa externo fijado por SHA-256, que se lanza con argumentos en lista y dentro de un Job Object de Windows. Stirling-PDF es un servidor local que solo arranca cuando se usa PDF. LocalSend se implementa en Rust dentro de la app. Utilidades es una copia fijada de OpenJellyKit, servida desde la propia app en una vista aislada y sin acceso al backend.
 
-**Tech Stack:** Rust estable (MSVC), Tauri 2, tokio, reqwest y axum con rustls, rcgen; React, TypeScript, Vite, Vitest, pdfjs-dist.
+**Tech Stack:** Rust estable (MSVC), Tauri 2, tokio, reqwest y axum con rustls, rcgen; React, TypeScript, Vite, Vitest, pdfjs-dist; OpenJellyKit (Next.js, exportación estática) compilado con pnpm 11.
 
 **Spec:** `docs/design.md` y `docs/vision.md`.
 
@@ -23,6 +23,8 @@
 - Nunca se sobrescribe un archivo existente; el resultado lleva sufijo.
 - Temporales en una carpeta privada, borrados al terminar cada trabajo y al cerrar la app.
 - Sin cookies del navegador por defecto en Descargar. No se elude DRM.
+- Utilidades no puede llamar al backend de la app ni hacer peticiones fuera de su propio origen.
+- No se usa el código, el nombre ni la marca de jellykit.site.
 - Al final de cada hito la app compila, pasa sus pruebas y se puede usar.
 - Trabajo en la rama `feat/local-toolbox`, con un commit por tarea. Sin push salvo petición expresa.
 
@@ -33,6 +35,7 @@
 3. Arrancar sin internet, o actualizar yt-dlp durante una descarga: la app abre y la descarga no se rompe (tarea 8).
 4. PDF dañado o con contraseña: mensaje comprensible y ningún archivo de salida vacío (tarea 11).
 5. Un dispositivo de la red envía un nombre como `..\..\x.exe` o `CON`: se guarda saneado dentro de la carpeta elegida (tarea 15).
+6. Una herramienta de Utilidades intenta llamar a la app o abrir una conexión externa: la llamada no existe y la conexión se bloquea (tareas 17 y 18).
 
 ## Decisiones tomadas al contrastar el diseño con los motores actuales
 
@@ -47,6 +50,9 @@
 | LibreOffice | Solo en Convertir, para formatos que pandoc no cubre | El diseño lo pide "donde haga falta" |
 | ffmpeg | Compilación "essentials" 9.1 de gyan.dev | Versión con URL estable; las de BtbN cambian bajo la misma URL `latest` |
 | YouTube | Se incluye Deno, con red bloqueada | yt-dlp necesita un motor de JavaScript para YouTube |
+| Utilidades | Submódulo de git `third_party/openjellykit` fijado al commit `24202e246a3b` (7 dic 2026) | El diseño pide una copia fijada; un submódulo fija el commit sin meter 6 187 archivos en el historial |
+| CSP de Utilidades | La aplica la app al servir cada archivo, copiada de su `vercel.json` | En el sitio compilado la CSP no está en los HTML: la pone Vercel como cabecera |
+| Telemetría al compilar Utilidades | `NEXT_TELEMETRY_DISABLED=1` y sin variables `VERCEL*` ni `SENTRY*` | Next.js envía datos anónimos al compilar; la analítica y los informes de errores solo se activan en Vercel |
 | Ubicación de motores | `%LOCALAPPDATA%\LocalToolbox\engines` | Ruta fija para las reglas del firewall y actualizable sin ser administrador |
 
 ## Estructura de archivos
@@ -67,7 +73,11 @@ src-tauri/src/
 src/
   App.tsx api.ts              pestañas; llamadas tipadas al backend
   components/{DropZone,JobList,OutputPicker}.tsx
-  tabs/{Convert,Download,Pdf,Send,Settings}.tsx
+  tabs/{Convert,Download,Pdf,Send,Settings,Utilities}.tsx
+third_party/openjellykit/     submódulo fijado (Utilidades)
+scripts/build-utilities.mjs   compila Utilidades sin telemetría
+scripts/audit-utilities.mjs   pruebas de OpenJellyKit con proxy que bloquea la red
+src-tauri/src/utilities.rs    sirve Utilidades con su CSP, aislado del backend
   pdf/{PageGrid,RedactCanvas,compare}.ts(x)
 ```
 
@@ -287,3 +297,36 @@ Imágenes (ImageMagick): jpg, png, webp, avif, heic (solo lectura), tiff, bmp, g
 - [ ] Probar en ambos sentidos con `LocalSend-CLI` 1.19.0 oficial, fijado en el manifiesto solo para desarrollo. Si no puede convivir con la app en el mismo PC, anotarlo como no comprobado.
 - [ ] **Necesita al usuario:** repetir `firewall.ps1` y probar con el iPhone real: enviar una foto, recibir un vídeo, rechazar un envío. Si no funciona y no tiene arreglo razonable, consultar el plan B del diseño.
 - [ ] Todas las pruebas, `check-network.ps1` y el instalador terminan bien. Commit.
+
+---
+
+## Hito 4: Utilidades
+
+Se puede adelantar a después del hito 1 si el usuario lo prefiere: solo depende del esqueleto de la app.
+
+### Task 17: OpenJellyKit fijado, compilado y servido por la app
+
+**Files:** Create: `.gitmodules`, `third_party/openjellykit` (submódulo), `scripts/build-utilities.mjs`, `src-tauri/src/utilities.rs`, `src/tabs/Utilities.tsx`; Modify: `THIRD_PARTY.md`, `src-tauri/tauri.conf.json`, `src/App.tsx`; Test: `src-tauri/src/utilities.rs`, `src/tabs/Utilities.test.tsx`.
+
+**Interfaces — Produces:**
+- `utilities::resolve(root: &Path, url_path: &str) -> Option<PathBuf>`: `/a/b/` → `a/b/index.html`; nunca sale de `root`
+- `utilities::headers() -> Vec<(&'static str, String)>`: CSP y Permissions-Policy leídas de su `vercel.json` al compilar
+- Esquema propio `utilidades://` (en WebView2, `http://utilidades.localhost`), servido por `register_asynchronous_uri_scheme_protocol`
+
+- [ ] Añadir el submódulo en el commit `24202e246a3bf329010ad590ae30c0d413a8446b`. Comprobar que `vendor/xlsx-0.20.3.tgz` coincide con el publicado por SheetJS.
+- [ ] `build-utilities.mjs`: `pnpm install --frozen-lockfile` y `pnpm build` con `NEXT_TELEMETRY_DISABLED=1` y un entorno sin `VERCEL*`, `SENTRY*` ni `NEXT_PUBLIC_*`. Falla si `out/` contiene `_vercel/insights`, el DSN de Sentry o archivos `.map`. El resultado se copia a `%LOCALAPPDATA%\LocalToolbox\utilities`.
+- [ ] Pruebas en rojo: `resolve_maps_folders_to_index_html`; `resolve_rejects_traversal` (`/../settings.json`, `/%2e%2e/`, `/C:/`); `unknown_path_gives_404_page`; `every_response_carries_the_csp`.
+- [ ] Implementar. Utilidades va en una vista web propia, con su propio origen y sin ninguna capacidad de Tauri, así que no puede llamar al backend. Si el registro del service worker falla en ese esquema, no importa: los archivos ya están en el PC.
+- [ ] Prueba en la app: `window.__TAURI_INTERNALS__` no existe dentro de Utilidades; los enlaces externos (GitHub, créditos) se abren en el navegador del sistema solo tras un clic, nunca dentro de la vista.
+- [ ] Decisión sobre duplicados: las herramientas de PDF y conversión de OpenJellyKit se mantienen visibles, porque trabajan en el navegador y no sustituyen a los motores nativos. La pestaña PDF enlaza a las que el motor nativo no cubre, como Comparar visual. Commit.
+
+### Task 18: Auditoría de red y de funcionamiento de Utilidades
+
+**Files:** Create: `scripts/audit-utilities.mjs`, `scripts/deny-proxy.mjs`, `docs/utilities-audit.md`; Modify: `scripts/check-network.ps1`.
+
+- [ ] `audit-utilities.mjs` lanza las pruebas de OpenJellyKit (smoke de las 870 rutas, pruebas por herramienta y modo sin conexión) en Edge, el mismo motor que WebView2. Todo el tráfico que no va a localhost pasa por `deny-proxy.mjs`, que lo registra y lo rechaza. Falla si el registro no está vacío.
+- [ ] `check-network.ps1` añade una pasada por Utilidades dentro de la app: recorre todas las rutas con la CSP real y anota cualquier petición que no sea a `utilidades.localhost`. Los procesos de WebView2 son compartidos con otras apps de Windows, así que aquí no hay regla de firewall: la barrera es la CSP más esta prueba.
+- [ ] `docs/utilities-audit.md` recoge el commit, las licencias, las vulnerabilidades conocidas, las pruebas que pasan y fallan, y las conexiones registradas.
+- [ ] Inventario de huecos frente a las 12 categorías de jellykit.site, con lo que falta. Se evalúan como herramientas propias el editor LaTeX y el área de pruebas HTML/JavaScript; esta última se descarta si exige permitir conexiones externas.
+- [ ] Todas las pruebas, la auditoría y la compilación terminan bien. Commit.
+
