@@ -8,7 +8,7 @@
 
 **Tech Stack:** Rust estable (MSVC), Tauri 2, tokio, reqwest y axum con rustls, rcgen; React, TypeScript, Vite, Vitest, pdfjs-dist.
 
-**Spec:** `01-local-toolbox_1.md` y `00-vision-general_1.md` (la tarea 1 los mueve a `docs/design.md` y `docs/vision.md`).
+**Spec:** `docs/design.md` y `docs/vision.md`.
 
 **Fuera de este plan:** `local-vault` y `live-captions-firefox`, que según la visión general van en otros repositorios.
 

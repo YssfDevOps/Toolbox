@@ -1,0 +1,51 @@
+/* Cajonera de taller: acero claro, esmalte azul y amarillo de cinta métrica.
+   Solo tipografías incluidas en Windows 11, para no pedir nada a la red. */
+:root {
+  color-scheme: light dark;
+  --steel: light-dark(#dfe6e9, #18242a);
+  --bench: light-dark(#f8fafa, #213139);
+  --raised: light-dark(#ffffff, #2a3d46);
+  --line: light-dark(#b9c6cc, #41565f);
+  --ink: light-dark(#17252b, #e8eff1);
+  --muted: light-dark(#4b5f68, #a9bbc3);
+  --enamel: light-dark(#0f5c6e, #7cc7d8);
+  --on-enamel: light-dark(#ffffff, #10242b);
+  --tape: #f2b705;
+  --danger: light-dark(#a3241c, #ff9c91);
+  font: 15px/1.5 "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--steel);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, .drawer { font-family: Bahnschrift, "Segoe UI", sans-serif; }
+h1 { margin: 0 0 20px; font-size: 30px; font-weight: 600; line-height: 1.15; }
+h2 { margin: 0 0 10px; font-size: 18px; font-weight: 600; }
+p { max-width: 68ch; }
+:focus-visible { outline: 3px solid var(--enamel); outline-offset: 2px; }
+
+.shell { display: grid; grid-template-columns: 184px minmax(0, 1fr); height: 100vh; }
+.drawers { padding: 20px 0 20px 12px; }
+.drawers [role="tablist"] { display: grid; gap: 4px; }
+.drawer {
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 5px 0 0 5px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 17px;
+  text-align: left;
+  cursor: pointer;
+}
+.drawer:hover { color: var(--ink); }
+.drawer[aria-selected="true"] {
+  background: var(--bench);
+  color: var(--ink);
+  box-shadow: inset 4px 0 0 var(--enamel);
+}
+.bench { overflow: auto; padding: 28px 32px 40px; background: var(--bench); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
