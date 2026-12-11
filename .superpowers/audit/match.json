@@ -1,0 +1,3843 @@
+[
+ {
+  "slug": "invoice-generator",
+  "cat": "business",
+  "match": "business/invoice-generator",
+  "guess": "business/invoice-generator",
+  "score": 2
+ },
+ {
+  "slug": "receipt-generator",
+  "cat": "business",
+  "match": "business/receipt-generator",
+  "guess": "business/receipt-generator",
+  "score": 2
+ },
+ {
+  "slug": "quote-generator",
+  "cat": "business",
+  "match": "business/quote-generator",
+  "guess": "business/quote-generator",
+  "score": 2
+ },
+ {
+  "slug": "qr-generator",
+  "cat": "business",
+  "match": "social/qr-code-generator",
+  "guess": "social/qr-code-generator",
+  "score": 0.99
+ },
+ {
+  "slug": "bill-generator",
+  "cat": "business",
+  "match": "business/simple-bill-generator",
+  "guess": "business/simple-bill-generator",
+  "score": 0.99
+ },
+ {
+  "slug": "expense-report",
+  "cat": "business",
+  "match": "business/expense-report",
+  "guess": "business/expense-report",
+  "score": 2
+ },
+ {
+  "slug": "packing-slip",
+  "cat": "business",
+  "match": "business/packing-slip-generator",
+  "guess": "business/packing-slip-generator",
+  "score": 1
+ },
+ {
+  "slug": "profit-margin",
+  "cat": "business",
+  "match": "business/profit-margin-calculator",
+  "guess": "business/profit-margin-calculator",
+  "score": 1
+ },
+ {
+  "slug": "markup-calculator",
+  "cat": "business",
+  "match": "business/markup-calculator",
+  "guess": "business/markup-calculator",
+  "score": 2
+ },
+ {
+  "slug": "break-even-calculator",
+  "cat": "business",
+  "match": "business/break-even-calculator",
+  "guess": "business/break-even-calculator",
+  "score": 2
+ },
+ {
+  "slug": "revenue-calculator",
+  "cat": "business",
+  "match": "business/revenue-calculator",
+  "guess": "business/revenue-calculator",
+  "score": 2
+ },
+ {
+  "slug": "commission-calculator",
+  "cat": "business",
+  "match": "business/commission-calculator",
+  "guess": "business/commission-calculator",
+  "score": 2
+ },
+ {
+  "slug": "salary-calculator",
+  "cat": "business",
+  "match": "business/salary-converter",
+  "guess": "business/salary-converter",
+  "score": 1
+ },
+ {
+  "slug": "roi-calculator",
+  "cat": "business",
+  "match": "business/roi-calculator",
+  "guess": "business/roi-calculator",
+  "score": 2
+ },
+ {
+  "slug": "roas-calculator",
+  "cat": "business",
+  "match": "business/roas-calculator",
+  "guess": "business/roas-calculator",
+  "score": 2
+ },
+ {
+  "slug": "conversion-rate",
+  "cat": "business",
+  "match": "business/conversion-rate-calculator",
+  "guess": "business/conversion-rate-calculator",
+  "score": 1
+ },
+ {
+  "slug": "ctr-calculator",
+  "cat": "business",
+  "match": "business/ctr-calculator",
+  "guess": "business/ctr-calculator",
+  "score": 2
+ },
+ {
+  "slug": "cpm-calculator",
+  "cat": "business",
+  "match": "business/cpm-calculator",
+  "guess": "business/cpm-calculator",
+  "score": 2
+ },
+ {
+  "slug": "cpc-calculator",
+  "cat": "business",
+  "match": "business/cpc-calculator",
+  "guess": "business/cpc-calculator",
+  "score": 2
+ },
+ {
+  "slug": "invoice-hours",
+  "cat": "business",
+  "match": null,
+  "guess": "business/proforma-invoice",
+  "score": 0.5
+ },
+ {
+  "slug": "purchase-order",
+  "cat": "business",
+  "match": "business/purchase-order-generator",
+  "guess": "business/purchase-order-generator",
+  "score": 1
+ },
+ {
+  "slug": "proforma-invoice",
+  "cat": "business",
+  "match": "business/proforma-invoice",
+  "guess": "business/proforma-invoice",
+  "score": 2
+ },
+ {
+  "slug": "credit-note",
+  "cat": "business",
+  "match": "business/credit-note-generator",
+  "guess": "business/credit-note-generator",
+  "score": 1
+ },
+ {
+  "slug": "freelance-rate-calculator",
+  "cat": "business",
+  "match": "business/freelance-rate-calculator",
+  "guess": "business/freelance-rate-calculator",
+  "score": 2
+ },
+ {
+  "slug": "signature-extractor",
+  "cat": "business",
+  "match": "image/signature-extractor",
+  "guess": "image/signature-extractor",
+  "score": 2
+ },
+ {
+  "slug": "utm-builder",
+  "cat": "business",
+  "match": "code/utm-link-builder",
+  "guess": "code/utm-link-builder",
+  "score": 0.99
+ },
+ {
+  "slug": "simple-interest",
+  "cat": "business",
+  "match": "business/simple-interest-calculator",
+  "guess": "business/simple-interest-calculator",
+  "score": 1
+ },
+ {
+  "slug": "vat-calculator",
+  "cat": "business",
+  "match": null,
+  "guess": "business/vat-sales-tax-calculator",
+  "score": 0.98
+ },
+ {
+  "slug": "mortgage-calculator",
+  "cat": "business",
+  "match": "business/mortgage-calculator",
+  "guess": "business/mortgage-calculator",
+  "score": 2
+ },
+ {
+  "slug": "vcard-qr",
+  "cat": "business",
+  "match": "business/vcard-qr-code",
+  "guess": "business/vcard-qr-code",
+  "score": 0.99
+ },
+ {
+  "slug": "barcode-generator",
+  "cat": "business",
+  "match": "business/barcode-generator",
+  "guess": "business/barcode-generator",
+  "score": 2
+ },
+ {
+  "slug": "amount-in-words",
+  "cat": "business",
+  "match": "business/amount-in-words",
+  "guess": "business/amount-in-words",
+  "score": 2
+ },
+ {
+  "slug": "csv-studio",
+  "cat": "data",
+  "match": null,
+  "guess": "data/csv-analyzer",
+  "score": 0.5
+ },
+ {
+  "slug": "json-studio",
+  "cat": "data",
+  "match": null,
+  "guess": "data/csv-json-converter",
+  "score": 0.5
+ },
+ {
+  "slug": "json-formatter",
+  "cat": "data",
+  "match": "code/json-formatter",
+  "guess": "code/json-formatter",
+  "score": 2
+ },
+ {
+  "slug": "mock-data-generator",
+  "cat": "data",
+  "match": "data/mock-data-generator",
+  "guess": "data/mock-data-generator",
+  "score": 2
+ },
+ {
+  "slug": "csv-analyzer",
+  "cat": "data",
+  "match": "data/csv-analyzer",
+  "guess": "data/csv-analyzer",
+  "score": 2
+ },
+ {
+  "slug": "csv-cleaner",
+  "cat": "data",
+  "match": "data/csv-cleaner",
+  "guess": "data/csv-cleaner",
+  "score": 2
+ },
+ {
+  "slug": "csv-chart",
+  "cat": "data",
+  "match": null,
+  "guess": "data/csv-analyzer",
+  "score": 0.5
+ },
+ {
+  "slug": "csv-duplicates",
+  "cat": "data",
+  "match": null,
+  "guess": "data/csv-analyzer",
+  "score": 0.5
+ },
+ {
+  "slug": "csv-missing",
+  "cat": "data",
+  "match": "data/csv-missing-values",
+  "guess": "data/csv-missing-values",
+  "score": 0.99
+ },
+ {
+  "slug": "csv-split-column",
+  "cat": "data",
+  "match": "data/csv-split-column",
+  "guess": "data/csv-split-column",
+  "score": 2
+ },
+ {
+  "slug": "csv-merge-columns",
+  "cat": "data",
+  "match": "data/csv-merge-columns",
+  "guess": "data/csv-merge-columns",
+  "score": 2
+ },
+ {
+  "slug": "csv-sort-filter",
+  "cat": "data",
+  "match": "data/csv-sort-filter",
+  "guess": "data/csv-sort-filter",
+  "score": 2
+ },
+ {
+  "slug": "csv-to-json",
+  "cat": "data",
+  "match": "data/csv-json-converter",
+  "guess": "data/csv-json-converter",
+  "score": 1
+ },
+ {
+  "slug": "json-to-csv",
+  "cat": "data",
+  "match": "data/json-to-csv",
+  "guess": "data/json-to-csv",
+  "score": 2
+ },
+ {
+  "slug": "json-validator",
+  "cat": "data",
+  "match": "data/json-validator",
+  "guess": "data/json-validator",
+  "score": 2
+ },
+ {
+  "slug": "json-viewer",
+  "cat": "data",
+  "match": "data/ndjson-converter",
+  "guess": "data/ndjson-converter",
+  "score": 1
+ },
+ {
+  "slug": "json-schema",
+  "cat": "data",
+  "match": "data/json-schema-generator",
+  "guess": "data/json-schema-generator",
+  "score": 1
+ },
+ {
+  "slug": "json-diff",
+  "cat": "data",
+  "match": "data/json-diff",
+  "guess": "data/json-diff",
+  "score": 2
+ },
+ {
+  "slug": "tsv-to-csv",
+  "cat": "data",
+  "match": "data/tsv-to-csv",
+  "guess": "data/tsv-to-csv",
+  "score": 2
+ },
+ {
+  "slug": "csv-to-tsv",
+  "cat": "data",
+  "match": "data/csv-to-tsv",
+  "guess": "data/csv-to-tsv",
+  "score": 2
+ },
+ {
+  "slug": "csv-delimiter-converter",
+  "cat": "data",
+  "match": "data/csv-delimiter-converter",
+  "guess": "data/csv-delimiter-converter",
+  "score": 2
+ },
+ {
+  "slug": "csv-validator",
+  "cat": "data",
+  "match": "data/csv-validator",
+  "guess": "data/csv-validator",
+  "score": 2
+ },
+ {
+  "slug": "csv-formatter",
+  "cat": "data",
+  "match": "data/csv-formatter",
+  "guess": "data/csv-formatter",
+  "score": 2
+ },
+ {
+  "slug": "statistics-calculator",
+  "cat": "data",
+  "match": "data/statistics-calculator",
+  "guess": "data/statistics-calculator",
+  "score": 2
+ },
+ {
+  "slug": "standard-deviation",
+  "cat": "data",
+  "match": "data/standard-deviation-calculator",
+  "guess": "data/standard-deviation-calculator",
+  "score": 1
+ },
+ {
+  "slug": "percentile-calculator",
+  "cat": "data",
+  "match": "data/percentile-calculator",
+  "guess": "data/percentile-calculator",
+  "score": 2
+ },
+ {
+  "slug": "yaml-json",
+  "cat": "data",
+  "match": "data/yaml-json-converter",
+  "guess": "data/yaml-json-converter",
+  "score": 1
+ },
+ {
+  "slug": "json-minifier",
+  "cat": "data",
+  "match": "data/json-minifier",
+  "guess": "data/json-minifier",
+  "score": 2
+ },
+ {
+  "slug": "json-sort-keys",
+  "cat": "data",
+  "match": "data/json-sort-keys",
+  "guess": "data/json-sort-keys",
+  "score": 2
+ },
+ {
+  "slug": "json-flatten",
+  "cat": "data",
+  "match": "data/json-flatten",
+  "guess": "data/json-flatten",
+  "score": 2
+ },
+ {
+  "slug": "json-unflatten",
+  "cat": "data",
+  "match": "data/json-unflatten",
+  "guess": "data/json-unflatten",
+  "score": 2
+ },
+ {
+  "slug": "json-escape",
+  "cat": "data",
+  "match": "data/json-string-escape",
+  "guess": "data/json-string-escape",
+  "score": 0.99
+ },
+ {
+  "slug": "json-unescape",
+  "cat": "data",
+  "match": "data/json-string-unescape",
+  "guess": "data/json-string-unescape",
+  "score": 0.99
+ },
+ {
+  "slug": "json-path",
+  "cat": "data",
+  "match": null,
+  "guess": "design/clip-path-maker",
+  "score": 0.5
+ },
+ {
+  "slug": "json-to-typescript",
+  "cat": "data",
+  "match": "code/json-to-typescript",
+  "guess": "code/json-to-typescript",
+  "score": 2
+ },
+ {
+  "slug": "csv-to-sql",
+  "cat": "data",
+  "match": "data/csv-to-sql",
+  "guess": "data/csv-to-sql",
+  "score": 2
+ },
+ {
+  "slug": "json-to-sql",
+  "cat": "data",
+  "match": "data/json-to-sql",
+  "guess": "data/json-to-sql",
+  "score": 2
+ },
+ {
+  "slug": "mock-csv",
+  "cat": "data",
+  "match": "data/mock-csv-generator",
+  "guess": "data/mock-csv-generator",
+  "score": 1
+ },
+ {
+  "slug": "color-tools",
+  "cat": "design",
+  "match": "design/color-converter",
+  "guess": "design/color-converter",
+  "score": 1
+ },
+ {
+  "slug": "gradient-generator",
+  "cat": "design",
+  "match": "design/css-gradient-generator",
+  "guess": "design/css-gradient-generator",
+  "score": 0.99
+ },
+ {
+  "slug": "svg-tools",
+  "cat": "design",
+  "match": "image/signature-generator",
+  "guess": "image/signature-generator",
+  "score": 1
+ },
+ {
+  "slug": "contrast-checker",
+  "cat": "design",
+  "match": "design/contrast-checker",
+  "guess": "design/contrast-checker",
+  "score": 2
+ },
+ {
+  "slug": "palette-generator",
+  "cat": "design",
+  "match": "design/palette-generator",
+  "guess": "design/palette-generator",
+  "score": 2
+ },
+ {
+  "slug": "css-shadow",
+  "cat": "design",
+  "match": null,
+  "guess": "design/box-shadow-generator",
+  "score": 0.5
+ },
+ {
+  "slug": "border-radius",
+  "cat": "design",
+  "match": "design/border-radius-generator",
+  "guess": "design/border-radius-generator",
+  "score": 1
+ },
+ {
+  "slug": "type-scale",
+  "cat": "design",
+  "match": "design/type-scale-generator",
+  "guess": "design/type-scale-generator",
+  "score": 1
+ },
+ {
+  "slug": "font-pairing",
+  "cat": "design",
+  "match": "design/font-pairing",
+  "guess": "design/font-pairing",
+  "score": 2
+ },
+ {
+  "slug": "font-inspector",
+  "cat": "design",
+  "match": "pdf/pdf-font-inspector",
+  "guess": "pdf/pdf-font-inspector",
+  "score": 0.99
+ },
+ {
+  "slug": "svg-optimizer",
+  "cat": "design",
+  "match": "design/svg-optimizer",
+  "guess": "design/svg-optimizer",
+  "score": 2
+ },
+ {
+  "slug": "svg-to-png",
+  "cat": "design",
+  "match": "design/svg-to-png",
+  "guess": "design/svg-to-png",
+  "score": 2
+ },
+ {
+  "slug": "svg-inspector",
+  "cat": "design",
+  "match": "design/svg-inspector",
+  "guess": "design/svg-inspector",
+  "score": 2
+ },
+ {
+  "slug": "spacing-calculator",
+  "cat": "design",
+  "match": "design/spacing-scale-generator",
+  "guess": "design/spacing-scale-generator",
+  "score": 0.99
+ },
+ {
+  "slug": "text-shadow-generator",
+  "cat": "design",
+  "match": "design/text-shadow-generator",
+  "guess": "design/text-shadow-generator",
+  "score": 2
+ },
+ {
+  "slug": "glassmorphism-generator",
+  "cat": "design",
+  "match": "design/glassmorphism-generator",
+  "guess": "design/glassmorphism-generator",
+  "score": 2
+ },
+ {
+  "slug": "neumorphism-generator",
+  "cat": "design",
+  "match": "design/neumorphism-generator",
+  "guess": "design/neumorphism-generator",
+  "score": 2
+ },
+ {
+  "slug": "neo-brutalism-generator",
+  "cat": "design",
+  "match": "design/neo-brutalism-generator",
+  "guess": "design/neo-brutalism-generator",
+  "score": 2
+ },
+ {
+  "slug": "css-button-generator",
+  "cat": "design",
+  "match": "design/css-button-generator",
+  "guess": "design/css-button-generator",
+  "score": 2
+ },
+ {
+  "slug": "css-blob-generator",
+  "cat": "design",
+  "match": "design/css-blob-generator",
+  "guess": "design/css-blob-generator",
+  "score": 2
+ },
+ {
+  "slug": "css-noise-generator",
+  "cat": "design",
+  "match": "design/css-noise-generator",
+  "guess": "design/css-noise-generator",
+  "score": 2
+ },
+ {
+  "slug": "clamp-generator",
+  "cat": "design",
+  "match": "design/css-clamp-generator",
+  "guess": "design/css-clamp-generator",
+  "score": 0.99
+ },
+ {
+  "slug": "responsive-font-calculator",
+  "cat": "design",
+  "match": "design/responsive-font-calculator",
+  "guess": "design/responsive-font-calculator",
+  "score": 2
+ },
+ {
+  "slug": "color-blindness-simulator",
+  "cat": "design",
+  "match": "design/color-blindness-simulator",
+  "guess": "design/color-blindness-simulator",
+  "score": 2
+ },
+ {
+  "slug": "background-generator",
+  "cat": "design",
+  "match": "design/background-generator",
+  "guess": "design/background-generator",
+  "score": 2
+ },
+ {
+  "slug": "mesh-gradient-generator",
+  "cat": "design",
+  "match": "design/mesh-gradient-generator",
+  "guess": "design/mesh-gradient-generator",
+  "score": 2
+ },
+ {
+  "slug": "pattern-generator",
+  "cat": "design",
+  "match": "design/pattern-generator",
+  "guess": "design/pattern-generator",
+  "score": 2
+ },
+ {
+  "slug": "noise-texture-generator",
+  "cat": "design",
+  "match": "design/noise-texture-generator",
+  "guess": "design/noise-texture-generator",
+  "score": 2
+ },
+ {
+  "slug": "css-pattern-generator",
+  "cat": "design",
+  "match": "design/css-pattern-generator",
+  "guess": "design/css-pattern-generator",
+  "score": 2
+ },
+ {
+  "slug": "px-to-rem",
+  "cat": "design",
+  "match": "design/px-rem-em-converter",
+  "guess": "design/px-rem-em-converter",
+  "score": 0.99
+ },
+ {
+  "slug": "viewport-calculator",
+  "cat": "design",
+  "match": "design/viewport-unit-calculator",
+  "guess": "design/viewport-unit-calculator",
+  "score": 0.99
+ },
+ {
+  "slug": "grid-calculator",
+  "cat": "design",
+  "match": "design/css-grid-generator",
+  "guess": "design/css-grid-generator",
+  "score": 0.99
+ },
+ {
+  "slug": "golden-ratio",
+  "cat": "design",
+  "match": "design/golden-ratio-calculator",
+  "guess": "design/golden-ratio-calculator",
+  "score": 1
+ },
+ {
+  "slug": "color-extractor",
+  "cat": "design",
+  "match": "image/dominant-color-extractor",
+  "guess": "image/dominant-color-extractor",
+  "score": 0.99
+ },
+ {
+  "slug": "image-palette",
+  "cat": "design",
+  "match": "image/palette-from-image",
+  "guess": "image/palette-from-image",
+  "score": 1
+ },
+ {
+  "slug": "favicon-generator",
+  "cat": "design",
+  "match": "image/favicon-generator",
+  "guess": "image/favicon-generator",
+  "score": 2
+ },
+ {
+  "slug": "text-favicon",
+  "cat": "design",
+  "match": "image/text-favicon",
+  "guess": "image/text-favicon",
+  "score": 2
+ },
+ {
+  "slug": "sprite-sheet-generator",
+  "cat": "design",
+  "match": "image/sprite-sheet-generator",
+  "guess": "image/sprite-sheet-generator",
+  "score": 2
+ },
+ {
+  "slug": "placeholder-image",
+  "cat": "design",
+  "match": "image/placeholder-image-generator",
+  "guess": "image/placeholder-image-generator",
+  "score": 1
+ },
+ {
+  "slug": "css-formatter",
+  "cat": "design",
+  "match": "code/css-formatter",
+  "guess": "code/css-formatter",
+  "score": 2
+ },
+ {
+  "slug": "css-playground",
+  "cat": "design",
+  "match": "code/css-playground",
+  "guess": "code/css-playground",
+  "score": 2
+ },
+ {
+  "slug": "code-to-image",
+  "cat": "design",
+  "match": "code/code-to-image",
+  "guess": "code/code-to-image",
+  "score": 2
+ },
+ {
+  "slug": "lorem-ipsum",
+  "cat": "design",
+  "match": "text/lorem-ipsum-generator",
+  "guess": "text/lorem-ipsum-generator",
+  "score": 1
+ },
+ {
+  "slug": "aspect-ratio",
+  "cat": "design",
+  "match": "calc/aspect-ratio-calculator",
+  "guess": "calc/aspect-ratio-calculator",
+  "score": 1
+ },
+ {
+  "slug": "dpi-calculator",
+  "cat": "design",
+  "match": null,
+  "guess": "calc/dpi-print-size-calculator",
+  "score": 0.98
+ },
+ {
+  "slug": "regex-tester",
+  "cat": "developer",
+  "match": "code/regex-tester",
+  "guess": "code/regex-tester",
+  "score": 2
+ },
+ {
+  "slug": "diff-checker",
+  "cat": "developer",
+  "match": "code/diff-checker",
+  "guess": "code/diff-checker",
+  "score": 2
+ },
+ {
+  "slug": "jwt-decoder",
+  "cat": "developer",
+  "match": "code/jwt-decoder",
+  "guess": "code/jwt-decoder",
+  "score": 2
+ },
+ {
+  "slug": "uuid-generator",
+  "cat": "developer",
+  "match": "code/uuid-generator",
+  "guess": "code/uuid-generator",
+  "score": 2
+ },
+ {
+  "slug": "url-cleaner",
+  "cat": "developer",
+  "match": null,
+  "guess": "data/csv-cleaner",
+  "score": 0.5
+ },
+ {
+  "slug": "timestamp-converter",
+  "cat": "developer",
+  "match": "calc/timestamp-converter",
+  "guess": "calc/timestamp-converter",
+  "score": 2
+ },
+ {
+  "slug": "base64",
+  "cat": "developer",
+  "match": "code/base64",
+  "guess": "code/base64",
+  "score": 2
+ },
+ {
+  "slug": "regex-library",
+  "cat": "developer",
+  "match": "code/regex-pattern-library",
+  "guess": "code/regex-pattern-library",
+  "score": 0.99
+ },
+ {
+  "slug": "base64-decode",
+  "cat": "developer",
+  "match": null,
+  "guess": "code/base64-decoder",
+  "score": 0.5
+ },
+ {
+  "slug": "url-encoder",
+  "cat": "developer",
+  "match": "code/url-encoder",
+  "guess": "code/url-encoder",
+  "score": 2
+ },
+ {
+  "slug": "url-decoder",
+  "cat": "developer",
+  "match": "code/url-decoder",
+  "guess": "code/url-decoder",
+  "score": 2
+ },
+ {
+  "slug": "html-entities",
+  "cat": "developer",
+  "match": null,
+  "guess": "code/html-formatter",
+  "score": 0.5
+ },
+ {
+  "slug": "html-decode",
+  "cat": "developer",
+  "match": null,
+  "guess": "code/html-formatter",
+  "score": 0.5
+ },
+ {
+  "slug": "hash-generator",
+  "cat": "developer",
+  "match": "security/hash-generator",
+  "guess": "security/hash-generator",
+  "score": 2
+ },
+ {
+  "slug": "nanoid-generator",
+  "cat": "developer",
+  "match": "code/nanoid-generator",
+  "guess": "code/nanoid-generator",
+  "score": 2
+ },
+ {
+  "slug": "sql-formatter",
+  "cat": "developer",
+  "match": "code/sql-formatter",
+  "guess": "code/sql-formatter",
+  "score": 2
+ },
+ {
+  "slug": "sql-minifier",
+  "cat": "developer",
+  "match": "code/sql-minifier",
+  "guess": "code/sql-minifier",
+  "score": 2
+ },
+ {
+  "slug": "yaml-formatter",
+  "cat": "developer",
+  "match": "data/yaml-formatter",
+  "guess": "data/yaml-formatter",
+  "score": 2
+ },
+ {
+  "slug": "xml-formatter",
+  "cat": "developer",
+  "match": "data/xml-formatter",
+  "guess": "data/xml-formatter",
+  "score": 2
+ },
+ {
+  "slug": "xml-validator",
+  "cat": "developer",
+  "match": "data/xml-validator",
+  "guess": "data/xml-validator",
+  "score": 2
+ },
+ {
+  "slug": "cron-helper",
+  "cat": "developer",
+  "match": "code/cron-expression-helper",
+  "guess": "code/cron-expression-helper",
+  "score": 0.99
+ },
+ {
+  "slug": "http-status",
+  "cat": "developer",
+  "match": "code/http-status-codes",
+  "guess": "code/http-status-codes",
+  "score": 0.99
+ },
+ {
+  "slug": "mime-lookup",
+  "cat": "developer",
+  "match": "files/mime-type-lookup",
+  "guess": "files/mime-type-lookup",
+  "score": 0.99
+ },
+ {
+  "slug": "user-agent",
+  "cat": "developer",
+  "match": "code/user-agent-parser",
+  "guess": "code/user-agent-parser",
+  "score": 0.99
+ },
+ {
+  "slug": "browser-info",
+  "cat": "developer",
+  "match": "code/browser-info",
+  "guess": "code/browser-info",
+  "score": 2
+ },
+ {
+  "slug": "keyboard-tester",
+  "cat": "developer",
+  "match": null,
+  "guess": "data/jsonpath-tester",
+  "score": 0.5
+ },
+ {
+  "slug": "hex-encoder",
+  "cat": "developer",
+  "match": null,
+  "guess": "code/base32-codec",
+  "score": 0.5
+ },
+ {
+  "slug": "hex-decoder",
+  "cat": "developer",
+  "match": null,
+  "guess": "code/base32-codec",
+  "score": 0.5
+ },
+ {
+  "slug": "binary-converter",
+  "cat": "developer",
+  "match": "code/text-to-binary",
+  "guess": "code/text-to-binary",
+  "score": 0.99
+ },
+ {
+  "slug": "ascii-converter",
+  "cat": "developer",
+  "match": "code/ascii-table",
+  "guess": "code/ascii-table",
+  "score": 0.99
+ },
+ {
+  "slug": "octal-converter",
+  "cat": "developer",
+  "match": "code/text-to-octal",
+  "guess": "code/text-to-octal",
+  "score": 0.99
+ },
+ {
+  "slug": "unicode-converter",
+  "cat": "developer",
+  "match": "code/unicode-escape-converter",
+  "guess": "code/unicode-escape-converter",
+  "score": 0.99
+ },
+ {
+  "slug": "code-point-converter",
+  "cat": "developer",
+  "match": "code/unicode-code-points",
+  "guess": "code/unicode-code-points",
+  "score": 0.99
+ },
+ {
+  "slug": "base32-encoder",
+  "cat": "developer",
+  "match": "code/base32-codec",
+  "guess": "code/base32-codec",
+  "score": 1
+ },
+ {
+  "slug": "rot13",
+  "cat": "developer",
+  "match": "text/rot13",
+  "guess": "text/rot13",
+  "score": 2
+ },
+ {
+  "slug": "morse-code",
+  "cat": "developer",
+  "match": "text/morse-code-translator",
+  "guess": "text/morse-code-translator",
+  "score": 0.99
+ },
+ {
+  "slug": "unicode-inspector",
+  "cat": "developer",
+  "match": "code/unicode-character-inspector",
+  "guess": "code/unicode-character-inspector",
+  "score": 0.99
+ },
+ {
+  "slug": "url-parser",
+  "cat": "developer",
+  "match": "code/url-parser",
+  "guess": "code/url-parser",
+  "score": 2
+ },
+ {
+  "slug": "utm-cleaner",
+  "cat": "developer",
+  "match": null,
+  "guess": "data/csv-cleaner",
+  "score": 0.5
+ },
+ {
+  "slug": "query-string-builder",
+  "cat": "developer",
+  "match": "code/query-string-builder",
+  "guess": "code/query-string-builder",
+  "score": 2
+ },
+ {
+  "slug": "query-string-parser",
+  "cat": "developer",
+  "match": "code/query-string-parser",
+  "guess": "code/query-string-parser",
+  "score": 2
+ },
+ {
+  "slug": "http-client",
+  "cat": "developer",
+  "match": null,
+  "guess": "code/http-headers-reference",
+  "score": 0.49
+ },
+ {
+  "slug": "curl-converter",
+  "cat": "developer",
+  "match": "code/curl-converter",
+  "guess": "code/curl-converter",
+  "score": 2
+ },
+ {
+  "slug": "curl-generator",
+  "cat": "developer",
+  "match": "code/curl-generator",
+  "guess": "code/curl-generator",
+  "score": 2
+ },
+ {
+  "slug": "fetch-generator",
+  "cat": "developer",
+  "match": "code/fetch-code-generator",
+  "guess": "code/fetch-code-generator",
+  "score": 0.99
+ },
+ {
+  "slug": "axios-generator",
+  "cat": "developer",
+  "match": "code/axios-code-generator",
+  "guess": "code/axios-code-generator",
+  "score": 0.99
+ },
+ {
+  "slug": "httpie-generator",
+  "cat": "developer",
+  "match": "code/httpie-command-generator",
+  "guess": "code/httpie-command-generator",
+  "score": 0.99
+ },
+ {
+  "slug": "http-headers-reference",
+  "cat": "developer",
+  "match": "code/http-headers-reference",
+  "guess": "code/http-headers-reference",
+  "score": 2
+ },
+ {
+  "slug": "git-commands",
+  "cat": "developer",
+  "match": null,
+  "guess": "code/git-branch-name-generator",
+  "score": 0.49
+ },
+ {
+  "slug": "ascii-table",
+  "cat": "developer",
+  "match": "code/ascii-table",
+  "guess": "code/ascii-table",
+  "score": 2
+ },
+ {
+  "slug": "gitignore-generator",
+  "cat": "developer",
+  "match": "code/gitignore-generator",
+  "guess": "code/gitignore-generator",
+  "score": 2
+ },
+ {
+  "slug": "conventional-commit",
+  "cat": "developer",
+  "match": "code/conventional-commit-builder",
+  "guess": "code/conventional-commit-builder",
+  "score": 0.99
+ },
+ {
+  "slug": "git-branch-name",
+  "cat": "developer",
+  "match": "code/git-branch-name-generator",
+  "guess": "code/git-branch-name-generator",
+  "score": 1
+ },
+ {
+  "slug": "semver-calculator",
+  "cat": "developer",
+  "match": "code/semver-calculator",
+  "guess": "code/semver-calculator",
+  "score": 2
+ },
+ {
+  "slug": "semver-parser",
+  "cat": "developer",
+  "match": "code/semver-parser",
+  "guess": "code/semver-parser",
+  "score": 2
+ },
+ {
+  "slug": "github-url-parser",
+  "cat": "developer",
+  "match": "code/github-url-parser",
+  "guess": "code/github-url-parser",
+  "score": 2
+ },
+ {
+  "slug": "sql-insert-generator",
+  "cat": "developer",
+  "match": "data/sql-insert-generator",
+  "guess": "data/sql-insert-generator",
+  "score": 2
+ },
+ {
+  "slug": "sql-in-clause",
+  "cat": "developer",
+  "match": "data/sql-in-clause-generator",
+  "guess": "data/sql-in-clause-generator",
+  "score": 1
+ },
+ {
+  "slug": "mock-json",
+  "cat": "developer",
+  "match": "data/mock-json-generator",
+  "guess": "data/mock-json-generator",
+  "score": 1
+ },
+ {
+  "slug": "html-formatter",
+  "cat": "developer",
+  "match": "code/html-formatter",
+  "guess": "code/html-formatter",
+  "score": 2
+ },
+ {
+  "slug": "html-minifier",
+  "cat": "developer",
+  "match": "code/html-minifier",
+  "guess": "code/html-minifier",
+  "score": 2
+ },
+ {
+  "slug": "css-minifier",
+  "cat": "developer",
+  "match": "code/css-minifier",
+  "guess": "code/css-minifier",
+  "score": 2
+ },
+ {
+  "slug": "html-playground",
+  "cat": "developer",
+  "match": null,
+  "guess": "code/css-playground",
+  "score": 0.5
+ },
+ {
+  "slug": "javascript-playground",
+  "cat": "developer",
+  "match": null,
+  "guess": "code/css-playground",
+  "score": 0.5
+ },
+ {
+  "slug": "regex-escape",
+  "cat": "developer",
+  "match": "code/regex-escape",
+  "guess": "code/regex-escape",
+  "score": 2
+ },
+ {
+  "slug": "regex-splitter",
+  "cat": "developer",
+  "match": "code/regex-splitter",
+  "guess": "code/regex-splitter",
+  "score": 2
+ },
+ {
+  "slug": "regex-match-extractor",
+  "cat": "developer",
+  "match": "code/regex-match-extractor",
+  "guess": "code/regex-match-extractor",
+  "score": 2
+ },
+ {
+  "slug": "jwt-generator",
+  "cat": "developer",
+  "match": "security/jwt-generator",
+  "guess": "security/jwt-generator",
+  "score": 2
+ },
+ {
+  "slug": "subnet-calculator",
+  "cat": "developer",
+  "match": "code/subnet-calculator",
+  "guess": "code/subnet-calculator",
+  "score": 2
+ },
+ {
+  "slug": "cidr-splitter",
+  "cat": "developer",
+  "match": null,
+  "guess": "data/csv-splitter",
+  "score": 0.5
+ },
+ {
+  "slug": "ip-range-to-cidr",
+  "cat": "developer",
+  "match": "code/ip-range-to-cidr",
+  "guess": "code/ip-range-to-cidr",
+  "score": 2
+ },
+ {
+  "slug": "ipv6-calculator",
+  "cat": "developer",
+  "match": "code/ipv6-calculator",
+  "guess": "code/ipv6-calculator",
+  "score": 2
+ },
+ {
+  "slug": "ip-converter",
+  "cat": "developer",
+  "match": "code/ip-address-converter",
+  "guess": "code/ip-address-converter",
+  "score": 0.99
+ },
+ {
+  "slug": "chmod-calculator",
+  "cat": "developer",
+  "match": "code/chmod-calculator",
+  "guess": "code/chmod-calculator",
+  "score": 2
+ },
+ {
+  "slug": "app-icon-generator",
+  "cat": "developer",
+  "match": "image/app-icon-generator",
+  "guess": "image/app-icon-generator",
+  "score": 2
+ },
+ {
+  "slug": "image-to-base64",
+  "cat": "developer",
+  "match": "image/image-to-base64",
+  "guess": "image/image-to-base64",
+  "score": 2
+ },
+ {
+  "slug": "html-to-pdf",
+  "cat": "developer",
+  "match": "pdf/html-to-pdf",
+  "guess": "pdf/html-to-pdf",
+  "score": 2
+ },
+ {
+  "slug": "unix-timestamp",
+  "cat": "developer",
+  "match": "calc/unix-timestamp-converter",
+  "guess": "calc/unix-timestamp-converter",
+  "score": 1
+ },
+ {
+  "slug": "camel-case",
+  "cat": "developer",
+  "match": "text/camel-case",
+  "guess": "text/camel-case",
+  "score": 2
+ },
+ {
+  "slug": "pascal-case",
+  "cat": "developer",
+  "match": "text/pascal-case",
+  "guess": "text/pascal-case",
+  "score": 2
+ },
+ {
+  "slug": "snake-case",
+  "cat": "developer",
+  "match": "text/snake-case",
+  "guess": "text/snake-case",
+  "score": 2
+ },
+ {
+  "slug": "kebab-case",
+  "cat": "developer",
+  "match": "text/kebab-case",
+  "guess": "text/kebab-case",
+  "score": 2
+ },
+ {
+  "slug": "slug-generator",
+  "cat": "developer",
+  "match": "text/slug-generator",
+  "guess": "text/slug-generator",
+  "score": 2
+ },
+ {
+  "slug": "whitespace-visualizer",
+  "cat": "developer",
+  "match": "text/whitespace-visualizer",
+  "guess": "text/whitespace-visualizer",
+  "score": 2
+ },
+ {
+  "slug": "constant-case",
+  "cat": "developer",
+  "match": "text/constant-case",
+  "guess": "text/constant-case",
+  "score": 2
+ },
+ {
+  "slug": "dot-case",
+  "cat": "developer",
+  "match": "text/dot-case",
+  "guess": "text/dot-case",
+  "score": 2
+ },
+ {
+  "slug": "path-case",
+  "cat": "developer",
+  "match": "text/path-case",
+  "guess": "text/path-case",
+  "score": 2
+ },
+ {
+  "slug": "lowercase",
+  "cat": "developer",
+  "match": "text/lowercase",
+  "guess": "text/lowercase",
+  "score": 2
+ },
+ {
+  "slug": "uppercase",
+  "cat": "developer",
+  "match": "text/uppercase",
+  "guess": "text/uppercase",
+  "score": 2
+ },
+ {
+  "slug": "title-case",
+  "cat": "developer",
+  "match": "text/title-case",
+  "guess": "text/title-case",
+  "score": 2
+ },
+ {
+  "slug": "sentence-case",
+  "cat": "developer",
+  "match": "text/sentence-case",
+  "guess": "text/sentence-case",
+  "score": 2
+ },
+ {
+  "slug": "hex-viewer",
+  "cat": "developer",
+  "match": "files/hex-viewer",
+  "guess": "files/hex-viewer",
+  "score": 2
+ },
+ {
+  "slug": "number-base-converter",
+  "cat": "developer",
+  "match": "calc/number-base-converter",
+  "guess": "calc/number-base-converter",
+  "score": 2
+ },
+ {
+  "slug": "random-string",
+  "cat": "developer",
+  "match": "security/random-string-generator",
+  "guess": "security/random-string-generator",
+  "score": 1
+ },
+ {
+  "slug": "secret-generator",
+  "cat": "developer",
+  "match": "security/secret-key-generator",
+  "guess": "security/secret-key-generator",
+  "score": 0.99
+ },
+ {
+  "slug": "file-hash",
+  "cat": "developer",
+  "match": null,
+  "guess": "security/argon2-hash",
+  "score": 0.5
+ },
+ {
+  "slug": "totp-generator",
+  "cat": "developer",
+  "match": "security/totp-generator",
+  "guess": "security/totp-generator",
+  "score": 2
+ },
+ {
+  "slug": "key-pair-generator",
+  "cat": "developer",
+  "match": "security/key-pair-generator",
+  "guess": "security/key-pair-generator",
+  "score": 2
+ },
+ {
+  "slug": "ssh-key-generator",
+  "cat": "developer",
+  "match": "security/ssh-key-generator",
+  "guess": "security/ssh-key-generator",
+  "score": 2
+ },
+ {
+  "slug": "rsa-key-generator",
+  "cat": "developer",
+  "match": "security/rsa-key-generator",
+  "guess": "security/rsa-key-generator",
+  "score": 2
+ },
+ {
+  "slug": "og-image-maker",
+  "cat": "developer",
+  "match": null,
+  "guess": "image/base64-to-image",
+  "score": 0.5
+ },
+ {
+  "slug": "file-inspector",
+  "cat": "files",
+  "match": "files/file-inspector",
+  "guess": "files/file-inspector",
+  "score": 2
+ },
+ {
+  "slug": "zip-tool",
+  "cat": "files",
+  "match": "files/zip-maker",
+  "guess": "files/zip-maker",
+  "score": 1
+ },
+ {
+  "slug": "batch-images",
+  "cat": "files",
+  "match": null,
+  "guess": "image/batch-image-converter",
+  "score": 0.5
+ },
+ {
+  "slug": "zip-create",
+  "cat": "files",
+  "match": null,
+  "guess": "files/zip-browser",
+  "score": 0.5
+ },
+ {
+  "slug": "file-type-detector",
+  "cat": "files",
+  "match": "files/file-type-detector",
+  "guess": "files/file-type-detector",
+  "score": 2
+ },
+ {
+  "slug": "file-size-analyzer",
+  "cat": "files",
+  "match": null,
+  "guess": "files/folder-size-analyzer",
+  "score": 0.67
+ },
+ {
+  "slug": "batch-rename",
+  "cat": "files",
+  "match": "files/batch-file-rename",
+  "guess": "files/batch-file-rename",
+  "score": 0.99
+ },
+ {
+  "slug": "duplicate-files",
+  "cat": "files",
+  "match": null,
+  "guess": "media/volume-booster",
+  "score": 0.5
+ },
+ {
+  "slug": "file-compare",
+  "cat": "files",
+  "match": "files/file-compare",
+  "guess": "files/file-compare",
+  "score": 2
+ },
+ {
+  "slug": "folder-inspector",
+  "cat": "files",
+  "match": null,
+  "guess": "files/apk-inspector",
+  "score": 0.5
+ },
+ {
+  "slug": "zip-browser",
+  "cat": "files",
+  "match": "files/zip-browser",
+  "guess": "files/zip-browser",
+  "score": 2
+ },
+ {
+  "slug": "contact-sheet",
+  "cat": "files",
+  "match": "image/contact-sheet",
+  "guess": "image/contact-sheet",
+  "score": 2
+ },
+ {
+  "slug": "encrypt-file",
+  "cat": "files",
+  "match": "security/encrypt-file",
+  "guess": "security/encrypt-file",
+  "score": 2
+ },
+ {
+  "slug": "decrypt-file",
+  "cat": "files",
+  "match": "security/decrypt-file",
+  "guess": "security/decrypt-file",
+  "score": 2
+ },
+ {
+  "slug": "photo-editor",
+  "cat": "images",
+  "match": "security/exif-viewer",
+  "guess": "security/exif-viewer",
+  "score": 1
+ },
+ {
+  "slug": "screenshot-studio",
+  "cat": "images",
+  "match": "image/screenshot-studio",
+  "guess": "image/screenshot-studio",
+  "score": 2
+ },
+ {
+  "slug": "image-compress",
+  "cat": "images",
+  "match": "image/compress-image-to-size",
+  "guess": "image/compress-image-to-size",
+  "score": 0.99
+ },
+ {
+  "slug": "image-convert",
+  "cat": "images",
+  "match": null,
+  "guess": "image/base64-to-image",
+  "score": 0.5
+ },
+ {
+  "slug": "images-to-pdf",
+  "cat": "images",
+  "match": "pdf/images-to-pdf",
+  "guess": "pdf/images-to-pdf",
+  "score": 2
+ },
+ {
+  "slug": "image-resize",
+  "cat": "images",
+  "match": null,
+  "guess": "image/base64-to-image",
+  "score": 0.5
+ },
+ {
+  "slug": "pdf-to-images",
+  "cat": "images",
+  "match": "pdf/pdf-to-images",
+  "guess": "pdf/pdf-to-images",
+  "score": 2
+ },
+ {
+  "slug": "remove-metadata",
+  "cat": "images",
+  "match": "pdf/remove-pdf-metadata",
+  "guess": "pdf/remove-pdf-metadata",
+  "score": 0.99
+ },
+ {
+  "slug": "image-crop",
+  "cat": "images",
+  "match": "image/image-cropper",
+  "guess": "image/image-cropper",
+  "score": 1
+ },
+ {
+  "slug": "image-rotate",
+  "cat": "images",
+  "match": "image/batch-image-rotate",
+  "guess": "image/batch-image-rotate",
+  "score": 0.99
+ },
+ {
+  "slug": "image-metadata",
+  "cat": "images",
+  "match": "image/image-metadata-viewer",
+  "guess": "image/image-metadata-viewer",
+  "score": 1
+ },
+ {
+  "slug": "image-optimizer",
+  "cat": "images",
+  "match": "image/web-image-optimizer",
+  "guess": "image/web-image-optimizer",
+  "score": 0.99
+ },
+ {
+  "slug": "batch-resize",
+  "cat": "images",
+  "match": null,
+  "guess": "image/batch-image-converter",
+  "score": 0.5
+ },
+ {
+  "slug": "batch-convert",
+  "cat": "images",
+  "match": null,
+  "guess": "image/batch-image-converter",
+  "score": 0.5
+ },
+ {
+  "slug": "batch-compress",
+  "cat": "images",
+  "match": null,
+  "guess": "image/batch-image-converter",
+  "score": 0.5
+ },
+ {
+  "slug": "image-redact",
+  "cat": "images",
+  "match": null,
+  "guess": "image/base64-to-image",
+  "score": 0.5
+ },
+ {
+  "slug": "image-pixelate",
+  "cat": "images",
+  "match": null,
+  "guess": "image/base64-to-image",
+  "score": 0.5
+ },
+ {
+  "slug": "image-split",
+  "cat": "images",
+  "match": null,
+  "guess": "image/split-image-in-half",
+  "score": 0.98
+ },
+ {
+  "slug": "image-combine",
+  "cat": "images",
+  "match": null,
+  "guess": "image/base64-to-image",
+  "score": 0.5
+ },
+ {
+  "slug": "image-dimensions",
+  "cat": "images",
+  "match": "image/image-dimensions",
+  "guess": "image/image-dimensions",
+  "score": 2
+ },
+ {
+  "slug": "image-compare",
+  "cat": "images",
+  "match": "image/image-compare",
+  "guess": "image/image-compare",
+  "score": 2
+ },
+ {
+  "slug": "image-watermark",
+  "cat": "images",
+  "match": "image/image-watermark",
+  "guess": "image/image-watermark",
+  "score": 2
+ },
+ {
+  "slug": "image-filters",
+  "cat": "images",
+  "match": "image/image-filters",
+  "guess": "image/image-filters",
+  "score": 2
+ },
+ {
+  "slug": "image-effects",
+  "cat": "images",
+  "match": "image/image-effects",
+  "guess": "image/image-effects",
+  "score": 2
+ },
+ {
+  "slug": "grayscale-image",
+  "cat": "images",
+  "match": "image/grayscale-image",
+  "guess": "image/grayscale-image",
+  "score": 2
+ },
+ {
+  "slug": "sepia-filter",
+  "cat": "images",
+  "match": "image/sepia-filter",
+  "guess": "image/sepia-filter",
+  "score": 2
+ },
+ {
+  "slug": "invert-image",
+  "cat": "images",
+  "match": "image/invert-colors",
+  "guess": "image/invert-colors",
+  "score": 1
+ },
+ {
+  "slug": "duotone-generator",
+  "cat": "images",
+  "match": "image/duotone-effect",
+  "guess": "image/duotone-effect",
+  "score": 0.99
+ },
+ {
+  "slug": "posterize-image",
+  "cat": "images",
+  "match": "image/posterize-image",
+  "guess": "image/posterize-image",
+  "score": 2
+ },
+ {
+  "slug": "threshold-image",
+  "cat": "images",
+  "match": "image/threshold-image",
+  "guess": "image/threshold-image",
+  "score": 2
+ },
+ {
+  "slug": "emboss-image",
+  "cat": "images",
+  "match": null,
+  "guess": "image/base64-to-image",
+  "score": 0.5
+ },
+ {
+  "slug": "edge-detection",
+  "cat": "images",
+  "match": "image/edge-detection",
+  "guess": "image/edge-detection",
+  "score": 2
+ },
+ {
+  "slug": "photo-to-sketch",
+  "cat": "images",
+  "match": "image/photo-to-sketch",
+  "guess": "image/photo-to-sketch",
+  "score": 2
+ },
+ {
+  "slug": "halftone-generator",
+  "cat": "images",
+  "match": "image/halftone-effect",
+  "guess": "image/halftone-effect",
+  "score": 0.99
+ },
+ {
+  "slug": "pixel-art-maker",
+  "cat": "images",
+  "match": "design/pixel-art-editor",
+  "guess": "design/pixel-art-editor",
+  "score": 1
+ },
+ {
+  "slug": "colorize-image",
+  "cat": "images",
+  "match": "image/colorize-image",
+  "guess": "image/colorize-image",
+  "score": 2
+ },
+ {
+  "slug": "vignette-effect",
+  "cat": "images",
+  "match": "image/vignette-effect",
+  "guess": "image/vignette-effect",
+  "score": 2
+ },
+ {
+  "slug": "film-grain",
+  "cat": "images",
+  "match": "image/film-grain",
+  "guess": "image/film-grain",
+  "score": 2
+ },
+ {
+  "slug": "blur-image",
+  "cat": "images",
+  "match": "image/blur-image",
+  "guess": "image/blur-image",
+  "score": 2
+ },
+ {
+  "slug": "sharpen-image",
+  "cat": "images",
+  "match": "image/sharpen-image",
+  "guess": "image/sharpen-image",
+  "score": 2
+ },
+ {
+  "slug": "gamma-correction",
+  "cat": "images",
+  "match": "image/gamma-correction",
+  "guess": "image/gamma-correction",
+  "score": 2
+ },
+ {
+  "slug": "hue-shift",
+  "cat": "images",
+  "match": "image/hue-shift",
+  "guess": "image/hue-shift",
+  "score": 2
+ },
+ {
+  "slug": "solarize-image",
+  "cat": "images",
+  "match": "image/solarize-image",
+  "guess": "image/solarize-image",
+  "score": 2
+ },
+ {
+  "slug": "image-color-blindness",
+  "cat": "images",
+  "match": "image/image-color-blindness-preview",
+  "guess": "image/image-color-blindness-preview",
+  "score": 0.99
+ },
+ {
+  "slug": "image-viewer",
+  "cat": "images",
+  "match": "image/image-viewer",
+  "guess": "image/image-viewer",
+  "score": 2
+ },
+ {
+  "slug": "image-transform",
+  "cat": "images",
+  "match": "image/batch-image-transform",
+  "guess": "image/batch-image-transform",
+  "score": 0.99
+ },
+ {
+  "slug": "image-flip",
+  "cat": "images",
+  "match": null,
+  "guess": "image/base64-to-image",
+  "score": 0.5
+ },
+ {
+  "slug": "batch-rotate",
+  "cat": "images",
+  "match": "image/batch-image-rotate",
+  "guess": "image/batch-image-rotate",
+  "score": 0.99
+ },
+ {
+  "slug": "batch-crop",
+  "cat": "images",
+  "match": "image/batch-crop-to-ratio",
+  "guess": "image/batch-crop-to-ratio",
+  "score": 0.99
+ },
+ {
+  "slug": "image-border",
+  "cat": "images",
+  "match": "image/image-border-frame",
+  "guess": "image/image-border-frame",
+  "score": 0.99
+ },
+ {
+  "slug": "rounded-corners",
+  "cat": "images",
+  "match": "image/rounded-corners",
+  "guess": "image/rounded-corners",
+  "score": 2
+ },
+ {
+  "slug": "circle-crop",
+  "cat": "images",
+  "match": "image/circle-crop",
+  "guess": "image/circle-crop",
+  "score": 2
+ },
+ {
+  "slug": "screenshot-stitch-vertical",
+  "cat": "images",
+  "match": null,
+  "guess": "image/stitch-screenshots-vertical",
+  "score": 0.67
+ },
+ {
+  "slug": "screenshot-stitch-horizontal",
+  "cat": "images",
+  "match": null,
+  "guess": "image/stitch-images-horizontal",
+  "score": 0.67
+ },
+ {
+  "slug": "browser-mockup",
+  "cat": "images",
+  "match": "image/browser-mockup",
+  "guess": "image/browser-mockup",
+  "score": 2
+ },
+ {
+  "slug": "macos-window-frame",
+  "cat": "images",
+  "match": null,
+  "guess": "image/mac-window-frame",
+  "score": 0.67
+ },
+ {
+  "slug": "windows-window-frame",
+  "cat": "images",
+  "match": "image/windows-window-frame",
+  "guess": "image/windows-window-frame",
+  "score": 2
+ },
+ {
+  "slug": "phone-mockup",
+  "cat": "images",
+  "match": "image/phone-mockup",
+  "guess": "image/phone-mockup",
+  "score": 2
+ },
+ {
+  "slug": "laptop-mockup",
+  "cat": "images",
+  "match": "image/laptop-mockup",
+  "guess": "image/laptop-mockup",
+  "score": 2
+ },
+ {
+  "slug": "jpg-to-png",
+  "cat": "images",
+  "match": "image/jpg-to-png",
+  "guess": "image/jpg-to-png",
+  "score": 2
+ },
+ {
+  "slug": "png-to-jpg",
+  "cat": "images",
+  "match": "image/png-to-jpg",
+  "guess": "image/png-to-jpg",
+  "score": 2
+ },
+ {
+  "slug": "jpg-to-webp",
+  "cat": "images",
+  "match": "image/jpg-to-webp",
+  "guess": "image/jpg-to-webp",
+  "score": 2
+ },
+ {
+  "slug": "png-to-webp",
+  "cat": "images",
+  "match": "image/png-to-webp",
+  "guess": "image/png-to-webp",
+  "score": 2
+ },
+ {
+  "slug": "webp-to-jpg",
+  "cat": "images",
+  "match": "image/webp-to-jpg",
+  "guess": "image/webp-to-jpg",
+  "score": 2
+ },
+ {
+  "slug": "webp-to-png",
+  "cat": "images",
+  "match": "image/webp-to-png",
+  "guess": "image/webp-to-png",
+  "score": 2
+ },
+ {
+  "slug": "avif-to-jpg",
+  "cat": "images",
+  "match": "image/avif-to-jpg",
+  "guess": "image/avif-to-jpg",
+  "score": 2
+ },
+ {
+  "slug": "avif-to-png",
+  "cat": "images",
+  "match": "image/avif-to-png",
+  "guess": "image/avif-to-png",
+  "score": 2
+ },
+ {
+  "slug": "bmp-to-png",
+  "cat": "images",
+  "match": "image/bmp-to-png",
+  "guess": "image/bmp-to-png",
+  "score": 2
+ },
+ {
+  "slug": "gif-to-png",
+  "cat": "images",
+  "match": "image/gif-to-png",
+  "guess": "image/gif-to-png",
+  "score": 2
+ },
+ {
+  "slug": "gif-maker",
+  "cat": "images",
+  "match": "image/gif-maker",
+  "guess": "image/gif-maker",
+  "score": 2
+ },
+ {
+  "slug": "image-to-ico",
+  "cat": "images",
+  "match": "image/image-to-ico",
+  "guess": "image/image-to-ico",
+  "score": 2
+ },
+ {
+  "slug": "remove-background",
+  "cat": "images",
+  "match": "image/remove-solid-background",
+  "guess": "image/remove-solid-background",
+  "score": 0.99
+ },
+ {
+  "slug": "remove-white-background",
+  "cat": "images",
+  "match": "image/remove-white-background",
+  "guess": "image/remove-white-background",
+  "score": 2
+ },
+ {
+  "slug": "green-screen-remover",
+  "cat": "images",
+  "match": null,
+  "guess": "image/chroma-key-remover",
+  "score": 0.33
+ },
+ {
+  "slug": "meme-generator",
+  "cat": "images",
+  "match": "image/meme-generator",
+  "guess": "image/meme-generator",
+  "score": 2
+ },
+ {
+  "slug": "add-caption",
+  "cat": "images",
+  "match": "image/add-caption-to-image",
+  "guess": "image/add-caption-to-image",
+  "score": 0.99
+ },
+ {
+  "slug": "add-text-to-image",
+  "cat": "images",
+  "match": "image/add-text-to-image",
+  "guess": "image/add-text-to-image",
+  "score": 2
+ },
+ {
+  "slug": "image-to-ascii",
+  "cat": "images",
+  "match": "image/image-to-ascii",
+  "guess": "image/image-to-ascii",
+  "score": 2
+ },
+ {
+  "slug": "pdf-images",
+  "cat": "images",
+  "match": "pdf/images-to-pdf",
+  "guess": "pdf/images-to-pdf",
+  "score": 1
+ },
+ {
+  "slug": "gif-frames",
+  "cat": "images",
+  "match": null,
+  "guess": "image/gif-to-jpg",
+  "score": 0.5
+ },
+ {
+  "slug": "webcam-photo",
+  "cat": "images",
+  "match": "media/webcam-photo",
+  "guess": "media/webcam-photo",
+  "score": 2
+ },
+ {
+  "slug": "audio-inspector",
+  "cat": "media",
+  "match": "media/audio-inspector",
+  "guess": "media/audio-inspector",
+  "score": 2
+ },
+ {
+  "slug": "audio-trimmer",
+  "cat": "media",
+  "match": "media/audio-trimmer",
+  "guess": "media/audio-trimmer",
+  "score": 2
+ },
+ {
+  "slug": "video-frames",
+  "cat": "media",
+  "match": null,
+  "guess": "media/audiogram-video-maker",
+  "score": 0.5
+ },
+ {
+  "slug": "video-trim",
+  "cat": "media",
+  "match": "media/trim-video",
+  "guess": "media/trim-video",
+  "score": 1
+ },
+ {
+  "slug": "audio-waveform",
+  "cat": "media",
+  "match": "media/audio-waveform-image",
+  "guess": "media/audio-waveform-image",
+  "score": 0.99
+ },
+ {
+  "slug": "video-inspector",
+  "cat": "media",
+  "match": null,
+  "guess": "files/apk-inspector",
+  "score": 0.5
+ },
+ {
+  "slug": "video-thumbnails",
+  "cat": "media",
+  "match": null,
+  "guess": "media/audiogram-video-maker",
+  "score": 0.5
+ },
+ {
+  "slug": "video-to-gif",
+  "cat": "media",
+  "match": "media/video-to-gif",
+  "guess": "media/video-to-gif",
+  "score": 2
+ },
+ {
+  "slug": "audio-spectrogram",
+  "cat": "media",
+  "match": "media/audio-spectrogram",
+  "guess": "media/audio-spectrogram",
+  "score": 2
+ },
+ {
+  "slug": "extract-audio",
+  "cat": "media",
+  "match": "media/extract-audio-from-video",
+  "guess": "media/extract-audio-from-video",
+  "score": 0.99
+ },
+ {
+  "slug": "audio-volume",
+  "cat": "media",
+  "match": "media/audio-volume",
+  "guess": "media/audio-volume",
+  "score": 2
+ },
+ {
+  "slug": "audio-fade",
+  "cat": "media",
+  "match": "media/audio-fade",
+  "guess": "media/audio-fade",
+  "score": 2
+ },
+ {
+  "slug": "video-crop",
+  "cat": "media",
+  "match": "media/crop-video",
+  "guess": "media/crop-video",
+  "score": 1
+ },
+ {
+  "slug": "video-compress",
+  "cat": "media",
+  "match": "media/compress-video",
+  "guess": "media/compress-video",
+  "score": 1
+ },
+ {
+  "slug": "video-resize",
+  "cat": "media",
+  "match": "media/resize-video",
+  "guess": "media/resize-video",
+  "score": 1
+ },
+ {
+  "slug": "mute-video",
+  "cat": "media",
+  "match": "media/mute-video",
+  "guess": "media/mute-video",
+  "score": 2
+ },
+ {
+  "slug": "gif-maker-media",
+  "cat": "media",
+  "match": null,
+  "guess": "image/gif-to-jpg",
+  "score": 0.5
+ },
+ {
+  "slug": "screen-recorder",
+  "cat": "media",
+  "match": "media/screen-recorder",
+  "guess": "media/screen-recorder",
+  "score": 2
+ },
+ {
+  "slug": "webcam-recorder",
+  "cat": "media",
+  "match": "media/webcam-recorder",
+  "guess": "media/webcam-recorder",
+  "score": 2
+ },
+ {
+  "slug": "voice-recorder",
+  "cat": "media",
+  "match": "media/voice-recorder",
+  "guess": "media/voice-recorder",
+  "score": 2
+ },
+ {
+  "slug": "audio-speed",
+  "cat": "media",
+  "match": "media/audio-speed-changer",
+  "guess": "media/audio-speed-changer",
+  "score": 0.99
+ },
+ {
+  "slug": "audio-tempo",
+  "cat": "media",
+  "match": "media/audio-tempo-changer",
+  "guess": "media/audio-tempo-changer",
+  "score": 0.99
+ },
+ {
+  "slug": "audio-pitch",
+  "cat": "media",
+  "match": "media/audio-pitch-shifter",
+  "guess": "media/audio-pitch-shifter",
+  "score": 0.99
+ },
+ {
+  "slug": "reverse-audio",
+  "cat": "media",
+  "match": "media/reverse-audio",
+  "guess": "media/reverse-audio",
+  "score": 2
+ },
+ {
+  "slug": "normalize-audio",
+  "cat": "media",
+  "match": "media/normalize-audio",
+  "guess": "media/normalize-audio",
+  "score": 2
+ },
+ {
+  "slug": "remove-silence",
+  "cat": "media",
+  "match": "media/remove-silence",
+  "guess": "media/remove-silence",
+  "score": 2
+ },
+ {
+  "slug": "stereo-to-mono",
+  "cat": "media",
+  "match": "media/stereo-mono-converter",
+  "guess": "media/stereo-mono-converter",
+  "score": 1
+ },
+ {
+  "slug": "audio-converter",
+  "cat": "media",
+  "match": "media/8d-audio-converter",
+  "guess": "media/8d-audio-converter",
+  "score": 0.99
+ },
+ {
+  "slug": "audio-joiner",
+  "cat": "media",
+  "match": "media/audio-joiner",
+  "guess": "media/audio-joiner",
+  "score": 2
+ },
+ {
+  "slug": "tone-generator",
+  "cat": "media",
+  "match": "media/tone-generator",
+  "guess": "media/tone-generator",
+  "score": 2
+ },
+ {
+  "slug": "noise-generator",
+  "cat": "media",
+  "match": "media/noise-generator",
+  "guess": "media/noise-generator",
+  "score": 2
+ },
+ {
+  "slug": "frequency-sweep",
+  "cat": "media",
+  "match": "media/frequency-sweep",
+  "guess": "media/frequency-sweep",
+  "score": 2
+ },
+ {
+  "slug": "binaural-beats",
+  "cat": "media",
+  "match": "media/binaural-beats",
+  "guess": "media/binaural-beats",
+  "score": 2
+ },
+ {
+  "slug": "dtmf-generator",
+  "cat": "media",
+  "match": "media/dtmf-tone-generator",
+  "guess": "media/dtmf-tone-generator",
+  "score": 0.99
+ },
+ {
+  "slug": "metronome",
+  "cat": "media",
+  "match": "media/metronome",
+  "guess": "media/metronome",
+  "score": 2
+ },
+ {
+  "slug": "video-rotate",
+  "cat": "media",
+  "match": "media/rotate-flip-video",
+  "guess": "media/rotate-flip-video",
+  "score": 0.99
+ },
+ {
+  "slug": "video-speed",
+  "cat": "media",
+  "match": "media/video-speed-changer",
+  "guess": "media/video-speed-changer",
+  "score": 0.99
+ },
+ {
+  "slug": "video-converter",
+  "cat": "media",
+  "match": "media/video-converter",
+  "guess": "media/video-converter",
+  "score": 2
+ },
+ {
+  "slug": "pdf-editor",
+  "cat": "pdf",
+  "match": "pdf/pdf-editor",
+  "guess": "pdf/pdf-editor",
+  "score": 2
+ },
+ {
+  "slug": "pdf-studio",
+  "cat": "pdf",
+  "match": null,
+  "guess": "pdf/compress-pdf",
+  "score": 0.5
+ },
+ {
+  "slug": "pdf-compress",
+  "cat": "pdf",
+  "match": "pdf/compress-pdf",
+  "guess": "pdf/compress-pdf",
+  "score": 1
+ },
+ {
+  "slug": "pdf-merge",
+  "cat": "pdf",
+  "match": "pdf/merge-pdf",
+  "guess": "pdf/merge-pdf",
+  "score": 1
+ },
+ {
+  "slug": "pdf-unlock",
+  "cat": "pdf",
+  "match": "pdf/unlock-pdf",
+  "guess": "pdf/unlock-pdf",
+  "score": 1
+ },
+ {
+  "slug": "pdf-split",
+  "cat": "pdf",
+  "match": "pdf/split-pdf",
+  "guess": "pdf/split-pdf",
+  "score": 1
+ },
+ {
+  "slug": "pdf-redact",
+  "cat": "pdf",
+  "match": "pdf/redact-pdf",
+  "guess": "pdf/redact-pdf",
+  "score": 1
+ },
+ {
+  "slug": "pdf-viewer",
+  "cat": "pdf",
+  "match": "pdf/pdf-editor",
+  "guess": "pdf/pdf-editor",
+  "score": 1
+ },
+ {
+  "slug": "pdf-extract",
+  "cat": "pdf",
+  "match": "pdf/extract-pdf-images",
+  "guess": "pdf/extract-pdf-images",
+  "score": 0.99
+ },
+ {
+  "slug": "pdf-delete-pages",
+  "cat": "pdf",
+  "match": "pdf/delete-pdf-pages",
+  "guess": "pdf/delete-pdf-pages",
+  "score": 1
+ },
+ {
+  "slug": "pdf-reorder",
+  "cat": "pdf",
+  "match": "pdf/reorder-pdf-pages",
+  "guess": "pdf/reorder-pdf-pages",
+  "score": 0.99
+ },
+ {
+  "slug": "pdf-rotate",
+  "cat": "pdf",
+  "match": "pdf/rotate-pdf",
+  "guess": "pdf/rotate-pdf",
+  "score": 1
+ },
+ {
+  "slug": "pdf-duplicate",
+  "cat": "pdf",
+  "match": "pdf/duplicate-pdf-pages",
+  "guess": "pdf/duplicate-pdf-pages",
+  "score": 0.99
+ },
+ {
+  "slug": "pdf-reverse",
+  "cat": "pdf",
+  "match": "pdf/reverse-pdf-pages",
+  "guess": "pdf/reverse-pdf-pages",
+  "score": 0.99
+ },
+ {
+  "slug": "pdf-organizer",
+  "cat": "pdf",
+  "match": "pdf/pdf-page-organizer",
+  "guess": "pdf/pdf-page-organizer",
+  "score": 0.99
+ },
+ {
+  "slug": "pdf-annotate",
+  "cat": "pdf",
+  "match": null,
+  "guess": "pdf/compress-pdf",
+  "score": 0.5
+ },
+ {
+  "slug": "pdf-sign",
+  "cat": "pdf",
+  "match": "pdf/sign-pdf",
+  "guess": "pdf/sign-pdf",
+  "score": 1
+ },
+ {
+  "slug": "pdf-to-text",
+  "cat": "pdf",
+  "match": "pdf/pdf-to-text",
+  "guess": "pdf/pdf-to-text",
+  "score": 2
+ },
+ {
+  "slug": "pdf-inspector",
+  "cat": "pdf",
+  "match": "pdf/pdf-font-inspector",
+  "guess": "pdf/pdf-font-inspector",
+  "score": 0.99
+ },
+ {
+  "slug": "pdf-remove-metadata",
+  "cat": "pdf",
+  "match": "pdf/remove-pdf-metadata",
+  "guess": "pdf/remove-pdf-metadata",
+  "score": 1
+ },
+ {
+  "slug": "pdf-size-analyzer",
+  "cat": "pdf",
+  "match": "pdf/pdf-size-analyzer",
+  "guess": "pdf/pdf-size-analyzer",
+  "score": 2
+ },
+ {
+  "slug": "pdf-watermark",
+  "cat": "pdf",
+  "match": "pdf/watermark-pdf",
+  "guess": "pdf/watermark-pdf",
+  "score": 1
+ },
+ {
+  "slug": "pdf-page-numbers",
+  "cat": "pdf",
+  "match": "pdf/add-pdf-page-numbers",
+  "guess": "pdf/add-pdf-page-numbers",
+  "score": 0.99
+ },
+ {
+  "slug": "pdf-screenshot",
+  "cat": "pdf",
+  "match": null,
+  "guess": "pdf/compress-pdf",
+  "score": 0.5
+ },
+ {
+  "slug": "pdf-delete-blank",
+  "cat": "pdf",
+  "match": null,
+  "guess": "pdf/delete-pdf-pages",
+  "score": 0.67
+ },
+ {
+  "slug": "pdf-compare",
+  "cat": "pdf",
+  "match": null,
+  "guess": "pdf/compare-pdfs",
+  "score": 0.5
+ },
+ {
+  "slug": "pdf-header-footer",
+  "cat": "pdf",
+  "match": "pdf/pdf-header-footer",
+  "guess": "pdf/pdf-header-footer",
+  "score": 2
+ },
+ {
+  "slug": "pdf-add-date",
+  "cat": "pdf",
+  "match": null,
+  "guess": "pdf/add-image-to-pdf",
+  "score": 0.67
+ },
+ {
+  "slug": "pdf-bates",
+  "cat": "pdf",
+  "match": "pdf/pdf-bates-numbering",
+  "guess": "pdf/pdf-bates-numbering",
+  "score": 0.99
+ },
+ {
+  "slug": "pdf-flatten",
+  "cat": "pdf",
+  "match": "pdf/fill-pdf-form",
+  "guess": "pdf/fill-pdf-form",
+  "score": 0.99
+ },
+ {
+  "slug": "pdf-structure",
+  "cat": "pdf",
+  "match": "pdf/pdf-structure-inspector",
+  "guess": "pdf/pdf-structure-inspector",
+  "score": 0.99
+ },
+ {
+  "slug": "pdf-page-counter",
+  "cat": "pdf",
+  "match": "pdf/pdf-page-counter",
+  "guess": "pdf/pdf-page-counter",
+  "score": 2
+ },
+ {
+  "slug": "pdf-page-dimensions",
+  "cat": "pdf",
+  "match": "pdf/pdf-page-dimensions",
+  "guess": "pdf/pdf-page-dimensions",
+  "score": 2
+ },
+ {
+  "slug": "pdf-version",
+  "cat": "pdf",
+  "match": "pdf/pdf-version-checker",
+  "guess": "pdf/pdf-version-checker",
+  "score": 1
+ },
+ {
+  "slug": "pdf-fonts",
+  "cat": "pdf",
+  "match": null,
+  "guess": "pdf/compress-pdf",
+  "score": 0.5
+ },
+ {
+  "slug": "pdf-attachments",
+  "cat": "pdf",
+  "match": null,
+  "guess": "pdf/compress-pdf",
+  "score": 0.5
+ },
+ {
+  "slug": "pdf-color-space",
+  "cat": "pdf",
+  "match": "pdf/pdf-color-space-inspector",
+  "guess": "pdf/pdf-color-space-inspector",
+  "score": 0.99
+ },
+ {
+  "slug": "text-to-pdf",
+  "cat": "pdf",
+  "match": "pdf/text-to-pdf",
+  "guess": "pdf/text-to-pdf",
+  "score": 2
+ },
+ {
+  "slug": "markdown-to-pdf",
+  "cat": "pdf",
+  "match": "pdf/markdown-to-pdf",
+  "guess": "pdf/markdown-to-pdf",
+  "score": 2
+ },
+ {
+  "slug": "docx-to-pdf",
+  "cat": "pdf",
+  "match": "pdf/docx-to-pdf",
+  "guess": "pdf/docx-to-pdf",
+  "score": 2
+ },
+ {
+  "slug": "pptx-to-pdf",
+  "cat": "pdf",
+  "match": "pdf/pptx-to-pdf",
+  "guess": "pdf/pptx-to-pdf",
+  "score": 2
+ },
+ {
+  "slug": "xlsx-to-pdf",
+  "cat": "pdf",
+  "match": null,
+  "guess": "pdf/compress-pdf",
+  "score": 0.5
+ },
+ {
+  "slug": "pdf-word-counter",
+  "cat": "pdf",
+  "match": "pdf/pdf-word-counter",
+  "guess": "pdf/pdf-word-counter",
+  "score": 2
+ },
+ {
+  "slug": "pdf-to-html",
+  "cat": "pdf",
+  "match": "pdf/pdf-to-html",
+  "guess": "pdf/pdf-to-html",
+  "score": 2
+ },
+ {
+  "slug": "pdf-presentation",
+  "cat": "pdf",
+  "match": null,
+  "guess": "pdf/compress-pdf",
+  "score": 0.5
+ },
+ {
+  "slug": "pdf-to-webp",
+  "cat": "pdf",
+  "match": "pdf/pdf-to-webp",
+  "guess": "pdf/pdf-to-webp",
+  "score": 2
+ },
+ {
+  "slug": "pdf-to-jpg",
+  "cat": "pdf",
+  "match": "pdf/pdf-to-jpg",
+  "guess": "pdf/pdf-to-jpg",
+  "score": 2
+ },
+ {
+  "slug": "pdf-to-png",
+  "cat": "pdf",
+  "match": "pdf/pdf-to-png",
+  "guess": "pdf/pdf-to-png",
+  "score": 2
+ },
+ {
+  "slug": "pdf-extract-odd-even",
+  "cat": "pdf",
+  "match": "pdf/extract-odd-even-pages",
+  "guess": "pdf/extract-odd-even-pages",
+  "score": 1
+ },
+ {
+  "slug": "pdf-protect",
+  "cat": "pdf",
+  "match": "pdf/protect-pdf",
+  "guess": "pdf/protect-pdf",
+  "score": 1
+ },
+ {
+  "slug": "pdf-change-password",
+  "cat": "pdf",
+  "match": "pdf/change-pdf-password",
+  "guess": "pdf/change-pdf-password",
+  "score": 1
+ },
+ {
+  "slug": "pdf-restrict",
+  "cat": "pdf",
+  "match": "pdf/restrict-pdf-permissions",
+  "guess": "pdf/restrict-pdf-permissions",
+  "score": 0.99
+ },
+ {
+  "slug": "pdf-n-up",
+  "cat": "pdf",
+  "match": "pdf/pdf-n-up",
+  "guess": "pdf/pdf-n-up",
+  "score": 2
+ },
+ {
+  "slug": "pdf-booklet",
+  "cat": "pdf",
+  "match": "pdf/pdf-booklet",
+  "guess": "pdf/pdf-booklet",
+  "score": 2
+ },
+ {
+  "slug": "pdf-crop",
+  "cat": "pdf",
+  "match": "pdf/crop-pdf",
+  "guess": "pdf/crop-pdf",
+  "score": 1
+ },
+ {
+  "slug": "pdf-resize",
+  "cat": "pdf",
+  "match": "pdf/resize-pdf-pages",
+  "guess": "pdf/resize-pdf-pages",
+  "score": 0.99
+ },
+ {
+  "slug": "pdf-margins",
+  "cat": "pdf",
+  "match": "pdf/add-pdf-margins",
+  "guess": "pdf/add-pdf-margins",
+  "score": 0.99
+ },
+ {
+  "slug": "pdf-interleave",
+  "cat": "pdf",
+  "match": "pdf/interleave-pdf-scans",
+  "guess": "pdf/interleave-pdf-scans",
+  "score": 0.99
+ },
+ {
+  "slug": "latex-editor",
+  "cat": "pdf",
+  "match": null,
+  "score": 0
+ },
+ {
+  "slug": "password-generator",
+  "cat": "security",
+  "match": "security/password-generator",
+  "guess": "security/password-generator",
+  "score": 2
+ },
+ {
+  "slug": "text-redactor",
+  "cat": "security",
+  "match": "security/text-redactor",
+  "guess": "security/text-redactor",
+  "score": 2
+ },
+ {
+  "slug": "passphrase-generator",
+  "cat": "security",
+  "match": "security/passphrase-generator",
+  "guess": "security/passphrase-generator",
+  "score": 2
+ },
+ {
+  "slug": "exif-viewer",
+  "cat": "security",
+  "match": "security/exif-viewer",
+  "guess": "security/exif-viewer",
+  "score": 2
+ },
+ {
+  "slug": "exif-remover",
+  "cat": "security",
+  "match": "security/exif-remover",
+  "guess": "security/exif-remover",
+  "score": 2
+ },
+ {
+  "slug": "jwt-inspect",
+  "cat": "security",
+  "match": null,
+  "guess": "code/jwt-decoder",
+  "score": 0.5
+ },
+ {
+  "slug": "random-hex",
+  "cat": "security",
+  "match": "security/random-hex-generator",
+  "guess": "security/random-hex-generator",
+  "score": 1
+ },
+ {
+  "slug": "random-base64",
+  "cat": "security",
+  "match": null,
+  "guess": "code/base64-decoder",
+  "score": 0.5
+ },
+ {
+  "slug": "pin-generator",
+  "cat": "security",
+  "match": "security/pin-generator",
+  "guess": "security/pin-generator",
+  "score": 2
+ },
+ {
+  "slug": "encrypt-text",
+  "cat": "security",
+  "match": "security/encrypt-text",
+  "guess": "security/encrypt-text",
+  "score": 2
+ },
+ {
+  "slug": "decrypt-text",
+  "cat": "security",
+  "match": "security/decrypt-text",
+  "guess": "security/decrypt-text",
+  "score": 2
+ },
+ {
+  "slug": "social-image-maker",
+  "cat": "social",
+  "match": "social/social-image-maker",
+  "guess": "social/social-image-maker",
+  "score": 2
+ },
+ {
+  "slug": "social-character-counter",
+  "cat": "social",
+  "match": "social/social-character-counter",
+  "guess": "social/social-character-counter",
+  "score": 2
+ },
+ {
+  "slug": "caption-formatter",
+  "cat": "social",
+  "match": "social/caption-formatter",
+  "guess": "social/caption-formatter",
+  "score": 2
+ },
+ {
+  "slug": "social-image-resizer",
+  "cat": "social",
+  "match": "social/social-image-resizer",
+  "guess": "social/social-image-resizer",
+  "score": 2
+ },
+ {
+  "slug": "instagram-post-image",
+  "cat": "social",
+  "match": "social/instagram-post-image",
+  "guess": "social/instagram-post-image",
+  "score": 2
+ },
+ {
+  "slug": "instagram-story-image",
+  "cat": "social",
+  "match": "social/instagram-story-image",
+  "guess": "social/instagram-story-image",
+  "score": 2
+ },
+ {
+  "slug": "x-post-image",
+  "cat": "social",
+  "match": "social/x-post-image",
+  "guess": "social/x-post-image",
+  "score": 2
+ },
+ {
+  "slug": "x-header-image",
+  "cat": "social",
+  "match": "social/x-header-image",
+  "guess": "social/x-header-image",
+  "score": 2
+ },
+ {
+  "slug": "linkedin-post-image",
+  "cat": "social",
+  "match": "social/linkedin-post-image",
+  "guess": "social/linkedin-post-image",
+  "score": 2
+ },
+ {
+  "slug": "linkedin-banner-image",
+  "cat": "social",
+  "match": "social/linkedin-banner-image",
+  "guess": "social/linkedin-banner-image",
+  "score": 2
+ },
+ {
+  "slug": "youtube-thumbnail-image",
+  "cat": "social",
+  "match": "social/youtube-thumbnail-image",
+  "guess": "social/youtube-thumbnail-image",
+  "score": 2
+ },
+ {
+  "slug": "youtube-banner-image",
+  "cat": "social",
+  "match": "social/youtube-banner-image",
+  "guess": "social/youtube-banner-image",
+  "score": 2
+ },
+ {
+  "slug": "profile-picture-maker",
+  "cat": "social",
+  "match": "social/profile-picture-maker",
+  "guess": "social/profile-picture-maker",
+  "score": 2
+ },
+ {
+  "slug": "line-break-formatter",
+  "cat": "social",
+  "match": "social/line-break-formatter",
+  "guess": "social/line-break-formatter",
+  "score": 2
+ },
+ {
+  "slug": "hashtag-formatter",
+  "cat": "social",
+  "match": "social/hashtag-formatter",
+  "guess": "social/hashtag-formatter",
+  "score": 2
+ },
+ {
+  "slug": "thread-splitter",
+  "cat": "social",
+  "match": "social/thread-splitter",
+  "guess": "social/thread-splitter",
+  "score": 2
+ },
+ {
+  "slug": "extract-hashtags",
+  "cat": "social",
+  "match": "text/extract-hashtags",
+  "guess": "text/extract-hashtags",
+  "score": 2
+ },
+ {
+  "slug": "extract-mentions",
+  "cat": "social",
+  "match": "text/extract-mentions",
+  "guess": "text/extract-mentions",
+  "score": 2
+ },
+ {
+  "slug": "fancy-text-generator",
+  "cat": "social",
+  "match": "social/fancy-text-generator",
+  "guess": "social/fancy-text-generator",
+  "score": 2
+ },
+ {
+  "slug": "bold-text-generator",
+  "cat": "social",
+  "match": "social/bold-text-generator",
+  "guess": "social/bold-text-generator",
+  "score": 2
+ },
+ {
+  "slug": "italic-text-generator",
+  "cat": "social",
+  "match": "social/italic-text-generator",
+  "guess": "social/italic-text-generator",
+  "score": 2
+ },
+ {
+  "slug": "cursive-text-generator",
+  "cat": "social",
+  "match": "social/cursive-text-generator",
+  "guess": "social/cursive-text-generator",
+  "score": 2
+ },
+ {
+  "slug": "strikethrough-text",
+  "cat": "social",
+  "match": "social/strikethrough-text",
+  "guess": "social/strikethrough-text",
+  "score": 2
+ },
+ {
+  "slug": "upside-down-text",
+  "cat": "social",
+  "match": "social/upside-down-text",
+  "guess": "social/upside-down-text",
+  "score": 2
+ },
+ {
+  "slug": "small-caps-text",
+  "cat": "social",
+  "match": null,
+  "guess": "social/small-caps-generator",
+  "score": 0.66
+ },
+ {
+  "slug": "bubble-text",
+  "cat": "social",
+  "match": "social/bubble-text-generator",
+  "guess": "social/bubble-text-generator",
+  "score": 1
+ },
+ {
+  "slug": "markdown-editor",
+  "cat": "text",
+  "match": "text/markdown-editor",
+  "guess": "text/markdown-editor",
+  "score": 2
+ },
+ {
+  "slug": "text-cleaner",
+  "cat": "text",
+  "match": "text/text-cleaner",
+  "guess": "text/text-cleaner",
+  "score": 2
+ },
+ {
+  "slug": "word-counter",
+  "cat": "text",
+  "match": "text/word-counter",
+  "guess": "text/word-counter",
+  "score": 2
+ },
+ {
+  "slug": "case-converter",
+  "cat": "text",
+  "match": "text/case-converter",
+  "guess": "text/case-converter",
+  "score": 2
+ },
+ {
+  "slug": "markdown-preview",
+  "cat": "text",
+  "match": "text/markdown-preview",
+  "guess": "text/markdown-preview",
+  "score": 2
+ },
+ {
+  "slug": "text-analyzer",
+  "cat": "text",
+  "match": "text/text-analyzer",
+  "guess": "text/text-analyzer",
+  "score": 2
+ },
+ {
+  "slug": "character-counter",
+  "cat": "text",
+  "match": "text/character-counter",
+  "guess": "text/character-counter",
+  "score": 2
+ },
+ {
+  "slug": "reading-time",
+  "cat": "text",
+  "match": "text/reading-time-calculator",
+  "guess": "text/reading-time-calculator",
+  "score": 1
+ },
+ {
+  "slug": "remove-duplicate-lines",
+  "cat": "text",
+  "match": "text/remove-duplicate-lines",
+  "guess": "text/remove-duplicate-lines",
+  "score": 2
+ },
+ {
+  "slug": "sort-lines",
+  "cat": "text",
+  "match": "text/sort-lines",
+  "guess": "text/sort-lines",
+  "score": 2
+ },
+ {
+  "slug": "reverse-lines",
+  "cat": "text",
+  "match": "text/reverse-lines",
+  "guess": "text/reverse-lines",
+  "score": 2
+ },
+ {
+  "slug": "remove-empty-lines",
+  "cat": "text",
+  "match": "text/remove-empty-lines",
+  "guess": "text/remove-empty-lines",
+  "score": 2
+ },
+ {
+  "slug": "extract-urls",
+  "cat": "text",
+  "match": "text/extract-urls",
+  "guess": "text/extract-urls",
+  "score": 2
+ },
+ {
+  "slug": "extract-emails",
+  "cat": "text",
+  "match": "text/extract-emails",
+  "guess": "text/extract-emails",
+  "score": 2
+ },
+ {
+  "slug": "text-diff",
+  "cat": "text",
+  "match": "text/text-diff",
+  "guess": "text/text-diff",
+  "score": 2
+ },
+ {
+  "slug": "find-replace",
+  "cat": "text",
+  "match": "text/find-and-replace",
+  "guess": "text/find-and-replace",
+  "score": 1
+ },
+ {
+  "slug": "line-numbers",
+  "cat": "text",
+  "match": "text/line-numbers",
+  "guess": "text/line-numbers",
+  "score": 2
+ },
+ {
+  "slug": "markdown-to-html",
+  "cat": "text",
+  "match": "text/markdown-to-html",
+  "guess": "text/markdown-to-html",
+  "score": 2
+ },
+ {
+  "slug": "html-to-markdown",
+  "cat": "text",
+  "match": "text/html-to-markdown",
+  "guess": "text/html-to-markdown",
+  "score": 2
+ },
+ {
+  "slug": "markdown-toc",
+  "cat": "text",
+  "match": "text/markdown-toc-generator",
+  "guess": "text/markdown-toc-generator",
+  "score": 1
+ },
+ {
+  "slug": "markdown-link-extractor",
+  "cat": "text",
+  "match": "text/markdown-link-extractor",
+  "guess": "text/markdown-link-extractor",
+  "score": 2
+ },
+ {
+  "slug": "markdown-formatter",
+  "cat": "text",
+  "match": "text/markdown-formatter",
+  "guess": "text/markdown-formatter",
+  "score": 2
+ },
+ {
+  "slug": "duplicate-word-finder",
+  "cat": "text",
+  "match": "text/duplicate-word-finder",
+  "guess": "text/duplicate-word-finder",
+  "score": 2
+ },
+ {
+  "slug": "repeated-phrase-finder",
+  "cat": "text",
+  "match": "text/repeated-phrase-finder",
+  "guess": "text/repeated-phrase-finder",
+  "score": 2
+ },
+ {
+  "slug": "shuffle-lines",
+  "cat": "text",
+  "match": "text/shuffle-lines",
+  "guess": "text/shuffle-lines",
+  "score": 2
+ },
+ {
+  "slug": "trim-whitespace",
+  "cat": "text",
+  "match": "text/trim-whitespace",
+  "guess": "text/trim-whitespace",
+  "score": 2
+ },
+ {
+  "slug": "remove-extra-spaces",
+  "cat": "text",
+  "match": "text/remove-extra-spaces",
+  "guess": "text/remove-extra-spaces",
+  "score": 2
+ },
+ {
+  "slug": "strip-html-tags",
+  "cat": "text",
+  "match": "text/strip-html-tags",
+  "guess": "text/strip-html-tags",
+  "score": 2
+ },
+ {
+  "slug": "smart-quotes",
+  "cat": "text",
+  "match": "text/smart-quotes-to-straight",
+  "guess": "text/smart-quotes-to-straight",
+  "score": 0.99
+ },
+ {
+  "slug": "extract-numbers",
+  "cat": "text",
+  "match": "text/extract-numbers",
+  "guess": "text/extract-numbers",
+  "score": 2
+ },
+ {
+  "slug": "extract-phone-numbers",
+  "cat": "text",
+  "match": "text/extract-phone-numbers",
+  "guess": "text/extract-phone-numbers",
+  "score": 2
+ },
+ {
+  "slug": "sentence-counter",
+  "cat": "text",
+  "match": "text/sentence-counter",
+  "guess": "text/sentence-counter",
+  "score": 2
+ },
+ {
+  "slug": "paragraph-counter",
+  "cat": "text",
+  "match": "text/paragraph-counter",
+  "guess": "text/paragraph-counter",
+  "score": 2
+ },
+ {
+  "slug": "line-counter",
+  "cat": "text",
+  "match": "text/line-counter",
+  "guess": "text/line-counter",
+  "score": 2
+ },
+ {
+  "slug": "markdown-diff",
+  "cat": "text",
+  "match": "text/markdown-diff",
+  "guess": "text/markdown-diff",
+  "score": 2
+ },
+ {
+  "slug": "fancy-to-plain-text",
+  "cat": "text",
+  "match": "social/fancy-to-plain-text",
+  "guess": "social/fancy-to-plain-text",
+  "score": 2
+ },
+ {
+  "slug": "scientific-calculator-pro",
+  "cat": "utilities",
+  "match": "calc/scientific-calculator-pro",
+  "guess": "calc/scientific-calculator-pro",
+  "score": 2
+ },
+ {
+  "slug": "unit-converter",
+  "cat": "utilities",
+  "match": "calc/unit-converter",
+  "guess": "calc/unit-converter",
+  "score": 2
+ },
+ {
+  "slug": "compound-interest",
+  "cat": "utilities",
+  "match": "business/compound-interest-calculator",
+  "guess": "business/compound-interest-calculator",
+  "score": 1
+ },
+ {
+  "slug": "length-converter",
+  "cat": "utilities",
+  "match": "calc/length-converter",
+  "guess": "calc/length-converter",
+  "score": 2
+ },
+ {
+  "slug": "weight-converter",
+  "cat": "utilities",
+  "match": "calc/weight-converter",
+  "guess": "calc/weight-converter",
+  "score": 2
+ },
+ {
+  "slug": "temperature-converter",
+  "cat": "utilities",
+  "match": "calc/temperature-converter",
+  "guess": "calc/temperature-converter",
+  "score": 2
+ },
+ {
+  "slug": "speed-converter",
+  "cat": "utilities",
+  "match": "calc/speed-converter",
+  "guess": "calc/speed-converter",
+  "score": 2
+ },
+ {
+  "slug": "area-converter",
+  "cat": "utilities",
+  "match": "calc/area-converter",
+  "guess": "calc/area-converter",
+  "score": 2
+ },
+ {
+  "slug": "volume-converter",
+  "cat": "utilities",
+  "match": "calc/volume-converter",
+  "guess": "calc/volume-converter",
+  "score": 2
+ },
+ {
+  "slug": "bytes-converter",
+  "cat": "utilities",
+  "match": "security/random-bytes-generator",
+  "guess": "security/random-bytes-generator",
+  "score": 0.99
+ },
+ {
+  "slug": "percentage-calculator",
+  "cat": "utilities",
+  "match": "calc/percentage-calculator",
+  "guess": "calc/percentage-calculator",
+  "score": 2
+ },
+ {
+  "slug": "percentage-change",
+  "cat": "utilities",
+  "match": "calc/percentage-change-calculator",
+  "guess": "calc/percentage-change-calculator",
+  "score": 1
+ },
+ {
+  "slug": "ratio-calculator",
+  "cat": "utilities",
+  "match": "calc/ratio-calculator",
+  "guess": "calc/ratio-calculator",
+  "score": 2
+ },
+ {
+  "slug": "cagr-calculator",
+  "cat": "utilities",
+  "match": "business/cagr-calculator",
+  "guess": "business/cagr-calculator",
+  "score": 2
+ },
+ {
+  "slug": "loan-calculator",
+  "cat": "utilities",
+  "match": "business/loan-calculator",
+  "guess": "business/loan-calculator",
+  "score": 2
+ },
+ {
+  "slug": "emi-calculator",
+  "cat": "utilities",
+  "match": "business/emi-calculator",
+  "guess": "business/emi-calculator",
+  "score": 2
+ },
+ {
+  "slug": "discount-calculator",
+  "cat": "utilities",
+  "match": "business/discount-calculator",
+  "guess": "business/discount-calculator",
+  "score": 2
+ },
+ {
+  "slug": "tip-calculator",
+  "cat": "utilities",
+  "match": "business/tip-calculator",
+  "guess": "business/tip-calculator",
+  "score": 2
+ },
+ {
+  "slug": "time-calculator",
+  "cat": "utilities",
+  "match": "calc/time-calculator",
+  "guess": "calc/time-calculator",
+  "score": 2
+ },
+ {
+  "slug": "date-difference",
+  "cat": "utilities",
+  "match": "calc/date-difference-calculator",
+  "guess": "calc/date-difference-calculator",
+  "score": 1
+ },
+ {
+  "slug": "timezone-converter",
+  "cat": "utilities",
+  "match": null,
+  "score": 0
+ },
+ {
+  "slug": "resolution-calculator",
+  "cat": "utilities",
+  "match": "calc/resolution-calculator",
+  "guess": "calc/resolution-calculator",
+  "score": 2
+ },
+ {
+  "slug": "scientific-calculator",
+  "cat": "utilities",
+  "match": "calc/scientific-calculator",
+  "guess": "calc/scientific-calculator",
+  "score": 2
+ },
+ {
+  "slug": "sip-calculator",
+  "cat": "utilities",
+  "match": "business/sip-calculator",
+  "guess": "business/sip-calculator",
+  "score": 2
+ },
+ {
+  "slug": "inflation-calculator",
+  "cat": "utilities",
+  "match": "business/inflation-calculator",
+  "guess": "business/inflation-calculator",
+  "score": 2
+ },
+ {
+  "slug": "savings-goal",
+  "cat": "utilities",
+  "match": "business/savings-goal-calculator",
+  "guess": "business/savings-goal-calculator",
+  "score": 1
+ },
+ {
+  "slug": "rule-of-72",
+  "cat": "utilities",
+  "match": "business/rule-of-72",
+  "guess": "business/rule-of-72",
+  "score": 2
+ },
+ {
+  "slug": "unit-price",
+  "cat": "utilities",
+  "match": "calc/unit-price-comparison",
+  "guess": "calc/unit-price-comparison",
+  "score": 0.99
+ },
+ {
+  "slug": "average-calculator",
+  "cat": "utilities",
+  "match": "data/average-calculator",
+  "guess": "data/average-calculator",
+  "score": 2
+ },
+ {
+  "slug": "weighted-average",
+  "cat": "utilities",
+  "match": "data/weighted-average-calculator",
+  "guess": "data/weighted-average-calculator",
+  "score": 1
+ },
+ {
+  "slug": "prime-checker",
+  "cat": "utilities",
+  "match": "calc/prime-checker",
+  "guess": "calc/prime-checker",
+  "score": 2
+ },
+ {
+  "slug": "gcd-lcm",
+  "cat": "utilities",
+  "match": "calc/gcd-lcm-calculator",
+  "guess": "calc/gcd-lcm-calculator",
+  "score": 1
+ },
+ {
+  "slug": "factorial-calculator",
+  "cat": "utilities",
+  "match": "calc/factorial-calculator",
+  "guess": "calc/factorial-calculator",
+  "score": 2
+ },
+ {
+  "slug": "exponent-calculator",
+  "cat": "utilities",
+  "match": "calc/exponent-root-calculator",
+  "guess": "calc/exponent-root-calculator",
+  "score": 0.99
+ },
+ {
+  "slug": "logarithm-calculator",
+  "cat": "utilities",
+  "match": "calc/logarithm-calculator",
+  "guess": "calc/logarithm-calculator",
+  "score": 2
+ },
+ {
+  "slug": "modulo-calculator",
+  "cat": "utilities",
+  "match": "calc/modulo-calculator",
+  "guess": "calc/modulo-calculator",
+  "score": 2
+ },
+ {
+  "slug": "quadratic-solver",
+  "cat": "utilities",
+  "match": "calc/quadratic-equation-solver",
+  "guess": "calc/quadratic-equation-solver",
+  "score": 0.99
+ },
+ {
+  "slug": "fraction-calculator",
+  "cat": "utilities",
+  "match": "calc/fraction-calculator",
+  "guess": "calc/fraction-calculator",
+  "score": 2
+ },
+ {
+  "slug": "split-bill",
+  "cat": "utilities",
+  "match": "business/split-bill-calculator",
+  "guess": "business/split-bill-calculator",
+  "score": 1
+ },
+ {
+  "slug": "proportion-calculator",
+  "cat": "utilities",
+  "match": "calc/proportion-calculator",
+  "guess": "calc/proportion-calculator",
+  "score": 2
+ },
+ {
+  "slug": "world-clock",
+  "cat": "utilities",
+  "match": "calc/world-clock",
+  "guess": "calc/world-clock",
+  "score": 2
+ },
+ {
+  "slug": "wifi-qr",
+  "cat": "utilities",
+  "match": "business/wifi-qr-code",
+  "guess": "business/wifi-qr-code",
+  "score": 0.99
+ },
+ {
+  "slug": "qr-scanner",
+  "cat": "utilities",
+  "match": "business/qr-code-scanner",
+  "guess": "business/qr-code-scanner",
+  "score": 0.99
+ },
+ {
+  "slug": "ean-barcode",
+  "cat": "utilities",
+  "match": "business/ean-13-barcode",
+  "guess": "business/ean-13-barcode",
+  "score": 0.99
+ },
+ {
+  "slug": "upc-barcode",
+  "cat": "utilities",
+  "match": "business/upc-a-barcode",
+  "guess": "business/upc-a-barcode",
+  "score": 1
+ },
+ {
+  "slug": "week-number",
+  "cat": "utilities",
+  "match": "calc/week-number",
+  "guess": "calc/week-number",
+  "score": 2
+ },
+ {
+  "slug": "iso-8601-formatter",
+  "cat": "utilities",
+  "match": null,
+  "guess": "social/line-break-formatter",
+  "score": 0.33
+ },
+ {
+  "slug": "relative-time",
+  "cat": "utilities",
+  "match": "calc/relative-time-calculator",
+  "guess": "calc/relative-time-calculator",
+  "score": 1
+ },
+ {
+  "slug": "countdown-timer",
+  "cat": "utilities",
+  "match": "calc/countdown-timer",
+  "guess": "calc/countdown-timer",
+  "score": 2
+ },
+ {
+  "slug": "duration-calculator",
+  "cat": "utilities",
+  "match": "calc/duration-calculator",
+  "guess": "calc/duration-calculator",
+  "score": 2
+ },
+ {
+  "slug": "working-days",
+  "cat": "utilities",
+  "match": "calc/working-days-calculator",
+  "guess": "calc/working-days-calculator",
+  "score": 1
+ },
+ {
+  "slug": "add-days",
+  "cat": "utilities",
+  "match": "calc/add-subtract-days",
+  "guess": "calc/add-subtract-days",
+  "score": 0.99
+ },
+ {
+  "slug": "random-number",
+  "cat": "utilities",
+  "match": "calc/random-number-generator",
+  "guess": "calc/random-number-generator",
+  "score": 1
+ },
+ {
+  "slug": "random-color",
+  "cat": "utilities",
+  "match": "design/random-color-generator",
+  "guess": "design/random-color-generator",
+  "score": 1
+ },
+ {
+  "slug": "random-name",
+  "cat": "utilities",
+  "match": "calc/random-name-generator",
+  "guess": "calc/random-name-generator",
+  "score": 1
+ },
+ {
+  "slug": "random-picker",
+  "cat": "utilities",
+  "match": "calc/random-picker",
+  "guess": "calc/random-picker",
+  "score": 2
+ },
+ {
+  "slug": "dice-roller",
+  "cat": "utilities",
+  "match": "calc/dice-roller",
+  "guess": "calc/dice-roller",
+  "score": 2
+ },
+ {
+  "slug": "roman-numerals",
+  "cat": "utilities",
+  "match": null,
+  "guess": "calc/roman-numeral-converter",
+  "score": 0.5
+ },
+ {
+  "slug": "number-to-words",
+  "cat": "utilities",
+  "match": "calc/number-to-words",
+  "guess": "calc/number-to-words",
+  "score": 2
+ },
+ {
+  "slug": "stopwatch",
+  "cat": "utilities",
+  "match": "calc/stopwatch",
+  "guess": "calc/stopwatch",
+  "score": 2
+ },
+ {
+  "slug": "timer",
+  "cat": "utilities",
+  "match": "calc/countdown-timer",
+  "guess": "calc/countdown-timer",
+  "score": 0.99
+ },
+ {
+  "slug": "pomodoro-timer",
+  "cat": "utilities",
+  "match": "calc/pomodoro-timer",
+  "guess": "calc/pomodoro-timer",
+  "score": 2
+ },
+ {
+  "slug": "bmi-calculator",
+  "cat": "utilities",
+  "match": "calc/bmi-calculator",
+  "guess": "calc/bmi-calculator",
+  "score": 2
+ },
+ {
+  "slug": "calorie-calculator",
+  "cat": "utilities",
+  "match": "calc/calorie-calculator",
+  "guess": "calc/calorie-calculator",
+  "score": 2
+ },
+ {
+  "slug": "age-calculator",
+  "cat": "utilities",
+  "match": "calc/age-calculator",
+  "guess": "calc/age-calculator",
+  "score": 2
+ },
+ {
+  "slug": "fuel-cost-calculator",
+  "cat": "utilities",
+  "match": "calc/fuel-cost-calculator",
+  "guess": "calc/fuel-cost-calculator",
+  "score": 2
+ },
+ {
+  "slug": "electricity-cost-calculator",
+  "cat": "utilities",
+  "match": "calc/electricity-cost-calculator",
+  "guess": "calc/electricity-cost-calculator",
+  "score": 2
+ },
+ {
+  "slug": "pace-calculator",
+  "cat": "utilities",
+  "match": "calc/running-pace-calculator",
+  "guess": "calc/running-pace-calculator",
+  "score": 0.99
+ }
+]

@@ -1,0 +1,110 @@
+{
+  "engines": [
+    {
+      "id": "ffmpeg",
+      "version": "9.1",
+      "url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip",
+      "sha256": "b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd",
+      "hashSource": "https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.1-essentials_build.zip.sha256",
+      "license": "GPL-3.0-or-later",
+      "archive": "zip",
+      "strip": 1,
+      "network": false,
+      "exes": {
+        "ffmpeg": {
+          "path": "bin/ffmpeg.exe",
+          "sha256": "ed8f66cb877087a96f5bbb40a2944f0e764f2ad8870d5cb647360d912e62bc07"
+        },
+        "ffprobe": {
+          "path": "bin/ffprobe.exe",
+          "sha256": "df0199f606faa88e9ad192732a7c3987acfb647663534c297772e17730611a08"
+        }
+      }
+    },
+    {
+      "id": "imagemagick",
+      "version": "7.1.2-37",
+      "url": "https://github.com/ImageMagick/ImageMagick/releases/download/7.1.2-37/ImageMagick-7.1.2-37-portable-Q16-x64.7z",
+      "sha256": "117ec3da8c47a8172b6872f5fffce720714e7b2800b3e2cdfe33423282268730",
+      "hashSource": "GitHub release digest",
+      "license": "ImageMagick",
+      "archive": "7z",
+      "strip": 0,
+      "network": false,
+      "exes": {
+        "magick": {
+          "path": "magick.exe",
+          "sha256": "26ca6d34e6cf944646f76a8daf0f5c19f5f0ffc2bbbf2ce7ed4ec9dcec890735"
+        }
+      }
+    },
+    {
+      "id": "pandoc",
+      "version": "3.14",
+      "url": "https://github.com/jgm/pandoc/releases/download/3.14/pandoc-3.14-windows-x86_64.zip",
+      "sha256": "0144b96e8c7b023fd382ec5ef5bdc475e873f1019d6fa72502492df2c9a94a3b",
+      "hashSource": "GitHub release digest",
+      "license": "GPL-2.0-or-later",
+      "archive": "zip",
+      "strip": 1,
+      "network": false,
+      "exes": {
+        "pandoc": {
+          "path": "pandoc.exe",
+          "sha256": "81b551129ae36faa420e07223390252547af92e00e2cc570bc57fee61ccbc623"
+        }
+      }
+    },
+    {
+      "id": "libreoffice",
+      "version": "26.2.7",
+      "url": "https://download.documentfoundation.org/libreoffice/stable/26.2.7/win/x86_64/LibreOffice_26.2.7_Win_x86-64.msi",
+      "sha256": "480fecf759fc6393bd614fbf43753eb95a8198fc1a065d41b727e3b664cd1e59",
+      "hashSource": "https://download.documentfoundation.org/libreoffice/stable/26.2.7/win/x86_64/LibreOffice_26.2.7_Win_x86-64.msi.sha256",
+      "license": "MPL-2.0",
+      "archive": "msi",
+      "strip": 0,
+      "network": false,
+      "exes": {
+        "soffice": {
+          "path": "program/soffice.exe",
+          "sha256": "6c55b6200376b5b6cf75971f3985606c6c0886460d7c83caa39a1ccf531142f1"
+        }
+      }
+    },
+    {
+      "id": "yt-dlp",
+      "version": "2026.12.06",
+      "url": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.06/yt-dlp.exe",
+      "sha256": "ac8abef21e2c2a6a341cff7969b05497aad40390b22beb5ab1bd1cdcf8792df5",
+      "hashSource": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.06/SHA2-256SUMS",
+      "license": "Unlicense",
+      "archive": "none",
+      "strip": 0,
+      "network": true,
+      "exes": {
+        "yt-dlp": {
+          "path": "yt-dlp.exe",
+          "sha256": "ac8abef21e2c2a6a341cff7969b05497aad40390b22beb5ab1bd1cdcf8792df5"
+        }
+      }
+    },
+    {
+      "id": "deno",
+      "version": "2.9.9",
+      "url": "https://github.com/denoland/deno/releases/download/v2.9.9/deno-x86_64-pc-windows-msvc.zip",
+      "sha256": "efdeb5d780faba02b4af2dddaaae6b360c188f97f0e43774df56e0240b7aeade",
+      "hashSource": "GitHub release digest",
+      "license": "MIT",
+      "archive": "zip",
+      "strip": 0,
+      "network": false,
+      "exes": {
+        "deno": {
+          "path": "deno.exe",
+          "sha256": "0c4af03c7512cd49fb3133539a75d4df13359ea4dc60fbf0029c8303ec061b88"
+        }
+      }
+    }
+  ]
+}

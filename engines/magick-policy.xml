@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Política de ImageMagick de Local Toolbox: sin red, sin programas externos,
+     sin lecturas indirectas y con límites de recursos. -->
+<policymap>
+  <policy domain="delegate" rights="none" pattern="*" />
+  <policy domain="coder" rights="none" pattern="{URL,HTTP,HTTPS,FTP,MSL,MVG,TEXT,LABEL,EPHEMERAL,SHOW,WIN,X,PS,PS2,PS3,EPS,EPI,EPSF,EPSI,PDF,XPS,PCL}" />
+  <policy domain="path" rights="none" pattern="@*" />
+  <policy domain="resource" name="memory" value="2GiB" />
+  <policy domain="resource" name="disk" value="8GiB" />
+  <policy domain="resource" name="width" value="32KP" />
+  <policy domain="resource" name="height" value="32KP" />
+  <policy domain="resource" name="time" value="600" />
+</policymap>

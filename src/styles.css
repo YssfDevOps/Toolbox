@@ -1,0 +1,168 @@
+/* Cajonera de taller: acero claro, esmalte azul y amarillo de cinta métrica.
+   Solo tipografías incluidas en Windows 11, para no pedir nada a la red. */
+:root {
+  color-scheme: light dark;
+  --steel: light-dark(#dfe6e9, #18242a);
+  --bench: light-dark(#f8fafa, #213139);
+  --raised: light-dark(#ffffff, #2a3d46);
+  --line: light-dark(#b9c6cc, #41565f);
+  --ink: light-dark(#17252b, #e8eff1);
+  --muted: light-dark(#4b5f68, #a9bbc3);
+  --enamel: light-dark(#0f5c6e, #7cc7d8);
+  --on-enamel: light-dark(#ffffff, #10242b);
+  --tape: #f2b705;
+  --danger: light-dark(#a3241c, #ff9c91);
+  font: 15px/1.5 "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--steel);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, .drawer { font-family: Bahnschrift, "Segoe UI", sans-serif; }
+h1 { margin: 0 0 20px; font-size: 30px; font-weight: 600; line-height: 1.15; }
+h2 { margin: 0 0 10px; font-size: 18px; font-weight: 600; }
+p { max-width: 68ch; }
+:focus-visible { outline: 3px solid var(--enamel); outline-offset: 2px; }
+
+.shell { display: grid; grid-template-columns: 184px minmax(0, 1fr); height: 100vh; }
+.drawers { padding: 20px 0 20px 12px; }
+.drawers [role="tablist"] { display: grid; gap: 4px; }
+.drawer {
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 5px 0 0 5px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 17px;
+  text-align: left;
+  cursor: pointer;
+}
+.drawer:hover { color: var(--ink); }
+.drawer[aria-selected="true"] {
+  background: var(--bench);
+  color: var(--ink);
+  box-shadow: inset 4px 0 0 var(--enamel);
+}
+.bench { overflow: auto; padding: 28px 32px 40px; background: var(--bench); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+/* Componentes */
+button { font: inherit; }
+.lede { margin: -12px 0 20px; color: var(--muted); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.primary, .secondary, .ghost, .chip, .job-actions button {
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.primary { margin-top: 16px; border: 0; background: var(--enamel); color: var(--on-enamel); font-weight: 600; }
+.primary:disabled { opacity: .45; cursor: default; }
+.secondary { border: 1px solid var(--enamel); background: transparent; color: var(--enamel); font-weight: 600; }
+.ghost { border: 0; background: transparent; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Tablero perforado: zona donde se sueltan los archivos. */
+.pegboard {
+  display: grid;
+  gap: 14px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background-color: var(--raised);
+  background-image: radial-gradient(circle, var(--line) 1.4px, transparent 1.6px);
+  background-size: 18px 18px;
+}
+.pegboard-hint { margin: 8px 0; font-size: 17px; }
+.file-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.file-list li { padding: 3px 10px; border-radius: 4px; background: var(--bench); border: 1px solid var(--line); max-width: 40ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.targets { margin: 20px 0 0; padding: 0; border: 0; }
+.targets legend { margin-bottom: 8px; font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: var(--raised); color: var(--ink); }
+.chip[aria-pressed="true"] { border-color: var(--enamel); background: var(--enamel); color: var(--on-enamel); }
+.output-picker { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin-top: 18px; color: var(--muted); }
+.output-picker strong { color: var(--ink); }
+.notice { margin-top: 16px; padding: 10px 14px; border-left: 4px solid var(--tape); background: var(--raised); }
+
+/* Trabajos */
+.jobs { margin-top: 32px; }
+.jobs ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.job { padding: 12px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--raised); }
+.job-head { display: flex; justify-content: space-between; gap: 12px; }
+.job-title { overflow-wrap: anywhere; }
+.job-state { color: var(--muted); white-space: nowrap; }
+.job[data-state="failed"] .job-state { color: var(--danger); }
+.job-error { margin: 6px 0 0; color: var(--danger); }
+.job-actions { display: flex; gap: 8px; margin-top: 6px; }
+.job-actions:empty { display: none; }
+.job-actions button { border: 1px solid var(--line); background: transparent; color: var(--ink); min-height: 30px; padding: 3px 10px; }
+
+/* Cinta métrica: el amarillo avanza sobre marcas cada 10 %. */
+.tape {
+  position: relative;
+  height: 12px;
+  margin-top: 8px;
+  border-radius: 2px;
+  background:
+    repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 10%) bottom / 100% 5px no-repeat,
+    var(--steel);
+  overflow: hidden;
+}
+.tape-fill { height: 100%; background: var(--tape); mix-blend-mode: multiply; transition: width .3s ease-out; }
+.tape[data-indeterminate="true"] .tape-fill { width: 30% !important; animation: slide 1.4s ease-in-out infinite; }
+@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+
+@media (max-width: 760px) {
+  .shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .drawers { padding: 8px; }
+  .drawers [role="tablist"] { grid-auto-flow: column; overflow-x: auto; }
+  .drawer { border-radius: 5px 5px 0 0; }
+  .drawer[aria-selected="true"] { box-shadow: inset 0 -4px 0 var(--enamel); }
+}
+
+/* Descargar y Ajustes */
+.muted { color: var(--muted); }
+.url-form { margin-top: 18px; }
+.url-form label, .field label { display: block; margin-bottom: 6px; font-weight: 600; }
+.url-form input, .field select {
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--raised);
+  color: var(--ink);
+  font: inherit;
+}
+.url-form input { flex: 1 1 320px; min-width: 0; }
+.url-form input:focus-visible, .field select:focus-visible { outline: 2px solid var(--enamel); outline-offset: 1px; }
+.media-card { margin-top: 18px; padding: 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--raised); }
+.media-title { margin: 0 0 4px; font-family: Bahnschrift, "Segoe UI", sans-serif; font-size: 19px; }
+.field { margin-top: 16px; }
+.radio-chip { display: inline-flex; gap: 8px; align-items: center; min-height: 36px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+.radio-chip:has(input:checked) { border-color: var(--enamel); box-shadow: inset 0 0 0 1px var(--enamel); }
+.radio-chip input { accent-color: var(--enamel); }
+.settings-block { margin-bottom: 28px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+.settings-block h2 { margin-top: 0; }
+.switch { display: flex; gap: 10px; align-items: center; font-weight: 600; cursor: pointer; }
+.switch input { width: 18px; height: 18px; accent-color: var(--enamel); }
+.log ul { margin: 8px 0 0; padding-left: 18px; font-size: 13px; }
+.log code { margin-left: 6px; font-size: 12px; color: var(--muted); }
+.engines { width: 100%; border-collapse: collapse; font-size: 14px; }
+.engines th, .engines td { padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--line); }
+.engines th { color: var(--muted); font-weight: 600; }
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  border: 2px solid var(--danger);
+  border-radius: 6px;
+  background: var(--raised);
+}
