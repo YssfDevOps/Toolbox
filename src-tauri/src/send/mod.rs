@@ -1,6 +1,10 @@
 //! Enviar: protocolo LocalSend v2 sobre la red local, con HTTPS y huella de certificado.
 pub mod identity;
+pub mod client;
+pub mod discovery;
 pub mod protocol;
+pub mod server;
+pub mod tls;
 
 #[derive(Debug, thiserror::Error)]
 pub enum SendError {
