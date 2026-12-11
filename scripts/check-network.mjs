@@ -48,10 +48,10 @@ async function snapshot() {
 }
 
 async function watchBatch() {
-  console.log("1/2 Vigilando conexiones mientras se ejecutan las pruebas de conversión…");
+  console.log("1/2 Vigilando conexiones mientras se ejecutan las pruebas de conversión y de PDF…");
   const seen = new Set();
   let done = false;
-  const cargo = spawn("cargo", ["test", "--features", "engine-tests", "--test", "convert_media", "--test", "convert_docs"], {
+  const cargo = spawn("cargo", ["test", "--features", "engine-tests", "--test", "convert_media", "--test", "convert_docs", "--test", "pdf_ops"], {
     cwd: new URL("../src-tauri/", import.meta.url),
     stdio: "ignore",
     windowsHide: true,

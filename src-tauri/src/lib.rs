@@ -5,6 +5,7 @@ pub mod jobs;
 pub mod manifest;
 pub mod output;
 pub mod paths;
+pub mod pdf;
 pub mod services;
 pub mod settings;
 pub mod temp;
@@ -36,6 +37,12 @@ pub fn run() {
                 let _ = handle.emit("job-changed", view);
             });
             let svc = services::Services::new(paths.clone(), queue);
+            // El motor de PDF se para solo tras un rato sin uso.
+            let pdf = svc.pdf.clone();
+            std::thread::spawn(move || loop {
+                std::thread::sleep(std::time::Duration::from_secs(60));
+                pdf.stop_if_idle(pdf::engine::IDLE_STOP);
+            });
             app.manage(AppState { svc, settings: Mutex::new(settings.clone()), last_update: Mutex::new(None) });
             if settings.ytdlp_auto_update {
                 let handle = app.handle().clone();
@@ -56,6 +63,8 @@ pub fn run() {
             commands::ytdlp_status,
             commands::ytdlp_check_now,
             commands::engine_versions,
+            commands::pdf_start,
+            commands::read_pdf,
         ])
         .build(tauri::generate_context!())
         .expect("no se pudo iniciar la aplicación");
@@ -64,6 +73,7 @@ pub fn run() {
         if let tauri::RunEvent::Exit = event {
             if let Some(state) = app.try_state::<AppState>() {
                 state.svc.queue.cancel_all();
+                state.svc.pdf.stop();
                 std::thread::sleep(std::time::Duration::from_millis(300));
                 temp::purge(&state.svc.paths);
             }

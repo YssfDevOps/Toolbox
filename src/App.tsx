@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 
 import { api } from "./api";
 import Convert from "./tabs/Convert";
 import Download from "./tabs/Download";
+import Pdf from "./tabs/Pdf";
 import Settings, { describeUpdate } from "./tabs/Settings";
 
 const TABS = [
@@ -17,6 +18,7 @@ type TabId = (typeof TABS)[number]["id"];
 const PANELS: Partial<Record<TabId, () => ReactNode>> = {
   convert: () => <Convert />,
   download: () => <Download />,
+  pdf: () => <Pdf />,
   settings: () => <Settings />,
 };
 

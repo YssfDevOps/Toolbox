@@ -26,9 +26,9 @@ async function download(url, file) {
   await pipeline(Readable.fromWeb(res.body), createWriteStream(file));
 }
 
-/** Primer ejecutable que no coincide con el manifiesto, o null. */
+/** Primer ejecutable o archivo extra que no coincide con el manifiesto, o null. */
 async function mismatchedExe(entry, dir) {
-  for (const { path, sha256: expected } of Object.values(entry.exes)) {
+  for (const { path, sha256: expected } of [...Object.values(entry.exes), ...(entry.files ?? [])]) {
     const file = join(dir, path);
     if (!existsSync(file)) return path;
     if (expected && (await sha256(file)) !== expected) return path;
@@ -41,7 +41,7 @@ async function isInstalled(entry, dir) {
   return pin === entry.sha256 && (await mismatchedExe(entry, dir)) === null;
 }
 
-async function extract(entry, file, out) {
+async function extract(entry, file, out, root) {
   switch (entry.archive) {
     case "zip":
     case "7z":
@@ -52,6 +52,15 @@ async function extract(entry, file, out) {
       execFileSync(join(SYSTEM32, "msiexec.exe"), ["/a", file, "/qn", `TARGETDIR=${out}`]);
       await rm(join(out, basename(file)), { force: true });
       break;
+    case "nsis": {
+      // Se extrae con 7-Zip sin ejecutar el instalador. 7-Zip debe ir antes en el manifiesto.
+      const sevenZip = join(root, "7zip", "Files", "7-Zip", "7z.exe");
+      if (!existsSync(sevenZip)) throw new Error(`${entry.id}: falta 7-Zip para extraer el instalador`);
+      execFileSync(sevenZip, ["x", "-y", "-bso0", "-bsp0", `-o${out}`, file]);
+      await rm(join(out, "$PLUGINSDIR"), { recursive: true, force: true });
+      await rm(join(out, "$TEMP"), { recursive: true, force: true });
+      break;
+    }
     case "none":
       await cp(file, join(out, Object.values(entry.exes)[0].path));
       break;
@@ -61,7 +70,7 @@ async function extract(entry, file, out) {
 }
 
 /** Devuelve "verified" si ya estaba, o "installed". Solo reemplaza lo anterior si todo coincide. */
-export async function installEngine(entry, root, fetchFile = download) {
+export async function installEngine(entry, root, fetchFile = download, pinMode = false) {
   const dir = join(root, entry.id);
   if (await isInstalled(entry, dir)) return "verified";
 
@@ -73,12 +82,21 @@ export async function installEngine(entry, root, fetchFile = download) {
     const file = join(staging, basename(new URL(entry.url).pathname));
     await fetchFile(entry.url, file);
     const actual = await sha256(file);
+    if (entry.sha256 === null && pinMode) entry.sha256 = actual;
     if (actual !== entry.sha256) {
       throw new Error(`${entry.id}: el SHA-256 no coincide (esperado ${entry.sha256}, obtenido ${actual})`);
     }
     const out = join(staging, "out");
     await mkdir(out);
-    await extract(entry, file, out);
+    await extract(entry, file, out, root);
+    for (const extra of entry.files ?? []) {
+      const target = join(out, extra.path);
+      await mkdir(dirname(target), { recursive: true });
+      await fetchFile(extra.url, target);
+      const got = await sha256(target);
+      if (extra.sha256 && got !== extra.sha256) throw new Error(`${entry.id}: ${extra.path} no coincide con el manifiesto`);
+      extra.sha256 ??= got;
+    }
     const bad = await mismatchedExe(entry, out);
     if (bad) throw new Error(`${entry.id}: ${bad} falta o no coincide con el manifiesto`);
     await writeFile(join(out, PIN_FILE), entry.sha256);
@@ -101,13 +119,14 @@ async function main() {
 
   for (const entry of manifest.engines) {
     const unpinned = Object.values(entry.exes).filter((e) => !e.sha256);
-    if (unpinned.length && !pin) {
+    const unpinnedFiles = (entry.files ?? []).some((x) => !x.sha256) || !entry.sha256;
+    if ((unpinned.length || unpinnedFiles) && !pin) {
       console.error(`${entry.id}: hay ejecutables sin fijar; usa --pin`);
       failed = true;
       continue;
     }
     try {
-      const result = await installEngine(entry, root);
+      const result = await installEngine(entry, root, download, pin);
       for (const exe of unpinned) exe.sha256 = await sha256(join(root, entry.id, exe.path));
       console.log(`${entry.id} ${entry.version}: ${result === "installed" ? "instalado y verificado" : "verificado"}`);
     } catch (e) {

@@ -34,3 +34,4 @@ pub fn run(exe: &Path, args: &[&str], cwd: &Path) {
 pub fn sha(p: &Path) -> String {
     local_toolbox_lib::manifest::sha256_file(p).unwrap()
 }
+pub mod pdf;

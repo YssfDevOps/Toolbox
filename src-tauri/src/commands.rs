@@ -149,3 +149,26 @@ pub fn engine_versions(state: State<AppState>) -> Vec<EngineInfo> {
         })
         .collect()
 }
+
+// ---- PDF ----
+use crate::pdf::ops::{self as pdf_ops, PdfOp};
+
+#[tauri::command]
+pub fn pdf_start(state: State<AppState>, paths: Vec<String>, op: PdfOp, out_dir: Option<String>) -> Result<JobId, String> {
+    let out_dir = out_dir.map(PathBuf::from).or_else(|| state.settings.lock().unwrap().output_dir.clone());
+    pdf_ops::submit(&state.svc, paths.into_iter().map(PathBuf::from).collect(), op, out_dir).map_err(|e| e.to_string())
+}
+
+/// Bytes de un PDF elegido por el usuario, para miniaturas y Comparar. Solo `.pdf` y hasta 300 MB.
+#[tauri::command(async)]
+pub fn read_pdf(path: String) -> Result<tauri::ipc::Response, String> {
+    let p = PathBuf::from(&path);
+    if !p.extension().is_some_and(|e| e.eq_ignore_ascii_case("pdf")) {
+        return Err("Solo se pueden abrir archivos PDF.".into());
+    }
+    let meta = std::fs::metadata(&p).map_err(|_| "No se encuentra el archivo.".to_string())?;
+    if !meta.is_file() || meta.len() > 300 * 1024 * 1024 {
+        return Err("El PDF es demasiado grande para mostrarlo.".into());
+    }
+    std::fs::read(&p).map(tauri::ipc::Response::new).map_err(|e| e.to_string())
+}

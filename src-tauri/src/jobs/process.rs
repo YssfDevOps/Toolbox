@@ -115,6 +115,61 @@ pub fn run(
     }
 }
 
+/// Proceso de larga duración (un servidor local). Muere con la app o al llamar a `stop`.
+pub struct Background {
+    child: std::process::Child,
+    job: Job,
+}
+
+impl Background {
+    /// Lanza `spec` sin consola, con stdin, stdout y stderr descartados.
+    pub fn spawn(spec: &ProcessSpec, clear_env: bool) -> std::io::Result<Background> {
+        use std::os::windows::process::CommandExt;
+        use std::process::{Command, Stdio};
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        let job = Job::new()?;
+        let mut cmd = Command::new(&spec.exe);
+        if clear_env {
+            cmd.env_clear();
+            for k in ["SystemRoot", "SystemDrive", "WINDIR", "USERPROFILE", "LOCALAPPDATA", "APPDATA", "TEMP", "TMP", "NUMBER_OF_PROCESSORS", "PROCESSOR_ARCHITECTURE"] {
+                if let Some(v) = std::env::var_os(k) {
+                    cmd.env(k, v);
+                }
+            }
+        }
+        let child = cmd
+            .args(&spec.args)
+            .current_dir(&spec.cwd)
+            .envs(spec.env.iter().map(|(k, v)| (k, v)))
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .creation_flags(CREATE_NO_WINDOW)
+            .spawn()?;
+        job.assign(&child)?;
+        Ok(Background { child, job })
+    }
+
+    pub fn is_running(&mut self) -> bool {
+        matches!(self.child.try_wait(), Ok(None))
+    }
+
+    pub fn pid(&self) -> u32 {
+        self.child.id()
+    }
+
+    pub fn stop(&mut self) {
+        self.job.terminate();
+        let _ = self.child.wait();
+    }
+}
+
+impl Drop for Background {
+    fn drop(&mut self) {
+        self.stop();
+    }
+}
+
 /// Job Object con KILL_ON_JOB_CLOSE: si la app muere, Windows mata también a los hijos.
 struct Job(windows_sys::Win32::Foundation::HANDLE);
 

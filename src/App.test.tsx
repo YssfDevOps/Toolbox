@@ -31,9 +31,9 @@ test("las flechas cambian de pestaña y dan la vuelta", async () => {
   expect(screen.getByRole("tab", { name: "Ajustes" })).toHaveFocus();
 });
 
-test("PDF indica que llega en un hito posterior", async () => {
+test("Enviar indica que llega en un hito posterior", async () => {
   render(<App />);
-  await userEvent.click(screen.getByRole("tab", { name: "PDF" }));
+  await userEvent.click(screen.getByRole("tab", { name: "Enviar" }));
   expect(screen.getByRole("tabpanel")).toHaveTextContent("Disponible en un hito posterior");
 });
 
