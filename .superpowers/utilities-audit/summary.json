@@ -1,0 +1,40 @@
+{
+  "commit": "24202e246a3bf329010ad590ae30c0d413a8446b",
+  "date": "2026-12-11T14:07:47.932Z",
+  "browserOwnHosts": [
+    "edge.microsoft.com:443",
+    "www.bing.com:443",
+    "substrate.office.com:443",
+    "mss.office.com:443"
+  ],
+  "unit": {
+    "total": 19855,
+    "passed": 19831,
+    "failed": 24
+  },
+  "e2e": {
+    "startTime": "2026-12-11T14:07:57.162Z",
+    "duration": 490821.565,
+    "expected": 1969,
+    "skipped": 42,
+    "unexpected": 60,
+    "flaky": 0,
+    "toolSpecFiles": 423,
+    "toolSpecFilesPassing": 412
+  },
+  "failingToolSpecs": [
+    "src/tools/business/invoice-generator/tool.e2e.ts",
+    "src/tools/calc/printable-calendar/tool.e2e.ts",
+    "src/tools/code/base64-decoder/tool.e2e.ts",
+    "src/tools/image/image-to-svg-tracer/tool.e2e.ts",
+    "src/tools/media/add-text-to-video/tool.e2e.ts",
+    "src/tools/media/bpm-detector/tool.e2e.ts",
+    "src/tools/media/nightcore-maker/tool.e2e.ts",
+    "src/tools/pdf/ocr-pdf/tool.e2e.ts",
+    "src/tools/pdf/pdf-editor/tool.e2e.ts",
+    "src/tools/pdf/redact-pdf/tool.e2e.ts",
+    "src/tools/pdf/sign-pdf/tool.e2e.ts"
+  ],
+  "browserOwnRequests": 6036,
+  "blockedRequests": []
+}

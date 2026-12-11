@@ -303,3 +303,85 @@ pub fn send_reveal(app: AppHandle, state: State<AppState>, path: String) -> Resu
     let shown = p.to_string_lossy().trim_start_matches(r"\\?\").to_string();
     std::process::Command::new(r"C:\Windows\explorer.exe").raw_arg(format!("/select,\"{shown}\"")).spawn().map(|_| ()).map_err(|e| e.to_string())
 }
+
+// ---- Utilidades ----
+use crate::utilities;
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UtilitiesStatus {
+    /// Commit de OpenJellyKit compilado, o `None` si falta compilarlo.
+    pub commit: Option<String>,
+}
+
+#[tauri::command]
+pub fn utilities_status(state: State<AppState>) -> UtilitiesStatus {
+    UtilitiesStatus { commit: utilities::installed(&state.svc.paths.root.join("utilities")) }
+}
+
+/// Abre (o trae al frente) la ventana de Utilidades. No tiene ninguna capacidad de Tauri.
+/// Es asíncrono: crear una ventana desde un comando síncrono bloquea el hilo principal en Windows.
+#[tauri::command]
+pub async fn utilities_open(app: AppHandle, state: State<'_, AppState>, path: Option<String>) -> Result<(), String> {
+    let root = state.svc.paths.root.join("utilities");
+    if utilities::installed(&root).is_none() {
+        return Err("Utilidades no está compilado. Ejecuta «node scripts/build-utilities.mjs».".into());
+    }
+    // Solo rutas de herramientas que existen: /categoría/herramienta/.
+    let path = match path {
+        Some(p) if p.len() < 120 && p.starts_with('/') && p.ends_with('/') && p.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-' || b == b'/') && utilities::resolve(&root, &p).is_some() => p,
+        Some(_) => return Err("Esa herramienta no existe en Utilidades.".into()),
+        None => "/".into(),
+    };
+    let target: tauri::Url = format!("{}://localhost{path}", utilities::SCHEME).parse().unwrap();
+    if let Some(w) = app.get_webview_window(utilities::WINDOW) {
+        let _ = w.unminimize();
+        if path != "/" {
+            let mut nav = w.url().map_err(|e| e.to_string())?;
+            nav.set_path(&path);
+            let _ = w.navigate(nav);
+        }
+        return w.set_focus().map_err(|e| e.to_string());
+    }
+    let url = tauri::WebviewUrl::CustomProtocol(target);
+    let nav_app = app.clone();
+    let new_app = app.clone();
+    let builder = tauri::WebviewWindowBuilder::new(&app, utilities::WINDOW, url);
+    #[cfg(feature = "inapp-audit")]
+    let builder = builder.additional_browser_args(&crate::audit_browser_args());
+    builder
+        .title("Utilidades · Local Toolbox")
+        .inner_size(1200.0, 820.0)
+        .min_inner_size(640.0, 480.0)
+        .on_navigation(move |u| {
+            let own = matches!(u.host_str(), Some(h) if h == format!("{}.localhost", utilities::SCHEME) || h == "localhost") && (u.scheme() == "http" || u.scheme() == utilities::SCHEME);
+            if !own {
+                offer_external(&nav_app, u.as_str());
+            }
+            own
+        })
+        .on_new_window(move |u, _| {
+            offer_external(&new_app, u.as_str());
+            tauri::webview::NewWindowResponse::Deny
+        })
+        .build()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
+/// Un enlace externo de Utilidades solo se abre en el navegador del sistema si el usuario lo confirma.
+fn offer_external(app: &AppHandle, url: &str) {
+    use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
+    let Some(link) = utilities::external_link(url) else { return };
+    let parent = app.get_webview_window(utilities::WINDOW);
+    let mut d = app.dialog().message(format!("¿Abrir este enlace en el navegador?\n\n{link}")).title("Enlace externo").buttons(MessageDialogButtons::OkCancelCustom("Abrir".into(), "Cancelar".into()));
+    if let Some(w) = parent.as_ref() {
+        d = d.parent(w);
+    }
+    d.show(move |ok| {
+        if ok {
+            // La URL ya está validada y normalizada; va como un único argumento, sin shell.
+            let _ = std::process::Command::new(r"C:\Windows\explorer.exe").arg(&link).spawn();
+        }
+    });
+}

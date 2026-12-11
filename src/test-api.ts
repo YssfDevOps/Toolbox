@@ -39,6 +39,8 @@ export function makeApi() {
       async (): Promise<SendStatus> => ({ running: true, alias: "PC", fingerprint: "ab".repeat(32), receiveError: null, multicast: true, devices: [] }),
     ),
     sendActivate: vi.fn(async () => {}),
+    utilitiesStatus: vi.fn(async () => ({ commit: "24202e246a3bf329010ad590ae30c0d413a8446b" as string | null })),
+    utilitiesOpen: vi.fn(async () => {}),
     sendScan: vi.fn(async () => {}),
     sendAddIp: vi.fn(async () => ({}) as Device),
     sendFiles: vi.fn(async () => 1),

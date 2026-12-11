@@ -31,3 +31,17 @@ Stirling-PDF runs only on `127.0.0.1`, on a random port, behind a random 256-bit
 changes on every start. Its jar contains no `stirling.software.proprietary` classes. It bundles the
 PostHog library: analytics are switched off with `SYSTEM_ENABLEANALYTICS=false` and Java is
 blocked by the firewall rules.
+
+## Utilities (Utilidades)
+
+| Project | Version | Licence | Integrity | Network |
+|---|---|---|---|---|
+| [OpenJellyKit](https://github.com/OpenJellyKit/openjellykit) (git submodule `third_party/openjellykit`) | commit `24202e2` | MIT; its 318 dependency licences are checked by its own build | pinned commit; `vendor/xlsx-0.20.3.tgz` matches the SheetJS release byte for byte | none: CSP `connect-src 'self' blob: data:` |
+| [LocalSend CLI](https://github.com/localsend/localsend) (development only, never shipped) | 1.19.0 | Apache-2.0 | GitHub release digest (`engines/dev-tools.json`) | local network |
+
+OpenJellyKit is an independent project and has no relation to jellykit.site: no code, name or
+branding of jellykit.site is used. Utilities is built with `node scripts/build-utilities.mjs` with
+telemetry off and no Vercel, Sentry or `NEXT_PUBLIC_*` variables; the build is refused if the output
+contains source maps, Vercel analytics or a Sentry DSN. LAME and libheif-js stay separate files
+under their own licences, as OpenJellyKit ships them. The full audit is in
+[docs/utilities-audit.md](docs/utilities-audit.md).

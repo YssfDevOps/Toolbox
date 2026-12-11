@@ -153,6 +153,8 @@ export const api = {
   onSendDevices: async (cb: (d: Device[]) => void) => listen<Device[]>("send-devices", (e) => cb(e.payload)),
   onSendIncoming: async (cb: (r: IncomingRequest) => void) => listen<IncomingRequest>("send-incoming", (e) => cb(e.payload)),
   onSendReceived: async (cb: (path: string) => void) => listen<string>("send-received", (e) => cb(e.payload)),
+  utilitiesStatus: () => invoke<{ commit: string | null }>("utilities_status"),
+  utilitiesOpen: (path: string | null = null) => invoke<void>("utilities_open", { path }),
   onJobChanged: async (cb: (job: JobView) => void) => listen<JobView>("job-changed", (e) => cb(e.payload)),
   onFileDrop: async (cb: (paths: string[]) => void) =>
     getCurrentWebview().onDragDropEvent((e) => {

@@ -123,3 +123,9 @@ test("comparar un escaneado sin texto propone el OCR", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Hacer OCR primero" }));
   expect(screen.getByRole("heading", { level: 2, name: "OCR" })).toBeInTheDocument();
 });
+
+test("lo que el motor nativo no hace abre la herramienta de Utilidades", async () => {
+  render(<Pdf />);
+  await userEvent.click(screen.getByRole("button", { name: /Recortar/ }));
+  expect(h.current!.fake.utilitiesOpen).toHaveBeenCalledWith("/pdf/crop-pdf/");
+});

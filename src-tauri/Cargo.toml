@@ -12,6 +12,8 @@ crate-type = ["rlib"]
 [features]
 # Pruebas que lanzan los motores reales. Requieren `npm run engines`.
 engine-tests = []
+# Solo para scripts/utilities-inapp.mjs: abre la depuración remota de WebView2 en 127.0.0.1.
+inapp-audit = []
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
@@ -41,6 +43,7 @@ if-addrs = "0.16.0"
 socket2 = { version = "0.6.5", features = ["all"] }
 tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12", "logging"] }
 rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+url = "2.5.9"
 
 [dev-dependencies]
 tempfile = "3"

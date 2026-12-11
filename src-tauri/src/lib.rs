@@ -10,6 +10,7 @@ pub mod send;
 pub mod services;
 pub mod settings;
 pub mod temp;
+pub mod utilities;
 
 use commands::AppState;
 use std::sync::Mutex;
@@ -38,12 +39,41 @@ impl send::service::Events for SendEvents {
     }
 }
 
+/// Solo la ventana principal habla con el backend: Utilidades (o cualquier otra vista) recibe un rechazo.
+fn ipc_gate(handler: impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static) -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
+    move |invoke| {
+        if invoke.message.webview().label() != "main" {
+            invoke.resolver.reject("No permitido desde esta ventana.");
+            return true;
+        }
+        handler(invoke)
+    }
+}
+
+/// Argumentos de WebView2 de la compilación de auditoría: los de siempre más la depuración remota en loopback.
+#[cfg(feature = "inapp-audit")]
+pub fn audit_browser_args() -> String {
+    let port = std::env::var("LT_AUDIT_PORT").ok().and_then(|p| p.parse::<u16>().ok()).unwrap_or(9301);
+    format!("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --remote-debugging-port={port} --remote-debugging-address=127.0.0.1")
+}
+
+fn context() -> tauri::Context<tauri::Wry> {
+    #[allow(unused_mut)]
+    let mut ctx = tauri::generate_context!();
+    #[cfg(feature = "inapp-audit")]
+    for w in ctx.config_mut().app.windows.iter_mut() {
+        w.additional_browser_args = Some(audit_browser_args());
+    }
+    ctx
+}
+
 pub fn run() {
     let paths = paths::AppPaths::from_env();
     for dir in [&paths.root, &paths.temp, &paths.logs] {
         let _ = std::fs::create_dir_all(dir);
     }
     let settings = settings::Settings::load(&paths.settings_file());
+    let utilities_root = paths.root.join("utilities");
 
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
@@ -80,7 +110,19 @@ pub fn run() {
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![
+        .register_asynchronous_uri_scheme_protocol(utilities::SCHEME, {
+            let root = utilities_root;
+            move |ctx, request, responder| {
+                // Solo la ventana de Utilidades puede cargar este origen.
+                if ctx.webview_label() != utilities::WINDOW {
+                    responder.respond(tauri::http::Response::builder().status(403).body(Vec::new()).unwrap());
+                    return;
+                }
+                let root = root.clone();
+                std::thread::spawn(move || responder.respond(utilities::respond(&root, request.method().as_str(), request.uri().path())));
+            }
+        })
+        .invoke_handler(ipc_gate(tauri::generate_handler![
             commands::convert_targets,
             commands::convert_start,
             commands::job_list,
@@ -102,8 +144,10 @@ pub fn run() {
             commands::send_files,
             commands::send_answer,
             commands::send_reveal,
-        ])
-        .build(tauri::generate_context!())
+            commands::utilities_status,
+            commands::utilities_open,
+        ]))
+        .build(context())
         .expect("no se pudo iniciar la aplicación");
 
     app.run(|app, event| {

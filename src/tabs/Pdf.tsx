@@ -74,6 +74,18 @@ const GROUPS: { name: string; tools: Tool[] }[] = [
 
 const ALL = GROUPS.flatMap((g) => g.tools);
 
+/** Lo que el motor nativo no hace, y sí está en Utilidades (en el navegador integrado). */
+const IN_UTILITIES = [
+  { path: "/pdf/crop-pdf/", label: "Recortar", hint: "Recorta los márgenes de las páginas" },
+  { path: "/pdf/fill-pdf-form/", label: "Rellenar formulario", hint: "Escribe en los campos de un PDF" },
+  { path: "/pdf/pdf-editor/", label: "Editor", hint: "Texto, formas y notas sobre el PDF" },
+  { path: "/pdf/grayscale-pdf/", label: "Escala de grises", hint: "Quita el color" },
+  { path: "/pdf/invert-pdf-colors/", label: "Invertir colores", hint: "Modo oscuro para leer" },
+  { path: "/pdf/pdf-metadata-editor/", label: "Metadatos", hint: "Título, autor y fechas" },
+  { path: "/pdf/pdf-n-up/", label: "Varias por hoja", hint: "2, 4 o más páginas en una" },
+  { path: "/pdf/compare-pdfs/", label: "Diferencias visuales", hint: "Superpone dos PDF y marca lo que cambia de aspecto" },
+];
+
 const EXTS: Record<Exclude<Accept, "two">, { name: string; exts: string[]; reject: string }> = {
   pdf: { name: "PDF", exts: ["pdf"], reject: "no son PDF" },
   pdfs: { name: "PDF", exts: ["pdf"], reject: "no son PDF" },
@@ -135,6 +147,17 @@ export default function Pdf() {
               </div>
             </section>
           ))}
+          <section className="tool-group" aria-labelledby="grp-utilidades">
+            <h2 id="grp-utilidades">Más en Utilidades</h2>
+            <div className="tool-cards">
+              {IN_UTILITIES.map((t) => (
+                <button key={t.path} type="button" className="tool-card" onClick={() => api.utilitiesOpen(t.path).catch(() => {})}>
+                  <span className="tool-name">{t.label}</span>
+                  <span className="tool-hint">{t.hint}</span>
+                </button>
+              ))}
+            </div>
+          </section>
         </>
       ) : (
         <>
