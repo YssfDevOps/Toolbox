@@ -173,9 +173,10 @@ for design work. Add `?theme=dark`, `?fresh` (first run), `?missing=pdf` or `?jo
 
 ### Releases
 
-Pushing a tag such as `v0.2.0` runs [`release.yml`](.github/workflows/release.yml). It builds
-Utilities into the installer, compiles the NSIS installer on Windows and publishes it, with its
-checksum, as a GitHub Release.
+To publish a new version, bump `version` in `src-tauri/tauri.conf.json` and push to `main`.
+[`release.yml`](.github/workflows/release.yml) notices that there's no release for that version
+yet. It builds Utilities into the installer, compiles the NSIS installer on Windows and publishes
+it, with its checksum, as a GitHub Release tagged `v<version>`.
 
 ### Tests
 
