@@ -67,7 +67,8 @@
       "network": false,
       "exes": {
         "soffice": {
-          "path": "program/soffice.exe"
+          "path": "program/soffice.exe",
+          "sha256": "6c55b6200376b5b6cf75971f3985606c6c0886460d7c83caa39a1ccf531142f1"
         }
       }
     },

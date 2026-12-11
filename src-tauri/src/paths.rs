@@ -10,8 +10,26 @@ pub struct AppPaths {
 }
 
 impl AppPaths {
-    pub fn new(_local_app_data: &Path) -> AppPaths {
-        todo!()
+    pub fn new(local_app_data: &Path) -> AppPaths {
+        let root = local_app_data.join("LocalToolbox");
+        AppPaths {
+            engines: root.join("engines"),
+            temp: root.join("temp"),
+            logs: root.join("logs"),
+            root,
+        }
+    }
+
+    /// Usa `%LOCALAPPDATA%`; si no existe, la carpeta temporal del sistema.
+    pub fn from_env() -> AppPaths {
+        let base = std::env::var_os("LOCALAPPDATA")
+            .map(PathBuf::from)
+            .unwrap_or_else(std::env::temp_dir);
+        AppPaths::new(&base)
+    }
+
+    pub fn settings_file(&self) -> PathBuf {
+        self.root.join("settings.json")
     }
 }
 

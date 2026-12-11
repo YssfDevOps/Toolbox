@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createReadStream, createWriteStream, existsSync } from "node:fs";
 import { cp, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
@@ -65,7 +66,9 @@ export async function installEngine(entry, root, fetchFile = download) {
   if (await isInstalled(entry, dir)) return "verified";
 
   await mkdir(root, { recursive: true });
-  const staging = await mkdtemp(join(root, ".staging-"));
+  // Se prepara en %TEMP%: es la única carpeta de AppData que Windows no redirige cuando
+  // el script corre dentro de una app empaquetada, y msiexec la puede leer.
+  const staging = await mkdtemp(join(tmpdir(), "lt-engine-"));
   try {
     const file = join(staging, basename(new URL(entry.url).pathname));
     await fetchFile(entry.url, file);
@@ -80,7 +83,9 @@ export async function installEngine(entry, root, fetchFile = download) {
     if (bad) throw new Error(`${entry.id}: ${bad} falta o no coincide con el manifiesto`);
     await writeFile(join(out, PIN_FILE), entry.sha256);
     await rm(dir, { recursive: true, force: true });
-    await rename(out, dir);
+    await rename(out, dir).catch(async () => {
+      await cp(out, dir, { recursive: true });
+    });
     return "installed";
   } finally {
     await rm(staging, { recursive: true, force: true });

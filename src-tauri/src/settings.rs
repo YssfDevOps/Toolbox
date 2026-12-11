@@ -13,18 +13,39 @@ pub struct Settings {
 
 impl Default for Settings {
     fn default() -> Self {
-        todo!()
+        Settings {
+            output_dir: None,
+            ytdlp_auto_update: true,
+            device_alias: default_alias(),
+        }
     }
 }
 
 impl Settings {
-    pub fn load(_file: &Path) -> Settings {
-        todo!()
+    /// Un archivo que falta o está dañado se trata como ajustes por defecto.
+    pub fn load(file: &Path) -> Settings {
+        std::fs::read(file)
+            .ok()
+            .and_then(|bytes| serde_json::from_slice(&bytes).ok())
+            .unwrap_or_default()
     }
 
-    pub fn save(&self, _file: &Path) -> io::Result<()> {
-        todo!()
+    /// Escribe en un archivo aparte y lo renombra, para no dejar nunca uno a medias.
+    pub fn save(&self, file: &Path) -> io::Result<()> {
+        if let Some(dir) = file.parent() {
+            std::fs::create_dir_all(dir)?;
+        }
+        let tmp = file.with_extension("json.tmp");
+        std::fs::write(&tmp, serde_json::to_vec_pretty(self)?)?;
+        std::fs::rename(&tmp, file)
     }
+}
+
+fn default_alias() -> String {
+    std::env::var("COMPUTERNAME")
+        .ok()
+        .filter(|n| !n.trim().is_empty())
+        .unwrap_or_else(|| "PC con Windows".into())
 }
 
 #[cfg(test)]
