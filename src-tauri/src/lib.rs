@@ -1,6 +1,9 @@
+pub mod jobs;
 pub mod manifest;
+pub mod output;
 pub mod paths;
 pub mod settings;
+pub mod temp;
 
 pub fn run() {
     tauri::Builder::default()

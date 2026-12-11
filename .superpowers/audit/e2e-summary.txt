@@ -1,0 +1,69 @@
+{"startTime":"2026-12-10T21:15:28.454Z","duration":434614.24700000003,"expected":1967,"skipped":42,"unexpected":61,"flaky":1}
+tool e2e files: 423 all passing: 411
+ X business/invoice-generator :: builds the sample invoice, prints only the do :: Error: expect(locator).toBeVisible() failed
+ X calc/printable-calendar :: draws a month with events and prints only the :: Error: expect(locator).toBeVisible() failed
+ X code/base64-decoder :: offers the full tool first among its related  :: Error: expect(locator).toBeVisible() failed
+ X files/outlook-msg-viewer :: reads a .msg built in the test and refuses an :: Error:  should produce no errors or off-site requests
+ X image/image-to-svg-tracer :: shows a sample, traces it with one click and  :: Error: expect(received).toBeLessThanOrEqual(expected)
+ X media/add-text-to-video :: burns a caption in only between its times, as :: Test timeout of 60000ms exceeded.
+ X media/bpm-detector :: finds the tempo of the sample and compares ta :: Error:  should produce no errors or off-site requests
+ X media/nightcore-maker :: speeds a song up 1.25 times, pitch and all, w :: Error: expect(locator).toHaveValue(expected) failed
+ X pdf/ocr-pdf :: makes a scanned page searchable, and the save :: Error: Invalid factory url: "C:\Users\Usuario\AppData\Local\Temp\claude\s\758522439672\scratchpad\ojk\node_modules\.pnpm\pdfjs-dist@6.5.438\node_modul
+ X pdf/pdf-editor :: the sample is edited with every tool across t :: Error: Invalid factory url: "C:\Users\Usuario\AppData\Local\Temp\claude\s\758522439672\scratchpad\ojk\node_modules\.pnpm\pdfjs-dist@6.5.438\node_modul
+ X pdf/redact-pdf :: a box drawn over text removes that text from  :: Error: Invalid factory url: "C:\Users\Usuario\AppData\Local\Temp\claude\s\758522439672\scratchpad\ojk\node_modules\.pnpm\pdfjs-dist@6.5.438\node_modul
+ X pdf/sign-pdf :: a drawn signature is placed on two pages and  :: Error: Invalid factory url: "C:\Users\Usuario\AppData\Local\Temp\claude\s\758522439672\scratchpad\ojk\node_modules\.pnpm\pdfjs-dist@6.5.438\node_modul
+analytics.spec.ts          tests 12    fail 1
+    - no analytics code is in the build output :: Error: expect(received).toEqual(expected) // deep equality
+chrome.spec.ts             tests 28    fail 1
+    - leaving a page while links prefetch reports no errors :: Error: pages left with prefetches in flight should produce no errors or off-site requests
+dependencies.spec.ts       tests 29    fail 0
+error-reports.spec.ts      tests 14    fail 1
+    - no reporting code is in the build output :: Error: expect(received).toEqual(expected) // deep equality
+file-launcher.spec.ts      tests 56    fail 28
+    - the home page answers a drag, then offers the tools that fit :: Error: dropping a file on the home page should produce no errors or off-site requests
+    - dropping a HEIC photo offers HEIC to JPG first and hands it off ready  :: Error: dropping a HEIC photo on the home page should produce no errors or off-site requests
+    - works on /pdf/ :: Error: works on /pdf/, from start to end, should produce no errors or off-site requests
+    - choosing the tool whose page this is puts the file straight in :: Error: choosing the tool whose page this is puts the file straight in, from start to end, should produce no errors or of
+    - what the tool cannot take opens the launcher, saying why :: Error: what the tool cannot take opens the launcher, saying why, from start to end, should produce no errors or off-site
+    - a drop waits for the tool, and is not said to be refused :: Error: a drop waits for the tool, and is not said to be refused, from start to end, should produce no errors or off-site
+    - “Choose a file” on the home page opens the launcher, and choosing a to :: Error: handing three PDFs to Merge PDF should produce no errors or off-site requests
+    - a pasted image gets a name that says when, and is offered image tools :: Error: a pasted image gets a name that says when, and is offered image tools, from start to end, should produce no error
+    - pasted JSON is offered the JSON tools, and arrives in the one chosen :: Error: pasted JSON is offered the JSON tools, and arrives in the one chosen, from start to end, should produce no errors
+    - pasted text can be handed to a file tool as a file :: Error: pasted text can be handed to a file tool as a file, from start to end, should produce no errors or off-site reque
+    - a pasted link is recognised, and nothing is fetched :: Error: a pasted link is recognised, and nothing is fetched, from start to end, should produce no errors or off-site requ
+    - is fully usable from the keyboard :: Error: is fully usable from the keyboard, from start to end, should produce no errors or off-site requests
+    - Enter in the filter opens the first match :: Error: Enter in the filter opens the first match, from start to end, should produce no errors or off-site requests
+    - removing a file can be undone, and Delete on a file removes it :: Error: removing a file can be undone, and Delete on a file removes it, from start to end, should produce no errors or of
+    - more files given while it is open join the set :: Error: more files given while it is open join the set, from start to end, should produce no errors or off-site requests
+    - says what is wrong with a file, and sets apart the tools that cannot w :: Error: says what is wrong with a file, and sets apart the tools that cannot work on it, from start to end, should produc
+    - says when a name does not match the contents, and ranks for the conten :: Error: says when a name does not match the contents, and ranks for the contents, from start to end, should produce no er
+    - a file with no extension is taken for what it is :: Error: a file with no extension is taken for what it is, from start to end, should produce no errors or off-site request
+    - gives real options for a file nobody recognises, and none for an empty :: Error: gives real options for a file nobody recognises, and none for an empty one, from start to end, should produce no 
+    - reads a folder where the browser can choose one, keeping paths and ski :: Error: reads a folder where the browser can choose one, keeping paths and skipping clutter, from start to end, should pr
+    - has no accessibility violations, with warnings and blocked tools showi :: Error: has no accessibility violations, with warnings and blocked tools showing, from start to end, should produce no er
+    - every row is big enough to hit, at any width :: Error: every row is big enough to hit, at any width, from start to end, should produce no errors or off-site requests
+    - does not move when the person asks for less motion :: Error: does not move when the person asks for less motion, from start to end, should produce no errors or off-site reque
+    - a tool opened in a new tab asks this one for the files :: Error: a tool opened in a new tab asks this one for the files, from start to end, should produce no errors or off-site r
+    - reaches tools built in every way: a shell, a custom layout, a text fie :: Error: reaches tools built in every way: a shell, a custom layout, a text field, from start to end, should produce no er
+home-hero.spec.ts          tests 28    fail 1
+    - a dropped file: what it is and its best three tools, under the hero :: Error: dropping a file on the hero and choosing a tool should produce no errors or off-site requests
+licenses.spec.ts           tests 12    fail 1
+    - the manifest served is the one committed to the repository :: Error: expect(received).toBe(expected) // Object.is equality
+motion.spec.ts             tests 33    fail 2
+    - a file chosen in the palette closes it at once, with no copy fading un :: Error: choosing a file in the palette should produce no errors or off-site requests
+    - a followed link cross-fades the page with the header held still :: Error: moving between pages should produce no errors or off-site requests
+result-bar-2.spec.ts       tests 31    fail 1
+    - the figures have Copy summary, Share and Print under them :: Error: expect(received).toEqual(expected) // deep equality
+result-bar.spec.ts         tests 14    fail 0
+search.spec.ts             tests 10    fail 0
+site-health.spec.ts        tests 28    fail 2
+    - the footer reaches /terms/ by keyboard :: Error: expect(locator).toHaveText(expected) failed
+    - a category in the table opens by keyboard :: Error: expect(locator).toHaveText(expected) failed
+site.spec.ts               tests 35    fail 0
+smoke.spec.ts              tests 877   fail 1
+    - a retried route still gets a reused page :: Error: 
+star-prompt.spec.ts        tests 4     fail 0
+tools.spec.ts              tests 50    fail 2
+    - JSON formatter opens a dropped-in file and copies the result :: Error: expect(received).toBe(expected) // Object.is equality
+    - keep every digit of a grouped number :: Error: expect(page).toHaveURL(expected) failed
+offline.spec.ts            tests 21    fail 0
