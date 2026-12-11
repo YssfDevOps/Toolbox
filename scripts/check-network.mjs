@@ -1,8 +1,10 @@
 // Comprueba que los motores sin red no salen a internet y que Enviar solo usa la red local.
 //  1. Vigila las conexiones de los motores (y de las pruebas de Enviar) mientras se ejecutan las pruebas.
 //  2. Pide a ffmpeg que abra una URL HTTPS: con el cortafuegos activo no debe llegar a conectar.
-// Uso: node scripts/check-network.mjs [--engines <ruta>] [--skip-batch]
-import { execFile, execFileSync, spawn } from "node:child_process";
+//  3. Con --utilities, recorre Utilidades dentro de la app con su CSP real (scripts/utilities-inapp.mjs).
+// Uso: node scripts/check-network.mjs [--engines <ruta>] [--skip-batch] [--utilities]
+import { execFile, execFileSync, spawn, spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { listExes } from "./firewall-rules.mjs";
@@ -104,6 +106,17 @@ function ffmpegProbe() {
   return true;
 }
 
-const ok = [argv.includes("--skip-batch") ? true : await watchBatch(), ffmpegProbe()].every(Boolean);
+function utilitiesPass() {
+  console.log("3/3 Recorriendo Utilidades dentro de la app…");
+  // Los procesos de WebView2 los comparten otras apps: aquí la barrera es la CSP, y esta prueba.
+  const r = spawnSync(process.execPath, [fileURLToPath(new URL("./utilities-inapp.mjs", import.meta.url))], { stdio: "inherit" });
+  return r.status === 0;
+}
+
+const ok = [
+  argv.includes("--skip-batch") ? true : await watchBatch(),
+  ffmpegProbe(),
+  argv.includes("--utilities") ? utilitiesPass() : true,
+].every(Boolean);
 console.log(ok ? "Privacidad de red: correcto." : "Privacidad de red: HAY PROBLEMAS.");
 process.exit(ok ? 0 : 1);

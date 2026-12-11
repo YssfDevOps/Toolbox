@@ -5,6 +5,7 @@ import Download from "./tabs/Download";
 import Incoming from "./components/Incoming";
 import Pdf from "./tabs/Pdf";
 import Send from "./tabs/Send";
+import Utilities from "./tabs/Utilities";
 import Settings, { describeUpdate } from "./tabs/Settings";
 
 const TABS = [
@@ -12,6 +13,7 @@ const TABS = [
   { id: "download", label: "Descargar" },
   { id: "pdf", label: "PDF" },
   { id: "send", label: "Enviar" },
+  { id: "utilities", label: "Utilidades" },
   { id: "settings", label: "Ajustes" },
 ] as const;
 
@@ -22,6 +24,7 @@ const PANELS: Partial<Record<TabId, () => ReactNode>> = {
   download: () => <Download />,
   pdf: () => <Pdf />,
   send: () => <Send />,
+  utilities: () => <Utilities />,
   settings: () => <Settings />,
 };
 

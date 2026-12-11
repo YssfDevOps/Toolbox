@@ -13,7 +13,9 @@
     "firewall": "node scripts/firewall.mjs",
     "check-network": "node scripts/check-network.mjs",
     "predev": "node scripts/copy-pdfjs.mjs",
-    "prebuild": "node scripts/copy-pdfjs.mjs"
+    "prebuild": "node scripts/copy-pdfjs.mjs",
+    "utilities": "node scripts/build-utilities.mjs",
+    "audit:utilities": "node scripts/audit-utilities.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2",

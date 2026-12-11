@@ -11,13 +11,14 @@ vi.mock("./api", () => ({
 }));
 import App from "./App";
 
-test("muestra las cinco pestañas en orden", () => {
+test("muestra las seis pestañas en orden", () => {
   render(<App />);
   expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual([
     "Convertir",
     "Descargar",
     "PDF",
     "Enviar",
+    "Utilidades",
     "Ajustes",
   ]);
 });
