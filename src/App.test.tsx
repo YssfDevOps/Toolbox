@@ -31,10 +31,11 @@ test("las flechas cambian de pestaña y dan la vuelta", async () => {
   expect(screen.getByRole("tab", { name: "Ajustes" })).toHaveFocus();
 });
 
-test("Enviar indica que llega en un hito posterior", async () => {
+test("Enviar abre su pestaña y activa el servicio", async () => {
   render(<App />);
   await userEvent.click(screen.getByRole("tab", { name: "Enviar" }));
-  expect(screen.getByRole("tabpanel")).toHaveTextContent("Disponible en un hito posterior");
+  expect(screen.getByRole("heading", { level: 1, name: "Enviar" })).toBeInTheDocument();
+  await waitFor(() => expect(h.current!.fake.sendActivate).toHaveBeenCalledWith(true));
 });
 
 test("una actualización con hash incorrecto avisa en toda la app", async () => {

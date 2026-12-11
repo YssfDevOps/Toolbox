@@ -2,7 +2,9 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 
 import { api } from "./api";
 import Convert from "./tabs/Convert";
 import Download from "./tabs/Download";
+import Incoming from "./components/Incoming";
 import Pdf from "./tabs/Pdf";
+import Send from "./tabs/Send";
 import Settings, { describeUpdate } from "./tabs/Settings";
 
 const TABS = [
@@ -19,6 +21,7 @@ const PANELS: Partial<Record<TabId, () => ReactNode>> = {
   convert: () => <Convert />,
   download: () => <Download />,
   pdf: () => <Pdf />,
+  send: () => <Send />,
   settings: () => <Settings />,
 };
 
@@ -96,6 +99,7 @@ export default function App() {
         )}
         {PANELS[active]?.() ?? <Pending title={TABS[index].label} />}
       </main>
+      <Incoming />
     </div>
   );
 }

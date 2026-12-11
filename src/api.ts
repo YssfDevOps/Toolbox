@@ -26,6 +26,8 @@ export interface Settings {
   outputDir: string | null;
   ytdlpAutoUpdate: boolean;
   deviceAlias: string;
+  receiveDir: string | null;
+  alwaysReceive: boolean;
 }
 
 export interface MediaInfo {
@@ -86,6 +88,39 @@ export type PdfOp =
   | { op: "fromOffice" }
   | { op: "fromHtml" };
 
+export interface Device {
+  alias: string;
+  deviceModel: string | null;
+  deviceType: string | null;
+  ip: string;
+  port: number;
+  fingerprint: string;
+  verified: boolean;
+  https: boolean;
+  fingerprintChanged: boolean;
+}
+
+export interface SendStatus {
+  running: boolean;
+  alias: string;
+  fingerprint: string;
+  receiveError: string | null;
+  multicast: boolean;
+  devices: Device[];
+}
+
+export interface IncomingRequest {
+  id: number;
+  alias: string;
+  deviceModel: string | null;
+  ip: string;
+  fingerprint: string;
+  verified: boolean;
+  fingerprintChanged: boolean;
+  files: { id: string; name: string; size: number; fileType: string }[];
+  total: number;
+}
+
 export const api = {
   convertTargets: (paths: string[]) => invoke<Target[]>("convert_targets", { paths }),
   convertStart: (paths: string[], targetExt: string, outDir: string | null) =>
@@ -108,6 +143,16 @@ export const api = {
     const r = await open({ multiple, directory: false, filters: [{ name, extensions }] });
     return r ? (Array.isArray(r) ? r : [r]) : [];
   },
+  sendStatus: () => invoke<SendStatus>("send_status"),
+  sendActivate: (open: boolean) => invoke<void>("send_activate", { open }),
+  sendScan: () => invoke<void>("send_scan"),
+  sendAddIp: (ip: string) => invoke<Device>("send_add_ip", { ip }),
+  sendFiles: (fingerprint: string, paths: string[]) => invoke<number>("send_files", { fingerprint, paths }),
+  sendAnswer: (id: number, accept: boolean, fileIds: string[]) => invoke<void>("send_answer", { id, accept, fileIds }),
+  sendReveal: (path: string) => invoke<void>("send_reveal", { path }),
+  onSendDevices: async (cb: (d: Device[]) => void) => listen<Device[]>("send-devices", (e) => cb(e.payload)),
+  onSendIncoming: async (cb: (r: IncomingRequest) => void) => listen<IncomingRequest>("send-incoming", (e) => cb(e.payload)),
+  onSendReceived: async (cb: (path: string) => void) => listen<string>("send-received", (e) => cb(e.payload)),
   onJobChanged: async (cb: (job: JobView) => void) => listen<JobView>("job-changed", (e) => cb(e.payload)),
   onFileDrop: async (cb: (paths: string[]) => void) =>
     getCurrentWebview().onDragDropEvent((e) => {

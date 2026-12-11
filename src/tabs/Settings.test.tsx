@@ -21,13 +21,14 @@ test("apagar la actualización de yt-dlp guarda el ajuste", async () => {
   const sw = await screen.findByRole("checkbox", { name: /Actualizar yt-dlp automáticamente/ });
   expect(sw).toBeChecked();
   await userEvent.click(sw);
-  expect(h.current!.fake.settingsSet).toHaveBeenCalledWith({ outputDir: null, ytdlpAutoUpdate: false, deviceAlias: "PC" });
+  expect(h.current!.fake.settingsSet).toHaveBeenCalledWith({ outputDir: null, ytdlpAutoUpdate: false, deviceAlias: "PC", receiveDir: null, alwaysReceive: false });
 });
 
 test("elegir carpeta de salida la guarda", async () => {
   h.current!.fake.pickFolder.mockResolvedValueOnce("D:\\Salidas");
   render(<Settings />);
-  await userEvent.click(await screen.findByRole("button", { name: "Cambiar carpeta" }));
+  // La primera es la de resultados; la segunda, la de Enviar.
+  await userEvent.click((await screen.findAllByRole("button", { name: "Cambiar carpeta" }))[0]);
   await waitFor(() => expect(h.current!.fake.settingsSet).toHaveBeenCalledWith(expect.objectContaining({ outputDir: "D:\\Salidas" })));
 });
 
@@ -46,4 +47,17 @@ test("buscar ahora muestra el resultado", async () => {
   render(<Settings />);
   await userEvent.click(await screen.findByRole("button", { name: "Buscar ahora" }));
   expect(await screen.findByText(/Ya tienes la última versión/)).toBeInTheDocument();
+});
+
+test("Enviar: nombre del equipo y recibir siempre se guardan", async () => {
+  render(<Settings />);
+  const always = await screen.findByRole("checkbox", { name: /Recibir aunque la pestaña Enviar esté cerrada/ });
+  expect(always).not.toBeChecked();
+  await userEvent.click(always);
+  expect(h.current!.fake.settingsSet).toHaveBeenLastCalledWith(expect.objectContaining({ alwaysReceive: true }));
+  const name = screen.getByLabelText("Nombre de este PC en LocalSend");
+  await userEvent.clear(name);
+  await userEvent.type(name, "Portátil");
+  await userEvent.tab();
+  expect(h.current!.fake.settingsSet).toHaveBeenLastCalledWith(expect.objectContaining({ deviceAlias: "Portátil" }));
 });

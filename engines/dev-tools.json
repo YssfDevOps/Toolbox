@@ -1,0 +1,12 @@
+{
+  "_comment": "Herramientas solo para desarrollo: no se instalan con la app ni las usa en ejecución. LocalSend-CLI sirve para la prueba de interoperabilidad (LT_LOCALSEND_CLI=<ruta> cargo test --test send_interop -- --test-threads=1).",
+  "tools": [
+    {
+      "id": "localsend-cli",
+      "version": "1.19.0",
+      "license": "Apache-2.0",
+      "url": "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-CLI-1.19.0-windows-x86-64.exe",
+      "sha256": "000b0ad5430fcaacd9ff1b4667c07ddf03a5690c41c7a6062a1ec191e42390cb"
+    }
+  ]
+}

@@ -6,6 +6,7 @@ pub mod manifest;
 pub mod output;
 pub mod paths;
 pub mod pdf;
+pub mod send;
 pub mod services;
 pub mod settings;
 pub mod temp;
@@ -13,6 +14,29 @@ pub mod temp;
 use commands::AppState;
 use std::sync::Mutex;
 use tauri::{Emitter, Manager};
+
+/// Eventos de Enviar hacia la ventana.
+struct SendEvents(tauri::AppHandle);
+
+impl send::service::Events for SendEvents {
+    fn devices(&self, devices: Vec<send::client::Device>) {
+        if let Some(state) = self.0.try_state::<AppState>() {
+            if let Some(s) = state.send.as_ref() {
+                let _ = self.0.emit("send-devices", commands::device_views(s, devices));
+            }
+        }
+    }
+    fn incoming(&self, req: &send::server::IncomingRequest) {
+        let _ = self.0.emit("send-incoming", req);
+        if let Some(w) = self.0.get_webview_window("main") {
+            let _ = w.unminimize();
+            let _ = w.set_focus();
+        }
+    }
+    fn received(&self, path: &std::path::Path) {
+        let _ = self.0.emit("send-received", path);
+    }
+}
 
 pub fn run() {
     let paths = paths::AppPaths::from_env();
@@ -43,7 +67,13 @@ pub fn run() {
                 std::thread::sleep(std::time::Duration::from_secs(60));
                 pdf.stop_if_idle(pdf::engine::IDLE_STOP);
             });
-            app.manage(AppState { svc, settings: Mutex::new(settings.clone()), last_update: Mutex::new(None) });
+            let send = send::service::SendService::new(&paths.root, settings.device_alias.clone(), settings.always_receive, std::sync::Arc::new(SendEvents(app.handle().clone())))
+                .map(std::sync::Arc::new)
+                .ok();
+            if let (Some(s), true) = (send.clone(), settings.always_receive) {
+                tauri::async_runtime::spawn(async move { s.set_active(None, Some(true)).await });
+            }
+            app.manage(AppState { svc, settings: Mutex::new(settings.clone()), last_update: Mutex::new(None), send });
             if settings.ytdlp_auto_update {
                 let handle = app.handle().clone();
                 std::thread::spawn(move || commands::run_ytdlp_update(&handle));
@@ -65,6 +95,13 @@ pub fn run() {
             commands::engine_versions,
             commands::pdf_start,
             commands::read_pdf,
+            commands::send_status,
+            commands::send_activate,
+            commands::send_scan,
+            commands::send_add_ip,
+            commands::send_files,
+            commands::send_answer,
+            commands::send_reveal,
         ])
         .build(tauri::generate_context!())
         .expect("no se pudo iniciar la aplicación");
@@ -74,6 +111,9 @@ pub fn run() {
             if let Some(state) = app.try_state::<AppState>() {
                 state.svc.queue.cancel_all();
                 state.svc.pdf.stop();
+                if let Some(s) = state.send.clone() {
+                    tauri::async_runtime::block_on(s.shutdown());
+                }
                 std::thread::sleep(std::time::Duration::from_millis(300));
                 temp::purge(&state.svc.paths);
             }

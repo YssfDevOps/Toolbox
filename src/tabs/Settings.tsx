@@ -62,6 +62,34 @@ export default function Settings() {
       </section>
 
       <section className="settings-block">
+        <h2>Enviar</h2>
+        <div className="field">
+          <label htmlFor="alias">Nombre de este PC en LocalSend</label>
+          <input
+            id="alias"
+            key={settings.deviceAlias}
+            defaultValue={settings.deviceAlias}
+            maxLength={60}
+            onBlur={(e) => {
+              const v = e.target.value.trim();
+              if (v && v !== settings.deviceAlias) save({ ...settings, deviceAlias: v });
+            }}
+          />
+        </div>
+        <p className="muted">Lo recibido se guarda en:</p>
+        <OutputPicker dir={settings.receiveDir} fallback="la carpeta Descargas" onChange={(d) => save({ ...settings, receiveDir: d })} />
+        <label className="switch field">
+          <input
+            type="checkbox"
+            checked={settings.alwaysReceive}
+            onChange={(e) => save({ ...settings, alwaysReceive: e.target.checked })}
+          />
+          Recibir aunque la pestaña Enviar esté cerrada
+        </label>
+        <p className="muted">Siempre se te pregunta antes de guardar nada. Con esto apagado, el PC solo es visible con Enviar abierta.</p>
+      </section>
+
+      <section className="settings-block">
         <h2>yt-dlp</h2>
         <label className="switch">
           <input

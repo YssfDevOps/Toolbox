@@ -81,6 +81,12 @@ impl JobCtx {
         self.queue.update(self.id, |j| j.view.progress = Some(fraction.clamp(0.0, 1.0)));
     }
 
+    /// Función para informar del progreso desde otro hilo o tarea.
+    pub fn progress_fn(&self) -> impl Fn(f32) + Send + Sync + 'static {
+        let (queue, id) = (self.queue.clone(), self.id);
+        move |fraction: f32| queue.update(id, |j| j.view.progress = Some(fraction.clamp(0.0, 1.0)))
+    }
+
     /// Registra un archivo de salida: si el trabajo falla o se cancela, se borra.
     pub fn track_output(&self, path: PathBuf) {
         self.queue.update(self.id, |j| j.view.outputs.push(path));
