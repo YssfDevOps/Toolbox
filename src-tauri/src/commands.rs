@@ -11,6 +11,7 @@ use tauri::State;
 pub struct AppState {
     pub svc: Services,
     pub settings: Mutex<Settings>,
+    pub last_update: Mutex<Option<crate::download::update::UpdateOutcome>>,
 }
 
 fn ext_of(p: &str) -> String {
@@ -66,4 +67,85 @@ pub fn settings_set(state: State<AppState>, settings: Settings) -> Result<(), St
     settings.save(&state.svc.paths.settings_file()).map_err(|e| e.to_string())?;
     *state.settings.lock().unwrap() = settings;
     Ok(())
+}
+
+// ---- Descargar y yt-dlp ----
+use crate::download::{self, args::Choice, update::{GithubSource, UpdateOutcome, YtdlpStore}, MediaInfo};
+use tauri::{AppHandle, Emitter, Manager};
+
+fn default_out(app: &AppHandle, state: &AppState) -> PathBuf {
+    state
+        .settings
+        .lock()
+        .unwrap()
+        .output_dir
+        .clone()
+        .or_else(|| app.path().download_dir().ok())
+        .unwrap_or_else(|| state.svc.paths.root.clone())
+}
+
+#[tauri::command(async)]
+pub fn download_probe(state: State<'_, AppState>, url: String) -> Result<MediaInfo, String> {
+    download::probe(&state.svc, &url)
+}
+
+#[tauri::command]
+pub fn download_start(app: AppHandle, state: State<AppState>, url: String, title: String, choice: Choice, out_dir: Option<String>) -> Result<JobId, String> {
+    let dir = out_dir.map(PathBuf::from).unwrap_or_else(|| default_out(&app, &state));
+    download::submit(&state.svc, &url, &title, choice, dir)
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct YtdlpStatus {
+    version: String,
+    last: Option<UpdateOutcome>,
+    log: Vec<serde_json::Value>,
+}
+
+#[tauri::command]
+pub fn ytdlp_status(state: State<AppState>) -> YtdlpStatus {
+    let store = YtdlpStore::new(&state.svc);
+    let mut log = store.log_entries();
+    log.reverse();
+    log.truncate(20);
+    YtdlpStatus { version: store.current_version(), last: state.last_update.lock().unwrap().clone(), log }
+}
+
+/// Comprueba si hay versión nueva. Solo se llama al arrancar (si está activado) o al pulsar el botón.
+pub fn run_ytdlp_update(app: &AppHandle) -> UpdateOutcome {
+    let state = app.state::<AppState>();
+    let enabled = state.settings.lock().unwrap().ytdlp_auto_update;
+    let outcome = YtdlpStore::new(&state.svc).check_and_install(&GithubSource, enabled);
+    *state.last_update.lock().unwrap() = Some(outcome.clone());
+    let _ = app.emit("ytdlp-update", &outcome);
+    outcome
+}
+
+#[tauri::command(async)]
+pub fn ytdlp_check_now(app: AppHandle) -> UpdateOutcome {
+    run_ytdlp_update(&app)
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EngineInfo {
+    id: String,
+    version: String,
+    license: String,
+    installed: bool,
+}
+
+#[tauri::command]
+pub fn engine_versions(state: State<AppState>) -> Vec<EngineInfo> {
+    let e = &state.svc.engines;
+    e.entries()
+        .iter()
+        .map(|x| EngineInfo {
+            id: x.id.clone(),
+            version: if x.id == "yt-dlp" { YtdlpStore::new(&state.svc).current_version() } else { x.version.clone() },
+            license: x.license.clone(),
+            installed: x.tools().all(|t| e.resolve(t).is_ok()),
+        })
+        .collect()
 }

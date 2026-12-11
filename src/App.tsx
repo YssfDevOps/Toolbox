@@ -1,5 +1,8 @@
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { api } from "./api";
 import Convert from "./tabs/Convert";
+import Download from "./tabs/Download";
+import Settings, { describeUpdate } from "./tabs/Settings";
 
 const TABS = [
   { id: "convert", label: "Convertir" },
@@ -13,6 +16,8 @@ type TabId = (typeof TABS)[number]["id"];
 
 const PANELS: Partial<Record<TabId, () => ReactNode>> = {
   convert: () => <Convert />,
+  download: () => <Download />,
+  settings: () => <Settings />,
 };
 
 function Pending({ title }: { title: string }) {
@@ -28,6 +33,22 @@ export default function App() {
   const [active, setActive] = useState<TabId>("convert");
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const index = TABS.findIndex((t) => t.id === active);
+  const [warning, setWarning] = useState<string | null>(null);
+
+  useEffect(() => {
+    let stop: (() => void) | undefined;
+    let alive = true;
+    api
+      .onYtdlpUpdate((o) => {
+        if (o.result === "hashMismatch") setWarning(describeUpdate(o));
+      })
+      .then((u) => (alive ? (stop = u) : u()))
+      .catch(() => {});
+    return () => {
+      alive = false;
+      stop?.();
+    };
+  }, []);
 
   function onKeyDown(e: KeyboardEvent) {
     const step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
@@ -63,6 +84,14 @@ export default function App() {
         </div>
       </nav>
       <main id="panel" className="bench" role="tabpanel" aria-labelledby={`tab-${active}`}>
+        {warning && (
+          <div className="banner" role="alert">
+            <strong>Aviso de seguridad.</strong> {warning}
+            <button type="button" className="ghost" onClick={() => setWarning(null)}>
+              Entendido
+            </button>
+          </div>
+        )}
         {PANELS[active]?.() ?? <Pending title={TABS[index].label} />}
       </main>
     </div>

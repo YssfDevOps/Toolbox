@@ -1,9 +1,10 @@
 // Doble de `api` para las pruebas: cada función es un vi.fn() con una respuesta neutra.
 import { vi } from "vitest";
-import type { JobView } from "./api";
+import type { JobView, UpdateOutcome } from "./api";
 
 export function makeApi() {
   let jobListener: ((j: JobView) => void) | null = null;
+  let updateListener: ((o: UpdateOutcome) => void) | null = null;
   const fake = {
     convertTargets: vi.fn(async () => [] as never[]),
     convertStart: vi.fn(async () => [1]),
@@ -16,9 +17,18 @@ export function makeApi() {
       jobListener = cb;
       return () => {};
     }),
+    downloadProbe: vi.fn(async () => ({ title: "Vídeo", duration: 60, heights: [1080, 720, 480] })),
+    downloadStart: vi.fn(async () => 1),
+    ytdlpStatus: vi.fn(async () => ({ version: "2026.12.06", last: null, log: [] as never[] })),
+    ytdlpCheckNow: vi.fn(async () => ({ result: "upToDate", version: "2026.12.06" }) as UpdateOutcome),
+    engineVersions: vi.fn(async () => [{ id: "ffmpeg", version: "9.1", license: "GPL-3.0", installed: true }]),
+    onYtdlpUpdate: vi.fn(async (cb: (o: UpdateOutcome) => void) => {
+      updateListener = cb;
+      return () => {};
+    }),
     onFileDrop: vi.fn(async () => () => {}),
     pickFiles: vi.fn(async () => [] as string[]),
     pickFolder: vi.fn(async () => null as string | null),
   };
-  return { fake, emitJob: (j: JobView) => jobListener?.(j) };
+  return { fake, emitJob: (j: JobView) => jobListener?.(j), emitUpdate: (o: UpdateOutcome) => updateListener?.(o) };
 }

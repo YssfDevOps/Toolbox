@@ -28,6 +28,38 @@ export interface Settings {
   deviceAlias: string;
 }
 
+export interface MediaInfo {
+  title: string;
+  duration: number | null;
+  heights: number[];
+}
+
+export interface Choice {
+  format: "mp4" | "mp3";
+  maxHeight: number | null;
+}
+
+export type UpdateOutcome =
+  | { result: "upToDate"; version: string }
+  | { result: "installed"; from: string; to: string }
+  | { result: "hashMismatch"; version: string }
+  | { result: "offline" }
+  | { result: "disabled" }
+  | { result: "error"; message: string };
+
+export interface YtdlpStatus {
+  version: string;
+  last: UpdateOutcome | null;
+  log: { date: string; from: string; to?: string; sha256: string | null; outcome: UpdateOutcome }[];
+}
+
+export interface EngineInfo {
+  id: string;
+  version: string;
+  license: string;
+  installed: boolean;
+}
+
 export const api = {
   convertTargets: (paths: string[]) => invoke<Target[]>("convert_targets", { paths }),
   convertStart: (paths: string[], targetExt: string, outDir: string | null) =>
@@ -37,6 +69,13 @@ export const api = {
   openFolder: (id: number) => invoke<void>("open_folder", { id }),
   settingsGet: () => invoke<Settings>("settings_get"),
   settingsSet: (settings: Settings) => invoke<void>("settings_set", { settings }),
+  downloadProbe: (url: string) => invoke<MediaInfo>("download_probe", { url }),
+  downloadStart: (url: string, title: string, choice: Choice, outDir: string | null) =>
+    invoke<number>("download_start", { url, title, choice, outDir }),
+  ytdlpStatus: () => invoke<YtdlpStatus>("ytdlp_status"),
+  ytdlpCheckNow: () => invoke<UpdateOutcome>("ytdlp_check_now"),
+  engineVersions: () => invoke<EngineInfo[]>("engine_versions"),
+  onYtdlpUpdate: async (cb: (o: UpdateOutcome) => void) => listen<UpdateOutcome>("ytdlp-update", (e) => cb(e.payload)),
   onJobChanged: async (cb: (job: JobView) => void) => listen<JobView>("job-changed", (e) => cb(e.payload)),
   onFileDrop: async (cb: (paths: string[]) => void) =>
     getCurrentWebview().onDragDropEvent((e) => {

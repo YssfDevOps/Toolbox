@@ -31,6 +31,13 @@ pub struct EngineEntry {
     exes: HashMap<String, ExeEntry>,
 }
 
+impl EngineEntry {
+    /// Nombres de las herramientas que aporta este motor.
+    pub fn tools(&self) -> impl Iterator<Item = &str> {
+        self.exes.keys().map(String::as_str)
+    }
+}
+
 #[derive(Debug, Deserialize)]
 struct ExeEntry {
     path: String,

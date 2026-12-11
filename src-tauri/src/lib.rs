@@ -1,5 +1,6 @@
 pub mod commands;
 pub mod convert;
+pub mod download;
 pub mod jobs;
 pub mod manifest;
 pub mod output;
@@ -35,7 +36,11 @@ pub fn run() {
                 let _ = handle.emit("job-changed", view);
             });
             let svc = services::Services::new(paths.clone(), queue);
-            app.manage(AppState { svc, settings: Mutex::new(settings.clone()) });
+            app.manage(AppState { svc, settings: Mutex::new(settings.clone()), last_update: Mutex::new(None) });
+            if settings.ytdlp_auto_update {
+                let handle = app.handle().clone();
+                std::thread::spawn(move || commands::run_ytdlp_update(&handle));
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -46,6 +51,11 @@ pub fn run() {
             commands::open_folder,
             commands::settings_get,
             commands::settings_set,
+            commands::download_probe,
+            commands::download_start,
+            commands::ytdlp_status,
+            commands::ytdlp_check_now,
+            commands::engine_versions,
         ])
         .build(tauri::generate_context!())
         .expect("no se pudo iniciar la aplicación");

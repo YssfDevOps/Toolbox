@@ -22,7 +22,7 @@ pub enum ProcessError {
     Io(#[from] std::io::Error),
 }
 
-/// Ejecuta `spec` hasta el final. `on_line` recibe cada línea de stdout y stderr.
+/// Ejecuta `spec` hasta el final. `on_line` recibe cada línea de stdout; stderr se guarda para el error.
 pub fn run(
     spec: ProcessSpec,
     mut on_line: impl FnMut(&str) + Send,
@@ -75,8 +75,10 @@ pub fn run(
 
     let mut tail: Vec<String> = Vec::new();
     let mut handle = |(is_err, line): (bool, String), tail: &mut Vec<String>| {
-        on_line(&line);
-        if is_err {
+        // Solo stdout llega a quien lee la salida; stderr se guarda para explicar errores.
+        if !is_err {
+            on_line(&line);
+        } else {
             tail.push(line);
             if tail.len() > 20 {
                 tail.remove(0);
@@ -195,7 +197,7 @@ mod tests {
     }
 
     #[test]
-    fn lines_reach_callback_and_args_are_literal() {
+    fn stdout_reaches_callback_and_args_are_literal() {
         let mut lines = vec![];
         let spec = ProcessSpec {
             exe: PathBuf::from("node"),
@@ -207,7 +209,7 @@ mod tests {
         };
         run(spec, |l| lines.push(l.to_string()), CancellationToken::new()).unwrap();
         assert!(lines.contains(&"a & b | c \"d\"".to_string()), "{lines:?}");
-        assert!(lines.contains(&"aviso".to_string()));
+        assert!(!lines.contains(&"aviso".to_string()), "stderr no se mezcla con stdout");
     }
 
     #[test]
