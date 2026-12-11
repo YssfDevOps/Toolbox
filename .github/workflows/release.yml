@@ -31,8 +31,11 @@ jobs:
         run: |
           tag="v$(jq -r .version src-tauri/tauri.conf.json)"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "La Release $tag ya existe: no hay nada que publicar."
+          # Se publica si no hay Release de esta versión, o si la hay pero aún sin instalador
+          # (por ejemplo, creada a mano desde GitHub).
+          assets=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>/dev/null || true)
+          if echo "$assets" | grep -q -- '-setup\.exe$'; then
+            echo "La Release $tag ya tiene su instalador: no hay nada que publicar."
             echo "publish=false" >> "$GITHUB_OUTPUT"
           else
             echo "publish=true" >> "$GITHUB_OUTPUT"
@@ -68,10 +71,10 @@ jobs:
       - name: Compilar
         run: npx tauri build --bundles nsis
 
-      - name: Publicar
+      - name: Preparar los archivos
+        id: files
         shell: bash
         env:
-          GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.version.outputs.tag }}
         run: |
           version="${TAG#v}"
@@ -80,13 +83,34 @@ jobs:
           exe="$dir/Toolbox-$version-Windows-x64-setup.exe"
           mv "$src" "$exe"
           (cd "$dir" && sha256sum "$(basename "$exe")" > SHA256SUMS.txt)
+          echo "exe=$exe" >> "$GITHUB_OUTPUT"
+          echo "sums=$dir/SHA256SUMS.txt" >> "$GITHUB_OUTPUT"
+
+      # El instalador queda también en la ejecución, por si la publicación falla.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Toolbox-${{ needs.version.outputs.tag }}-Windows-x64
+          path: |
+            ${{ steps.files.outputs.exe }}
+            ${{ steps.files.outputs.sums }}
+          retention-days: 30
+
+      - name: Publicar
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          version="${TAG#v}"
+          exe="${{ steps.files.outputs.exe }}"
+          sums="${{ steps.files.outputs.sums }}"
           notes="Descarga **Toolbox-$version-Windows-x64-setup.exe**, ábrelo y sigue los pasos. No hace falta ser administrador.
 
           Al abrir Toolbox por primera vez, elige qué herramientas quieres tener listas: se descargan una sola vez de sus webs oficiales y se comprueban con su huella SHA-256.
 
           Windows puede avisar de que el instalador no es habitual (todavía no está firmado): pulsa **Más información → Ejecutar de todas formas**."
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$exe" "$dir/SHA256SUMS.txt" --clobber
+            gh release upload "$TAG" "$exe" "$sums" --clobber
           else
-            gh release create "$TAG" "$exe" "$dir/SHA256SUMS.txt" --target "$GITHUB_SHA" --title "Toolbox $version" --notes "$notes"
+            gh release create "$TAG" "$exe" "$sums" --target "$GITHUB_SHA" --title "Toolbox $version" --notes "$notes"
           fi
