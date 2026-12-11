@@ -9,6 +9,10 @@ pub struct Settings {
     pub output_dir: Option<PathBuf>,
     pub ytdlp_auto_update: bool,
     pub device_alias: String,
+    /// Carpeta donde se guarda lo recibido. `None`: Descargas.
+    pub receive_dir: Option<PathBuf>,
+    /// Recibir aunque la pestaña Enviar esté cerrada.
+    pub always_receive: bool,
 }
 
 impl Default for Settings {
@@ -17,6 +21,8 @@ impl Default for Settings {
             output_dir: None,
             ytdlp_auto_update: true,
             device_alias: default_alias(),
+            receive_dir: None,
+            always_receive: false,
         }
     }
 }
@@ -69,6 +75,8 @@ mod tests {
             output_dir: Some(PathBuf::from(r"D:\Señal")),
             ytdlp_auto_update: false,
             device_alias: "Mi PC".into(),
+            receive_dir: Some(PathBuf::from(r"E:\Recibidos")),
+            always_receive: true,
         };
         s.save(&file).unwrap();
         assert_eq!(Settings::load(&file), s);

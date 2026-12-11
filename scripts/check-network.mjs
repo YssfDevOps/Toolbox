@@ -1,5 +1,5 @@
-// Comprueba que los motores sin red no salen a internet.
-//  1. Vigila las conexiones TCP de los motores mientras se ejecutan las pruebas de conversión.
+// Comprueba que los motores sin red no salen a internet y que Enviar solo usa la red local.
+//  1. Vigila las conexiones de los motores (y de las pruebas de Enviar) mientras se ejecutan las pruebas.
 //  2. Pide a ffmpeg que abra una URL HTTPS: con el cortafuegos activo no debe llegar a conectar.
 // Uso: node scripts/check-network.mjs [--engines <ruta>] [--skip-batch]
 import { execFile, execFileSync, spawn } from "node:child_process";
@@ -24,6 +24,14 @@ export function isLocal(addr) {
   return /^(127\.|0\.0\.0\.0|\[::1?\]|::1?$|\[::\]|\*)/.test(addr);
 }
 
+/** Red privada de casa (RFC 1918) o multicast local de LocalSend. */
+export function isLan(addr) {
+  return isLocal(addr) || /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|224\.0\.0\.167)/.test(addr);
+}
+
+// Programas de prueba de Enviar: pueden usar la red local, nunca internet.
+const lanOnly = (name) => /^send_(roundtrip|client_cert)-[0-9a-f]+\.exe$/.test(name) || name === "local-toolbox.exe";
+
 function run(cmd, args) {
   return new Promise((res) => execFile(cmd, args, { windowsHide: true, maxBuffer: 64 << 20 }, (_e, out) => res(String(out ?? ""))));
 }
@@ -43,15 +51,16 @@ async function snapshot() {
     const pid = p[p.length - 1];
     const name = names.get(pid);
     if (name && offline.has(name) && remote && !isLocal(remote)) hits.push(`${name} (${pid}) → ${remote}`);
+    else if (name && lanOnly(name) && remote && !isLan(remote)) hits.push(`${name} (${pid}) → ${remote} (fuera de la red local)`);
   }
   return hits;
 }
 
 async function watchBatch() {
-  console.log("1/2 Vigilando conexiones mientras se ejecutan las pruebas de conversión y de PDF…");
+  console.log("1/2 Vigilando conexiones mientras se ejecutan las pruebas de conversión, de PDF y de Enviar…");
   const seen = new Set();
   let done = false;
-  const cargo = spawn("cargo", ["test", "--features", "engine-tests", "--test", "convert_media", "--test", "convert_docs", "--test", "pdf_ops"], {
+  const cargo = spawn("cargo", ["test", "--features", "engine-tests", "--test", "convert_media", "--test", "convert_docs", "--test", "pdf_ops", "--test", "send_roundtrip", "--test", "send_client_cert"], {
     cwd: new URL("../src-tauri/", import.meta.url),
     stdio: "ignore",
     windowsHide: true,

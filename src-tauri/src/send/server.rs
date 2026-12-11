@@ -162,9 +162,12 @@ impl Server {
                 let stop = s2.clone();
                 tokio::spawn(async move {
                     let Ok(Ok(stream)) = tokio::time::timeout(Duration::from_secs(10), tls.accept(tcp)).await else { return };
+                    // Huella probada del emisor, si presentó certificado.
+                    let peer: Option<String> = stream.get_ref().1.peer_certificates().and_then(|c| c.first()).map(|c| super::identity::fingerprint_of(c));
                     let svc = hyper::service::service_fn(move |req| {
                         let st = st.clone();
-                        async move { Ok::<_, std::convert::Infallible>(route(req, remote, st).await) }
+                        let peer = peer.clone();
+                        async move { Ok::<_, std::convert::Infallible>(route(req, remote, peer, st).await) }
                     });
                     let conn = hyper::server::conn::http1::Builder::new()
                         .timer(hyper_util::rt::TokioTimer::new())
@@ -205,13 +208,13 @@ fn cancel_session(st: &State) {
     }
 }
 
-async fn route(req: Request<Incoming>, remote: SocketAddr, st: Arc<State>) -> Res {
+async fn route(req: Request<Incoming>, remote: SocketAddr, peer: Option<String>, st: Arc<State>) -> Res {
     let path = req.uri().path().to_string();
     let Some(p) = path.strip_prefix(BASE) else { return reply(404, "") };
     match (req.method().as_str(), p) {
         ("GET", "/info") => reply(200, serde_json::to_vec(&*st.ours.lock().unwrap()).unwrap()),
-        ("POST", "/register") => register(req, remote, st).await,
-        ("POST", "/prepare-upload") => prepare(req, remote, st).await,
+        ("POST", "/register") => register(req, remote, peer, st).await,
+        ("POST", "/prepare-upload") => prepare(req, remote, peer, st).await,
         ("POST", "/upload") => upload(req, remote, st).await,
         ("POST", "/cancel") => {
             let q = query(&req);
@@ -232,18 +235,18 @@ async fn read_json<T: serde::de::DeserializeOwned>(req: Request<Incoming>) -> Op
     serde_json::from_slice(&body).ok()
 }
 
-async fn register(req: Request<Incoming>, remote: SocketAddr, st: Arc<State>) -> Res {
+async fn register(req: Request<Incoming>, remote: SocketAddr, peer: Option<String>, st: Arc<State>) -> Res {
     let Some(info) = read_json::<DeviceInfo>(req).await else { return reply(400, "") };
     let ours = st.ours.lock().unwrap().clone();
     if info.fingerprint != ours.fingerprint {
         let port = info.port.unwrap_or(super::protocol::PORT);
         let approver = st.approver.clone();
-        // La huella anunciada se comprueba conectando a su servidor.
+        // La huella sale de su certificado de cliente o, si no lo presentó, de conectar a su servidor.
         tokio::spawn(async move {
-            let seen = probe_fingerprint(SocketAddr::new(remote.ip(), port)).await;
+            let (fingerprint, verified) = sender_fingerprint(peer, &info, remote).await;
             approver.device_seen(Device {
-                verified: seen.as_deref().is_some_and(|s| s.eq_ignore_ascii_case(&info.fingerprint)),
-                fingerprint: seen.unwrap_or(info.fingerprint),
+                verified,
+                fingerprint,
                 alias: info.alias,
                 device_model: info.device_model,
                 device_type: info.device_type,
@@ -256,7 +259,22 @@ async fn register(req: Request<Incoming>, remote: SocketAddr, st: Arc<State>) ->
     reply(200, serde_json::to_vec(&ours).unwrap())
 }
 
-async fn prepare(req: Request<Incoming>, remote: SocketAddr, st: Arc<State>) -> Res {
+/// Huella del emisor y si está probada: primero su certificado de cliente; si no, su servidor.
+async fn sender_fingerprint(peer: Option<String>, info: &DeviceInfo, remote: SocketAddr) -> (String, bool) {
+    if let Some(p) = peer {
+        return (p, true);
+    }
+    if info.protocol.as_deref() == Some("http") {
+        return (info.fingerprint.clone(), false);
+    }
+    let port = info.port.unwrap_or(super::protocol::PORT);
+    match probe_fingerprint(SocketAddr::new(remote.ip(), port)).await {
+        Some(seen) if seen.eq_ignore_ascii_case(&info.fingerprint) => (seen, true),
+        _ => (info.fingerprint.clone(), false),
+    }
+}
+
+async fn prepare(req: Request<Incoming>, remote: SocketAddr, peer: Option<String>, st: Arc<State>) -> Res {
     use std::sync::atomic::Ordering;
     {
         let mut s = st.session.lock().unwrap();
@@ -278,10 +296,7 @@ async fn prepare(req: Request<Incoming>, remote: SocketAddr, st: Arc<State>) -> 
     if st.asking.swap(true, Ordering::SeqCst) {
         return reply(409, "");
     }
-    let port = body.info.port.unwrap_or(super::protocol::PORT);
-    let seen = if body.info.protocol.as_deref() == Some("http") { None } else { probe_fingerprint(SocketAddr::new(remote.ip(), port)).await };
-    let verified = seen.as_deref().is_some_and(|s| s.eq_ignore_ascii_case(&body.info.fingerprint));
-    let fingerprint = seen.unwrap_or_else(|| body.info.fingerprint.clone());
+    let (fingerprint, verified) = sender_fingerprint(peer, &body.info, remote).await;
     let changed = st.approver.known_fingerprint(&body.info.alias).is_some_and(|k| !k.eq_ignore_ascii_case(&fingerprint));
     let files: Vec<IncomingFile> = body
         .files

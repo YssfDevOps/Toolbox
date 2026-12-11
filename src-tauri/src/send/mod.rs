@@ -4,6 +4,7 @@ pub mod client;
 pub mod discovery;
 pub mod protocol;
 pub mod server;
+pub mod service;
 pub mod tls;
 
 #[derive(Debug, thiserror::Error)]

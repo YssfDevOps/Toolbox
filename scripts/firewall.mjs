@@ -1,9 +1,11 @@
 // Bloquea la salida a internet de cada motor que no la necesita (todos menos yt-dlp).
-// Ejecutar en una terminal de administrador:  node scripts/firewall.mjs [--remove] [--what-if] [--engines <ruta>]
+// Además permite la entrada de Enviar (LocalSend) a la app, en el puerto 53317 y solo en redes privadas.
+// Ejecutar en una terminal de administrador:  node scripts/firewall.mjs [--remove] [--what-if] [--engines <ruta>] [--app <ruta a local-toolbox.exe>]
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { addArgs, deleteArgs, plan } from "./firewall-rules.mjs";
+import { fileURLToPath } from "node:url";
+import { addArgs, deleteArgs, plan, sendAddArgs, sendRules } from "./firewall-rules.mjs";
 
 const argv = process.argv.slice(2);
 const flag = (f) => argv.includes(f);
@@ -44,3 +46,16 @@ for (const rule of rules) {
   if (!flag("--remove")) netshRun(addArgs(rule));
 }
 console.log(`${flag("--remove") ? "Quitadas" : "Creadas"} ${rules.length} reglas para los motores de ${enginesRoot}.`);
+
+// Enviar: la app instalada o, si no, la compilada en este repositorio.
+const appCandidates = [value("--app"), join(process.env.LOCALAPPDATA ?? "", "Local Toolbox", "local-toolbox.exe"), fileURLToPath(new URL("../src-tauri/target/release/local-toolbox.exe", import.meta.url))].filter(Boolean);
+const appExe = appCandidates.find((p) => existsSync(p));
+if (!appExe) {
+  console.log("No se encuentra local-toolbox.exe: la regla de Enviar se creará al repetir este script tras instalar la app (o con --app <ruta>).");
+} else {
+  for (const rule of sendRules(appExe)) {
+    netshRun(deleteArgs(rule), true);
+    if (!flag("--remove")) netshRun(sendAddArgs(rule));
+  }
+  console.log(`${flag("--remove") ? "Quitada" : "Permitida"} la entrada de Enviar (puerto 53317, redes privadas) para ${appExe}.`);
+}

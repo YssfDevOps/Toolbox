@@ -242,3 +242,20 @@ button { font: inherit; }
 .diff-head { margin: 0 0 4px; font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--muted); }
 .diff-removed { background: color-mix(in srgb, var(--danger) 22%, transparent); text-decoration: line-through; }
 .diff-added { background: color-mix(in srgb, var(--enamel) 25%, transparent); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Enviar */
+.devices { display: grid; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
+.device { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--raised); cursor: pointer; }
+.device input { grid-row: span 3; align-self: center; }
+.device.selected { border-color: var(--enamel); box-shadow: inset 4px 0 0 var(--enamel); }
+.device-name { font-weight: 600; }
+.warn { margin: 6px 0 0; color: var(--danger); font-weight: 600; }
+.fingerprint code, .lede code, p code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 13px; }
+.received { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.received li { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.scrim { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: color-mix(in srgb, #000 55%, transparent); }
+.incoming { width: min(560px, calc(100vw - 48px)); max-height: calc(100vh - 48px); overflow: auto; padding: 22px 24px; border: 1px solid var(--line); border-radius: 10px; background: var(--bench); box-shadow: 0 18px 50px rgb(0 0 0 / 45%); }
+.incoming h2 { margin-top: 0; }
+.incoming-files { display: grid; gap: 4px; max-height: 220px; overflow: auto; margin: 10px 0 16px; padding: 0; list-style: none; }
+.incoming-files li { display: flex; justify-content: space-between; gap: 12px; overflow-wrap: anywhere; }
+.primary.inline { margin-top: 0; }

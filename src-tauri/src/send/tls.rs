@@ -13,10 +13,36 @@ pub fn provider() -> Arc<CryptoProvider> {
     Arc::new(rustls::crypto::ring::default_provider())
 }
 
+/// Pide (sin exigir) el certificado del emisor: si lo presenta, su huella queda probada.
+#[derive(Debug)]
+struct AnyClientCert(Arc<CryptoProvider>);
+
+impl rustls::server::danger::ClientCertVerifier for AnyClientCert {
+    fn root_hint_subjects(&self) -> &[rustls::DistinguishedName] {
+        &[]
+    }
+    fn verify_client_cert(&self, _: &CertificateDer<'_>, _: &[CertificateDer<'_>], _: UnixTime) -> Result<rustls::server::danger::ClientCertVerified, rustls::Error> {
+        Ok(rustls::server::danger::ClientCertVerified::assertion())
+    }
+    fn verify_tls12_signature(&self, message: &[u8], cert: &CertificateDer<'_>, dss: &DigitallySignedStruct) -> Result<HandshakeSignatureValid, rustls::Error> {
+        rustls::crypto::verify_tls12_signature(message, cert, dss, &self.0.signature_verification_algorithms)
+    }
+    fn verify_tls13_signature(&self, message: &[u8], cert: &CertificateDer<'_>, dss: &DigitallySignedStruct) -> Result<HandshakeSignatureValid, rustls::Error> {
+        rustls::crypto::verify_tls13_signature(message, cert, dss, &self.0.signature_verification_algorithms)
+    }
+    fn supported_verify_schemes(&self) -> Vec<SignatureScheme> {
+        self.0.signature_verification_algorithms.supported_schemes()
+    }
+    fn client_auth_mandatory(&self) -> bool {
+        false
+    }
+}
+
 pub fn server_config(id: &Identity) -> Result<Arc<ServerConfig>, rustls::Error> {
-    let cfg = ServerConfig::builder_with_provider(provider())
+    let p = provider();
+    let cfg = ServerConfig::builder_with_provider(p.clone())
         .with_safe_default_protocol_versions()?
-        .with_no_client_auth()
+        .with_client_cert_verifier(Arc::new(AnyClientCert(p)))
         .with_single_cert(
             vec![CertificateDer::from(id.cert_der().to_vec())],
             PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(id.key_der().to_vec())),
@@ -65,16 +91,33 @@ impl ServerCertVerifier for Pinned {
     }
 }
 
+static CLIENT_IDENTITY: std::sync::RwLock<Option<Arc<Identity>>> = std::sync::RwLock::new(None);
+
+/// Certificado que presenta el cliente (LocalSend lo usa para conocer la huella del emisor).
+pub fn set_client_identity(id: Arc<Identity>) {
+    *CLIENT_IDENTITY.write().unwrap() = Some(id);
+}
+
 /// Configuración de cliente que exige `expected` (si se conoce) y anota la huella vista.
 pub fn client_config(expected: Option<&str>) -> (Arc<ClientConfig>, Arc<Mutex<Seen>>) {
     let seen = Arc::new(Mutex::new(Seen::default()));
     let p = provider();
     let verifier = Pinned { expected: expected.map(str::to_string), seen: seen.clone(), provider: p.clone() };
-    let cfg = ClientConfig::builder_with_provider(p)
+    let builder = ClientConfig::builder_with_provider(p)
         .with_safe_default_protocol_versions()
         .expect("versiones TLS por defecto")
         .dangerous()
-        .with_custom_certificate_verifier(Arc::new(verifier))
-        .with_no_client_auth();
+        .with_custom_certificate_verifier(Arc::new(verifier));
+    let id = CLIENT_IDENTITY.read().unwrap().clone();
+    let cfg = match id {
+        Some(id) => builder
+            .clone()
+            .with_client_auth_cert(
+                vec![CertificateDer::from(id.cert_der().to_vec())],
+                PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(id.key_der().to_vec())),
+            )
+            .unwrap_or_else(|_| builder.with_no_client_auth()),
+        None => builder.with_no_client_auth(),
+    };
     (Arc::new(cfg), seen)
 }

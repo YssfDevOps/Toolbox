@@ -43,3 +43,14 @@ export function addArgs(rule) {
 export function deleteArgs(rule) {
   return ["advfirewall", "firewall", "delete", "rule", `name=${rule.name}`];
 }
+
+export const SEND_PREFIX = "Local Toolbox - Enviar - ";
+
+/** Entrada para Enviar (LocalSend): solo la app, solo el puerto 53317 y solo en redes privadas. */
+export function sendRules(appExe) {
+  return ["TCP", "UDP"].map((protocol) => ({ name: `${SEND_PREFIX}${protocol}`, program: appExe, protocol }));
+}
+
+export function sendAddArgs(rule) {
+  return ["advfirewall", "firewall", "add", "rule", `name=${rule.name}`, "dir=in", "action=allow", `program=${rule.program}`, `protocol=${rule.protocol}`, "localport=53317", "profile=private", "enable=yes"];
+}

@@ -12,6 +12,8 @@ pub struct AppState {
     pub svc: Services,
     pub settings: Mutex<Settings>,
     pub last_update: Mutex<Option<crate::download::update::UpdateOutcome>>,
+    /// `None` si no se pudo crear la identidad del equipo.
+    pub send: Option<std::sync::Arc<crate::send::service::SendService>>,
 }
 
 fn ext_of(p: &str) -> String {
@@ -65,6 +67,13 @@ pub fn settings_get(state: State<AppState>) -> Settings {
 #[tauri::command]
 pub fn settings_set(state: State<AppState>, settings: Settings) -> Result<(), String> {
     settings.save(&state.svc.paths.settings_file()).map_err(|e| e.to_string())?;
+    if let Some(send) = state.send.clone() {
+        let (alias, always) = (settings.device_alias.clone(), settings.always_receive);
+        tauri::async_runtime::spawn(async move {
+            send.set_alias(&alias).await;
+            send.set_active(None, Some(always)).await;
+        });
+    }
     *state.settings.lock().unwrap() = settings;
     Ok(())
 }
@@ -171,4 +180,126 @@ pub fn read_pdf(path: String) -> Result<tauri::ipc::Response, String> {
         return Err("El PDF es demasiado grande para mostrarlo.".into());
     }
     std::fs::read(&p).map(tauri::ipc::Response::new).map_err(|e| e.to_string())
+}
+
+// ---- Enviar ----
+use crate::send::client::{self as send_client, Device, SendOutcome};
+use crate::send::service::{SendService, SendStatus};
+use std::sync::Arc;
+
+fn send_svc(state: &AppState) -> Result<Arc<SendService>, String> {
+    state.send.clone().ok_or_else(|| "Enviar no está disponible: no se pudo crear la identidad del equipo.".into())
+}
+
+/// Dispositivo tal como lo ve la interfaz: con aviso si su huella cambió desde la última vez.
+#[derive(Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DeviceView {
+    #[serde(flatten)]
+    pub device: Device,
+    pub fingerprint_changed: bool,
+}
+
+pub fn device_views(send: &SendService, list: Vec<Device>) -> Vec<DeviceView> {
+    list.into_iter()
+        .map(|d| DeviceView { fingerprint_changed: send.known_fingerprint(&d.alias).is_some_and(|k| !k.eq_ignore_ascii_case(&d.fingerprint)), device: d })
+        .collect()
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SendStatusView {
+    #[serde(flatten)]
+    pub status: SendStatus,
+    pub devices: Vec<DeviceView>,
+}
+
+#[tauri::command]
+pub async fn send_status(state: State<'_, AppState>) -> Result<SendStatusView, String> {
+    let send = send_svc(&state)?;
+    let mut status = send.status().await;
+    let devices = device_views(&send, std::mem::take(&mut status.devices));
+    Ok(SendStatusView { status, devices })
+}
+
+/// La pestaña Enviar se abre o se cierra.
+#[tauri::command]
+pub async fn send_activate(state: State<'_, AppState>, open: bool) -> Result<(), String> {
+    send_svc(&state)?.set_active(Some(open), None).await;
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn send_scan(state: State<'_, AppState>) -> Result<(), String> {
+    send_svc(&state)?.scan().await;
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn send_add_ip(state: State<'_, AppState>, ip: String) -> Result<Device, String> {
+    send_svc(&state)?.add_ip(&ip).await
+}
+
+/// Envía archivos a un dispositivo de la lista (se identifica por su huella).
+#[tauri::command]
+pub fn send_files(state: State<AppState>, fingerprint: String, paths: Vec<String>) -> Result<JobId, String> {
+    let send = send_svc(&state)?;
+    let device = send.devices.list().into_iter().find(|d| d.fingerprint == fingerprint).ok_or("Ese dispositivo ya no está en la lista.")?;
+    let files: Vec<PathBuf> = paths.into_iter().map(PathBuf::from).collect();
+    if files.is_empty() || files.iter().any(|p| !p.is_file()) {
+        return Err("Elige archivos que existan.".into());
+    }
+    let title = if files.len() == 1 {
+        format!("{} → {}", files[0].file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(), device.alias)
+    } else {
+        format!("{} archivos → {}", files.len(), device.alias)
+    };
+    Ok(state.svc.queue.submit(
+        "send",
+        title,
+        Box::new(move |ctx| {
+            let ours = send.info();
+            let progress = ctx.progress_fn();
+            let cb: Arc<dyn Fn(u64, u64) + Send + Sync> = Arc::new(move |done, total| progress(done as f32 / total.max(1) as f32));
+            let r = tauri::async_runtime::block_on(send_client::send(&device, &ours, files, ctx.cancel_token(), cb));
+            match r {
+                Ok(SendOutcome::Sent(_)) | Ok(SendOutcome::NothingNeeded) => {
+                    if device.verified {
+                        send.remember(&device.alias, &device.fingerprint);
+                    }
+                    Ok(())
+                }
+                Err(crate::send::SendError::Cancelled) => Err(crate::jobs::JobError::Cancelled),
+                Err(e) => Err(crate::jobs::JobError::Failed(e.to_string())),
+            }
+        }),
+    ))
+}
+
+/// Respuesta a una solicitud entrante. Los archivos se guardan en la carpeta de recepción.
+#[tauri::command]
+pub fn send_answer(app: AppHandle, state: State<AppState>, id: u64, accept: bool, file_ids: Vec<String>) -> Result<(), String> {
+    let dir = state
+        .settings
+        .lock()
+        .unwrap()
+        .receive_dir
+        .clone()
+        .or_else(|| app.path().download_dir().ok())
+        .unwrap_or_else(|| state.svc.paths.root.join("Recibidos"));
+    send_svc(&state)?.answer(id, accept, file_ids, dir)
+}
+
+/// Muestra en el Explorador un archivo recibido (solo dentro de la carpeta de recepción).
+#[tauri::command]
+pub fn send_reveal(app: AppHandle, state: State<AppState>, path: String) -> Result<(), String> {
+    use std::os::windows::process::CommandExt;
+    let dir = state.settings.lock().unwrap().receive_dir.clone().or_else(|| app.path().download_dir().ok()).ok_or("Sin carpeta")?;
+    let p = std::fs::canonicalize(&path).map_err(|_| "El archivo ya no existe")?;
+    let d = std::fs::canonicalize(&dir).map_err(|e| e.to_string())?;
+    if !p.starts_with(&d) || !p.is_file() {
+        return Err("Solo se pueden mostrar archivos recibidos.".into());
+    }
+    let shown = p.to_string_lossy().trim_start_matches(r"\\?\").to_string();
+    std::process::Command::new(r"C:\Windows\explorer.exe").raw_arg(format!("/select,\"{shown}\"")).spawn().map(|_| ()).map_err(|e| e.to_string())
 }

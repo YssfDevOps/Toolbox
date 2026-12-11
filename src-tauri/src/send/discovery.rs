@@ -145,37 +145,9 @@ impl Discovery {
         });
     }
 
-    /// Barrido HTTPS de las subredes /24 privadas, para redes que bloquean el multicast.
-    pub async fn scan(&self) {
-        let me = self.ours.lock().unwrap().clone();
-        let mut targets = Vec::new();
-        for ip in private_interfaces() {
-            let o = ip.octets();
-            for h in 1..=254u8 {
-                if h != o[3] {
-                    targets.push(Ipv4Addr::new(o[0], o[1], o[2], h));
-                }
-            }
-        }
-        let sem = Arc::new(tokio::sync::Semaphore::new(64));
-        let mut tasks = Vec::new();
-        for ip in targets {
-            let (me, devices, cb, sem, stop) = (me.clone(), self.devices.clone(), self.on_change.clone(), sem.clone(), self.stop.clone());
-            tasks.push(tokio::spawn(async move {
-                let _p = sem.acquire().await;
-                if stop.is_cancelled() {
-                    return;
-                }
-                if let Ok(d) = register(SocketAddr::new(IpAddr::V4(ip), PORT), &me, Duration::from_millis(1500)).await {
-                    if d.fingerprint != me.fingerprint && devices.upsert(d) {
-                        cb();
-                    }
-                }
-            }));
-        }
-        for t in tasks {
-            let _ = t.await;
-        }
+    /// Lo necesario para barrer la subred sin retener el descubrimiento.
+    pub fn scanner(&self) -> (DeviceInfo, Devices, Arc<dyn Fn() + Send + Sync>, CancellationToken) {
+        (self.ours.lock().unwrap().clone(), self.devices.clone(), self.on_change.clone(), self.stop.clone())
     }
 
     /// Añade un dispositivo por su IP (y puerto, si no es el de siempre).
@@ -196,6 +168,38 @@ impl Discovery {
 impl Drop for Discovery {
     fn drop(&mut self) {
         self.stop.cancel();
+    }
+}
+
+/// Barrido HTTPS de las subredes /24 privadas, para redes que bloquean el multicast.
+pub async fn scan(me: DeviceInfo, devices: Devices, cb: Arc<dyn Fn() + Send + Sync>, stop: CancellationToken) {
+    let mut targets = Vec::new();
+    for ip in private_interfaces() {
+        let o = ip.octets();
+        for h in 1..=254u8 {
+            if h != o[3] {
+                targets.push(Ipv4Addr::new(o[0], o[1], o[2], h));
+            }
+        }
+    }
+    let sem = Arc::new(tokio::sync::Semaphore::new(64));
+    let mut tasks = Vec::new();
+    for ip in targets {
+        let (me, devices, cb, sem, stop) = (me.clone(), devices.clone(), cb.clone(), sem.clone(), stop.clone());
+        tasks.push(tokio::spawn(async move {
+            let _p = sem.acquire().await;
+            if stop.is_cancelled() {
+                return;
+            }
+            if let Ok(d) = register(SocketAddr::new(IpAddr::V4(ip), PORT), &me, Duration::from_millis(1500)).await {
+                if d.fingerprint != me.fingerprint && devices.upsert(d) {
+                    cb();
+                }
+            }
+        }));
+    }
+    for t in tasks {
+        let _ = t.await;
     }
 }
 

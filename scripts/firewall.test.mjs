@@ -41,3 +41,16 @@ test("la regla es de salida, de bloqueo y para todos los perfiles; cada valor es
   assert.ok(args.includes("dir=out") && args.includes("action=block") && args.includes("profile=any"));
   assert.ok(args.includes("program=C:\\Program Files\\a b\\x.exe"));
 });
+
+import { sendAddArgs, sendRules } from "./firewall-rules.mjs";
+
+test("Enviar: entrada TCP y UDP en 53317, solo la app y solo redes privadas", () => {
+  const rules = sendRules("C:\\Users\\u\\AppData\\Local\\Local Toolbox\\local-toolbox.exe");
+  assert.deepEqual(rules.map((r) => r.protocol), ["TCP", "UDP"]);
+  for (const r of rules) {
+    const args = sendAddArgs(r);
+    assert.ok(args.includes("dir=in") && args.includes("action=allow") && args.includes("localport=53317") && args.includes("profile=private"));
+    assert.ok(args.includes(`program=${r.program}`));
+    assert.ok(!args.includes("profile=any") && !args.includes("profile=public"));
+  }
+});
