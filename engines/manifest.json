@@ -105,6 +105,108 @@
           "sha256": "0c4af03c7512cd49fb3133539a75d4df13359ea4dc60fbf0029c8303ec061b88"
         }
       }
+    },
+    {
+      "id": "7zip",
+      "version": "26.06",
+      "url": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.msi",
+      "sha256": "6dc822569e777d9a3ecd5ffcbc22b55600af87e6c5d9810a64e8566cf5a4af9f",
+      "hashSource": "GitHub release digest",
+      "license": "LGPL-2.1-or-later (unRAR restriction)",
+      "archive": "msi",
+      "strip": 0,
+      "network": false,
+      "exes": {
+        "7z": {
+          "path": "Files/7-Zip/7z.exe",
+          "sha256": "dc0493429fe28136fcb177a0e77c9875cbb3b0bff5f2f8eeba4df302e98cef76"
+        }
+      }
+    },
+    {
+      "id": "jre",
+      "version": "25.0.5.1+2",
+      "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jre_x64_windows_hotspot_25.0.5.1_2.zip",
+      "sha256": "3260a1b9899f30ac80d737daafc053042c525249f52d066101fbf81d78d73f25",
+      "hashSource": "Adoptium .sha256.txt",
+      "license": "GPL-2.0-with-classpath-exception",
+      "archive": "zip",
+      "strip": 1,
+      "network": false,
+      "exes": {
+        "java": {
+          "path": "bin/java.exe",
+          "sha256": "d412ea875f8d8441db42c15dfacb52d95e76ceaee72d58f4ef81c7a9e5836707"
+        }
+      }
+    },
+    {
+      "id": "qpdf",
+      "version": "12.4.3",
+      "url": "https://github.com/qpdf/qpdf/releases/download/v12.4.3/qpdf-12.4.3-msvc64.zip",
+      "sha256": "ca71e0cf021ba87613d791ac4c5ce735c10b6e21aee3ed1dae40a87f48cb7e30",
+      "hashSource": "GitHub release digest",
+      "license": "Apache-2.0",
+      "archive": "zip",
+      "strip": 1,
+      "network": false,
+      "exes": {
+        "qpdf": {
+          "path": "bin/qpdf.exe",
+          "sha256": "7426cec9dcbbe47d828205c0ef8d2c67596e8dd52cf6295125cf627f94c98766"
+        }
+      }
+    },
+    {
+      "id": "tesseract",
+      "version": "5.4.0.20240606",
+      "url": "https://github.com/UB-Mannheim/tesseract/releases/download/v5.4.0.20240606/tesseract-ocr-w64-setup-5.4.0.20240606.exe",
+      "sha256": "c885fff6998e0608ba4bb8ab51436e1c6775c2bafc2559a19b423e18678b60c9",
+      "hashSource": "calculado (la release no publica huella)",
+      "license": "Apache-2.0",
+      "archive": "nsis",
+      "strip": 0,
+      "network": false,
+      "exes": {
+        "tesseract": {
+          "path": "tesseract.exe",
+          "sha256": "babb405f4366b480d02cd8ff2bac8d497170f6c1711ce6f3d5d8bf0fb7fa6ed9"
+        }
+      },
+      "files": [
+        {
+          "path": "tessdata/spa.traineddata",
+          "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata/ced78752cc61322fb554c280d13360b35b8684e4/spa.traineddata",
+          "sha256": "0b0fcbb4665189e01ab8019e591f014dd7260460de072543edd4b2cb4ede7c96"
+        },
+        {
+          "path": "tessdata/eng.traineddata",
+          "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata/ced78752cc61322fb554c280d13360b35b8684e4/eng.traineddata",
+          "sha256": "daa0c97d651c19fba3b25e81317cd697e9908c8208090c94c3905381c23fc047"
+        },
+        {
+          "path": "tessdata/osd.traineddata",
+          "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata/ced78752cc61322fb554c280d13360b35b8684e4/osd.traineddata",
+          "sha256": "e19f2ae860792fdf372cf48d8ce70ae5da3c4052962fe22e9de1f680c374bb0e"
+        }
+      ]
+    },
+    {
+      "id": "stirling-pdf",
+      "version": "3.5.0",
+      "url": "https://github.com/Stirling-Tools/Stirling-PDF/releases/download/v3.5.0/Stirling-PDF-server.jar",
+      "sha256": "172cd530c5f4ae549a27116e737ae51f18d1c84c1270cb69e5cb86ebc699cf1f",
+      "hashSource": "GitHub release digest",
+      "license": "MIT (núcleo; sin el módulo propietario)",
+      "archive": "none",
+      "strip": 0,
+      "network": false,
+      "exes": {
+        "stirling-jar": {
+          "path": "Stirling-PDF-server.jar",
+          "sha256": "172cd530c5f4ae549a27116e737ae51f18d1c84c1270cb69e5cb86ebc699cf1f"
+        }
+      }
     }
   ]
 }

@@ -13,9 +13,21 @@ downloads each one from its official source, checks the SHA-256 against
 | [LibreOffice](https://www.libreoffice.org) | 26.2.7 | MPL-2.0 | `.sha256` file published by The Document Foundation | blocked |
 | [yt-dlp](https://github.com/yt-dlp/yt-dlp) | 2026.12.06 (self-updating) | Unlicense | `SHA2-256SUMS` in the official release | allowed |
 | [Deno](https://deno.com) | 2.9.9 | MIT | GitHub release digest | blocked |
+| [Stirling-PDF](https://github.com/Stirling-Tools/Stirling-PDF) `Stirling-PDF-server.jar` | 3.5.0 | MIT (core only; built without the proprietary module) | GitHub release digest | blocked |
+| [Eclipse Temurin JRE](https://adoptium.net) | 25.0.5.1+2 | GPL-2.0 with Classpath Exception | `.sha256.txt` published by Adoptium | blocked |
+| [qpdf](https://qpdf.sourceforge.io) | 12.4.3 | Apache-2.0 | GitHub release digest | blocked |
+| [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) (UB Mannheim Windows build) | 5.4.0.20240606 | Apache-2.0 | computed by us: the release publishes none | blocked |
+| [tessdata](https://github.com/tesseract-ocr/tessdata) `spa`, `eng`, `osd` | commit `ced7875` | Apache-2.0 | computed by us from the pinned commit | — |
+| [7-Zip](https://www.7-zip.org) | 26.06 | LGPL-2.1-or-later with the unRAR restriction | GitHub release digest | blocked |
 
 Every executable the app starts is also pinned by its own SHA-256 (`exes` in the manifest).
 These per-file hashes were computed by us from the verified archives.
 
-LibreOffice is unpacked with `msiexec /a`, which copies its files without installing it
-or touching the Windows registry.
+LibreOffice and 7-Zip are unpacked with `msiexec /a`, which copies their files without installing
+them or touching the Windows registry. The Tesseract installer is never run: 7-Zip extracts its
+files.
+
+Stirling-PDF runs only on `127.0.0.1`, on a random port, behind a random 256-bit base path that
+changes on every start. Its jar contains no `stirling.software.proprietary` classes. It bundles the
+PostHog library: analytics are switched off with `SYSTEM_ENABLEANALYTICS=false` and Java is
+blocked by the firewall rules.

@@ -5,6 +5,7 @@ pub mod jobs;
 pub mod manifest;
 pub mod output;
 pub mod paths;
+pub mod pdf;
 pub mod services;
 pub mod settings;
 pub mod temp;
