@@ -149,3 +149,12 @@ pub fn engine_versions(state: State<AppState>) -> Vec<EngineInfo> {
         })
         .collect()
 }
+
+// ---- PDF ----
+use crate::pdf::ops::{self as pdf_ops, PdfOp};
+
+#[tauri::command]
+pub fn pdf_start(state: State<AppState>, paths: Vec<String>, op: PdfOp, out_dir: Option<String>) -> Result<JobId, String> {
+    let out_dir = out_dir.map(PathBuf::from).or_else(|| state.settings.lock().unwrap().output_dir.clone());
+    pdf_ops::submit(&state.svc, paths.into_iter().map(PathBuf::from).collect(), op, out_dir).map_err(|e| e.to_string())
+}

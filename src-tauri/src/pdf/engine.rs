@@ -50,7 +50,26 @@ pub struct PdfEngine {
     engines: Arc<Engines>,
     running: Mutex<Option<Running>>,
     forced_ports: Mutex<Vec<u16>>,
+    active: std::sync::atomic::AtomicUsize,
+    last_used: Mutex<Instant>,
 }
+
+/// Mientras exista, cuenta como trabajo de PDF en curso. Al soltar el último se vacían
+/// los temporales de Stirling, que guardan copias de los documentos.
+pub struct JobGuard(Arc<PdfEngine>);
+
+impl Drop for JobGuard {
+    fn drop(&mut self) {
+        use std::sync::atomic::Ordering;
+        *self.0.last_used.lock().unwrap() = Instant::now();
+        if self.0.active.fetch_sub(1, Ordering::SeqCst) == 1 {
+            self.0.sweep_tmp();
+        }
+    }
+}
+
+/// Tras este tiempo sin trabajos, el motor se para y se borra su carpeta.
+pub const IDLE_STOP: Duration = Duration::from_secs(600);
 
 pub fn random_hex(bytes: usize) -> String {
     let mut b = vec![0u8; bytes];
@@ -74,7 +93,14 @@ fn agent(timeout: Option<Duration>) -> ureq::Agent {
 
 impl PdfEngine {
     pub fn new(paths: AppPaths, engines: Arc<Engines>) -> PdfEngine {
-        PdfEngine { paths, engines, running: Mutex::new(None), forced_ports: Mutex::new(Vec::new()) }
+        PdfEngine {
+            paths,
+            engines,
+            running: Mutex::new(None),
+            forced_ports: Mutex::new(Vec::new()),
+            active: Default::default(),
+            last_used: Mutex::new(Instant::now()),
+        }
     }
 
     fn spec(&self, port: u16, secret: &str, work: &Path) -> Result<ProcessSpec, PdfError> {
@@ -159,6 +185,35 @@ impl PdfEngine {
         *self.forced_ports.lock().unwrap() = ports;
     }
 
+    pub fn begin_job(self: &Arc<Self>) -> JobGuard {
+        self.active.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        JobGuard(self.clone())
+    }
+
+    /// Borra los temporales de Stirling (salvo los internos de Jetty). Solo sin trabajos en curso.
+    pub fn sweep_tmp(&self) {
+        let tmp = self.work_dir().join("tmp");
+        for e in std::fs::read_dir(&tmp).into_iter().flatten().flatten() {
+            // Jetty y la caché de fuentes de Java (+~JF*.tmp) los mantiene abiertos el propio motor y no contienen documentos.
+            let name = e.file_name().to_string_lossy().into_owned();
+            if name.starts_with("jetty-") || name.starts_with("+~JF") {
+                continue;
+            }
+            let p = e.path();
+            let _ = if p.is_dir() { std::fs::remove_dir_all(&p) } else { std::fs::remove_file(&p) };
+        }
+    }
+
+    /// Para el motor si lleva `IDLE_STOP` sin uso. Devuelve si lo ha parado.
+    pub fn stop_if_idle(&self, idle: Duration) -> bool {
+        let quiet = self.active.load(std::sync::atomic::Ordering::SeqCst) == 0 && self.last_used.lock().unwrap().elapsed() >= idle;
+        if quiet && self.running.lock().unwrap().is_some() {
+            self.stop();
+            return true;
+        }
+        false
+    }
+
     pub fn work_dir(&self) -> PathBuf {
         self.paths.root.join("pdf-engine")
     }
@@ -221,6 +276,34 @@ pub enum Body {
     Zip,
 }
 
+/// Tipo MIME por extensión: algunos endpoints de Stirling devuelven un documento vacío sin él.
+pub fn mime_for(path: &Path) -> &'static str {
+    match path.extension().and_then(|e| e.to_str()).unwrap_or("").to_ascii_lowercase().as_str() {
+        "pdf" => "application/pdf",
+        "png" => "image/png",
+        "jpg" | "jpeg" => "image/jpeg",
+        "webp" => "image/webp",
+        "gif" => "image/gif",
+        "bmp" => "image/bmp",
+        "tif" | "tiff" => "image/tiff",
+        "html" | "htm" => "text/html",
+        "txt" => "text/plain",
+        "csv" => "text/csv",
+        "rtf" => "application/rtf",
+        "doc" => "application/msword",
+        "docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "odt" => "application/vnd.oasis.opendocument.text",
+        "xls" => "application/vnd.ms-excel",
+        "xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "ods" => "application/vnd.oasis.opendocument.spreadsheet",
+        "ppt" => "application/vnd.ms-powerpoint",
+        "pptx" => "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "odp" => "application/vnd.oasis.opendocument.presentation",
+        "p12" | "pfx" => "application/x-pkcs12",
+        _ => "application/octet-stream",
+    }
+}
+
 fn neutral_name(path: &Path) -> String {
     let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("bin").to_ascii_lowercase();
     format!("documento.{ext}")
@@ -234,8 +317,9 @@ fn multipart(parts: &[Part], boundary: &str) -> std::io::Result<(Box<dyn Read + 
         let head = match p {
             Part::Text(name, value) => format!("--{boundary}\r\nContent-Disposition: form-data; name=\"{name}\"\r\n\r\n{value}\r\n"),
             Part::File(name, path) => format!(
-                "--{boundary}\r\nContent-Disposition: form-data; name=\"{name}\"; filename=\"{}\"\r\nContent-Type: application/octet-stream\r\n\r\n",
-                neutral_name(path)
+                "--{boundary}\r\nContent-Disposition: form-data; name=\"{name}\"; filename=\"{}\"\r\nContent-Type: {}\r\n\r\n",
+                neutral_name(path),
+                mime_for(path)
             ),
         };
         len += head.len() as u64;
@@ -249,6 +333,10 @@ fn multipart(parts: &[Part], boundary: &str) -> std::io::Result<(Box<dyn Read + 
     let tail = format!("--{boundary}--\r\n");
     len += tail.len() as u64;
     Ok((Box::new(reader.chain(std::io::Cursor::new(tail.into_bytes()))), len))
+}
+
+pub fn is_zip_response(ctype: &str, disposition: &str) -> bool {
+    ctype.contains("application/zip") || disposition.trim_end_matches(['"', ';', ' ']).ends_with(".zip")
 }
 
 /// Traduce la respuesta de error del motor. Nunca se muestra su JSON: incluye la ruta secreta.
@@ -300,15 +388,15 @@ impl PdfClient {
                     .map_err(|e| PdfError::Engine(format!("No se ha podido hablar con el motor de PDF: {e}")))?;
                 let status = r.status().as_u16();
                 let ctype = r.headers().get("content-type").and_then(|v| v.to_str().ok()).unwrap_or("").to_ascii_lowercase();
+                let disposition = r.headers().get("content-disposition").and_then(|v| v.to_str().ok()).unwrap_or("").to_ascii_lowercase();
                 if status != 200 {
                     let text = r.body_mut().with_config().limit(1 << 20).read_to_string().unwrap_or_default();
                     return Err(explain_error(status, &text));
                 }
                 let mut f = std::fs::File::create(&dest)?;
                 std::io::copy(&mut r.body_mut().with_config().limit(u64::MAX).reader(), &mut f)?;
-                let mut magic = [0u8; 4];
-                let zip = std::fs::File::open(&dest)?.read_exact(&mut magic).is_ok() && &magic == b"PK\x03\x04";
-                Ok(if ctype.contains("zip") || (zip && !ctype.contains("officedocument")) { Body::Zip } else { Body::Single })
+                // DOCX y PPTX también son ZIP por dentro: se decide por el nombre que da el motor.
+                Ok(if is_zip_response(&ctype, &disposition) { Body::Zip } else { Body::Single })
             })();
             let _ = tx.send(res);
         });
@@ -355,6 +443,13 @@ mod tests {
         let s = String::from_utf8_lossy(&out);
         assert!(s.contains("filename=\"documento.pdf\"") && !s.contains("Nómina"));
         assert!(s.ends_with("--B--\r\n"));
+    }
+
+    #[test]
+    fn office_files_are_not_mistaken_for_zips() {
+        assert!(!is_zip_response("application/octet-stream", "form-data; name=\"attachment\"; filename=\"documento.pptx\""));
+        assert!(is_zip_response("application/octet-stream", "attachment; filename=\"documento.zip\""));
+        assert!(is_zip_response("application/zip", ""));
     }
 
     #[test]
