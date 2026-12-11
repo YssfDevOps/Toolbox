@@ -6,6 +6,7 @@ pub mod manifest;
 pub mod output;
 pub mod paths;
 pub mod pdf;
+pub mod send;
 pub mod services;
 pub mod settings;
 pub mod temp;
