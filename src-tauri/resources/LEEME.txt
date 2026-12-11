@@ -1,0 +1,2 @@
+Recursos que se incluyen en el instalador.
+La integración continua deja aquí utilities.zip (OpenJellyKit compilado con scripts/build-utilities.mjs --zip).

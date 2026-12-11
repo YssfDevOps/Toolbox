@@ -1,8 +1,10 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
+import { VisibleCtx } from "../visibility";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
 import type { Device, IncomingRequest } from "../api";
 import { makeApi } from "../test-api";
+import { renderInStore } from "../test-utils";
 
 const h = vi.hoisted(() => ({ current: null as ReturnType<typeof makeApi> | null }));
 vi.mock("../api", () => ({
@@ -54,7 +56,7 @@ test("la solicitud entrante muestra alias, huella, archivos y tamaño", async ()
   expect(dialog).toHaveTextContent("vídeo.mov");
   expect(dialog).toHaveTextContent(formatSize(42_500_000));
   expect(dialog).toHaveTextContent(formatFingerprint("ef".repeat(32)));
-  expect(dialog).toHaveTextContent("no verificada");
+  expect(dialog).toHaveTextContent("Huella sin verificar");
 });
 
 test("el foco empieza en Rechazar, y Rechazar no acepta nada", async () => {
@@ -72,7 +74,7 @@ test("Aceptar acepta todos los archivos", async () => {
   render(<Incoming />);
   await waitFor(() => expect(h.current!.fake.onSendIncoming).toHaveBeenCalled());
   act(() => h.current!.emitIncoming(request));
-  await userEvent.click(await screen.findByRole("button", { name: "Aceptar" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Aceptar y guardar" }));
   expect(h.current!.fake.sendAnswer).toHaveBeenCalledWith(7, true, ["a", "b"]);
 });
 
@@ -82,27 +84,44 @@ test("avisa si la huella de un dispositivo aceptado ha cambiado", async () => {
   act(() => h.current!.emitIncoming({ ...request, fingerprintChanged: true }));
   expect(await screen.findByRole("alert")).toHaveTextContent(/no es la de la última vez/);
 
-  render(<Send />);
+  renderInStore(<Send />);
   await waitFor(() => expect(h.current!.fake.onSendDevices).toHaveBeenCalled());
   act(() => h.current!.emitDevices([{ ...iphone, fingerprintChanged: true }]));
   expect(await screen.findByText(/ha cambiado desde la última vez/)).toBeInTheDocument();
 });
 
-test("la pestaña activa el servicio al abrirse y lo para al cerrarse", async () => {
-  const { unmount } = render(<Send />);
+test("solo es visible mientras la sección está a la vista", async () => {
+  const ui = (visible: boolean) => (
+    <VisibleCtx.Provider value={visible}>
+      <Send />
+    </VisibleCtx.Provider>
+  );
+  const { rerender } = renderInStore(ui(true));
   await waitFor(() => expect(h.current!.fake.sendActivate).toHaveBeenCalledWith(true));
-  unmount();
-  expect(h.current!.fake.sendActivate).toHaveBeenCalledWith(false);
+  rerender(ui(false));
+  expect(h.current!.fake.sendActivate).toHaveBeenLastCalledWith(false);
 });
 
 test("enviar exige dispositivo y archivos, y manda la huella elegida", async () => {
-  h.current!.fake.pickFiles.mockResolvedValue(["C:\\fotos\\a.jpg"]);
-  render(<Send />);
+  h.current!.fake.pickFiles.mockResolvedValueOnce(["C:\\fotos\\a.jpg"]).mockResolvedValueOnce(["C:\\fotos\\b.jpg"]);
+  renderInStore(<Send />);
   await waitFor(() => expect(h.current!.fake.onSendDevices).toHaveBeenCalled());
   act(() => h.current!.emitDevices([iphone]));
   expect(screen.getByRole("button", { name: "Elige un dispositivo" })).toBeDisabled();
   await userEvent.click(screen.getByRole("radio", { name: /iPhone de Ana/ }));
-  await userEvent.click(screen.getByRole("button", { name: "Elegir archivos" }));
+  await userEvent.click(screen.getByRole("button", { name: /Suelta aquí fotos/ }));
+  await userEvent.click(await screen.findByRole("button", { name: "Añadir más" }));
   await userEvent.click(await screen.findByRole("button", { name: "Enviar a iPhone de Ana" }));
-  expect(h.current!.fake.sendFiles).toHaveBeenCalledWith(iphone.fingerprint, ["C:\\fotos\\a.jpg"]);
+  expect(h.current!.fake.sendFiles).toHaveBeenCalledWith(iphone.fingerprint, ["C:\\fotos\\a.jpg", "C:\\fotos\\b.jpg"]);
+});
+
+test("lo recibido se puede mostrar en su carpeta", async () => {
+  renderInStore(<Send />);
+  await waitFor(() => expect(h.current!.fake.onSendReceived).toHaveBeenCalled());
+  act(() => h.current!.emitReceived("C:\\Users\\Ana\\Downloads\\foto.heic"));
+  expect(await screen.findByText("foto.heic")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Mostrar" }));
+  expect(h.current!.fake.sendReveal).toHaveBeenCalledWith("C:\\Users\\Ana\\Downloads\\foto.heic");
+  await userEvent.click(screen.getByRole("button", { name: "Abrir la carpeta" }));
+  expect(h.current!.fake.openDir).toHaveBeenCalledWith("receive");
 });

@@ -1,11 +1,11 @@
 //! Ida y vuelta LocalSend entre nuestro cliente y nuestro servidor, por loopback.
 use bytes::Bytes;
 use http_body_util::Full;
-use local_toolbox_lib::send::client::{self, Device, SendOutcome};
-use local_toolbox_lib::send::identity::Identity;
-use local_toolbox_lib::send::protocol::{DeviceInfo, FileMeta, PrepareUploadRequest, PrepareUploadResponse, BASE};
-use local_toolbox_lib::send::server::{Approver, Decision, IncomingRequest, Server};
-use local_toolbox_lib::send::SendError;
+use toolbox_lib::send::client::{self, Device, SendOutcome};
+use toolbox_lib::send::identity::Identity;
+use toolbox_lib::send::protocol::{DeviceInfo, FileMeta, PrepareUploadRequest, PrepareUploadResponse, BASE};
+use toolbox_lib::send::server::{Approver, Decision, IncomingRequest, Server};
+use toolbox_lib::send::SendError;
 use sha2::{Digest, Sha256};
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};

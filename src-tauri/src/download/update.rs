@@ -204,7 +204,7 @@ pub struct GithubSource;
 fn agent() -> ureq::Agent {
     ureq::Agent::config_builder()
         .timeout_global(Some(std::time::Duration::from_secs(120)))
-        .user_agent("local-toolbox-updater")
+        .user_agent("toolbox-updater")
         .build()
         .into()
 }

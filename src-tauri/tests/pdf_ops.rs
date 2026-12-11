@@ -2,11 +2,11 @@
 mod common;
 use common::pdf::*;
 use common::{tool, wait};
-use local_toolbox_lib::jobs::{JobState, JobView, JobQueue};
-use local_toolbox_lib::paths::AppPaths;
-use local_toolbox_lib::pdf::engine::Part;
-use local_toolbox_lib::pdf::ops::{self, Area, PdfOp};
-use local_toolbox_lib::services::Services;
+use toolbox_lib::jobs::{JobState, JobView, JobQueue};
+use toolbox_lib::paths::AppPaths;
+use toolbox_lib::pdf::engine::Part;
+use toolbox_lib::pdf::ops::{self, Area, PdfOp};
+use toolbox_lib::services::Services;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
@@ -18,7 +18,7 @@ fn svc() -> &'static Services {
 
 fn run(inputs: Vec<PathBuf>, op: PdfOp) -> JobView {
     let s = svc();
-    wait(s, ops::submit(s, inputs, op, None).unwrap())
+    wait(s, ops::submit(s, inputs, op, None, None).unwrap())
 }
 
 fn ok(inputs: Vec<PathBuf>, op: PdfOp) -> Vec<PathBuf> {
@@ -38,8 +38,19 @@ fn merge_keeps_order() {
     let a = write_pdf(d.path(), "a.pdf", &["Alfa"]);
     let b = write_pdf(d.path(), "b.pdf", &["Beta", "Gamma"]);
     let out = ok(vec![b, a], PdfOp::Merge);
-    assert_eq!(out[0].file_name().unwrap(), "b-unido.pdf");
+    assert_eq!(out[0].file_name().unwrap(), "b + a.pdf");
     assert_eq!(pdf_text(svc(), &out[0]), "Beta Gamma Alfa");
+}
+
+#[test]
+fn custom_output_name_is_used() {
+    let d = tempfile::tempdir().unwrap();
+    let a = write_pdf(d.path(), "a.pdf", &["Alfa"]);
+    let b = write_pdf(d.path(), "b.pdf", &["Beta"]);
+    let v = wait(svc(), ops::submit(svc(), vec![a.clone(), b], PdfOp::Merge, None, Some("Todo junto.pdf".into())).unwrap());
+    assert_eq!(v.outputs[0].file_name().unwrap(), "Todo junto.pdf");
+    let r = wait(svc(), ops::submit(svc(), vec![a], PdfOp::Rotate { angle: 90 }, None, Some("girado a mano".into())).unwrap());
+    assert_eq!(r.outputs[0].file_name().unwrap(), "girado a mano.pdf");
 }
 
 #[test]
@@ -211,7 +222,7 @@ fn errors_leave_no_output() {
     assert!(!d.path().join("roto-girado.pdf").exists());
 
     let s = svc();
-    assert!(ops::submit(s, vec![doc(d.path())], PdfOp::Extract { pages: "5-2".into() }, None).is_err());
+    assert!(ops::submit(s, vec![doc(d.path())], PdfOp::Extract { pages: "5-2".into() }, None, None).is_err());
     let v = run(vec![doc(d.path())], PdfOp::Extract { pages: "9".into() });
     assert_eq!(v.state, JobState::Failed);
     assert!(v.error.as_deref().unwrap().contains("de 1 a 3"), "{:?}", v.error);
@@ -228,7 +239,7 @@ fn temp_files_removed_after_job_and_idle_stop() {
     let s = Services::new(paths, JobQueue::new(1, |_| {}));
     let d = tempfile::tempdir().unwrap();
     for op in [PdfOp::Rotate { angle: 180 }, PdfOp::Protect { password: "x".into() }, PdfOp::ToWord] {
-        let v = wait(&s, ops::submit(&s, vec![doc(d.path())], op, None).unwrap());
+        let v = wait(&s, ops::submit(&s, vec![doc(d.path())], op, None, None).unwrap());
         assert_eq!(v.state, JobState::Done, "{:?}", v.error);
     }
     let tmp = s.pdf.work_dir().join("tmp");

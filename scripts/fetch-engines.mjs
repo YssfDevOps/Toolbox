@@ -1,6 +1,7 @@
 // Descarga los motores del manifiesto, comprueba su SHA-256 y los extrae.
 //   npm run engines            instala lo que falte
 //   npm run engines -- --pin   además anota el hash de los ejecutables sin fijar
+import { enginesRoot as defaultEngines } from "./paths.mjs";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createReadStream, createWriteStream, existsSync } from "node:fs";
@@ -114,7 +115,7 @@ async function main() {
   const pin = process.argv.includes("--pin");
   const manifestFile = resolve(dirname(fileURLToPath(import.meta.url)), "../engines/manifest.json");
   const manifest = JSON.parse(await readFile(manifestFile, "utf8"));
-  const root = process.env.TOOLBOX_ENGINES ?? join(process.env.LOCALAPPDATA, "LocalToolbox", "engines");
+  const root = defaultEngines();
   let failed = false;
 
   for (const entry of manifest.engines) {

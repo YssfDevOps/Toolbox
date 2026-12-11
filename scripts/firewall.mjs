@@ -1,6 +1,7 @@
 // Bloquea la salida a internet de cada motor que no la necesita (todos menos yt-dlp).
 // Además permite la entrada de Enviar (LocalSend) a la app, en el puerto 53317 y solo en redes privadas.
 // Ejecutar en una terminal de administrador:  node scripts/firewall.mjs [--remove] [--what-if] [--engines <ruta>] [--app <ruta a local-toolbox.exe>]
+import { enginesRoot as defaultEngines } from "./paths.mjs";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -10,7 +11,7 @@ import { addArgs, deleteArgs, plan, sendAddArgs, sendRules } from "./firewall-ru
 const argv = process.argv.slice(2);
 const flag = (f) => argv.includes(f);
 const value = (f) => (argv.indexOf(f) >= 0 ? argv[argv.indexOf(f) + 1] : undefined);
-const enginesRoot = value("--engines") ?? process.env.TOOLBOX_ENGINES ?? join(process.env.LOCALAPPDATA ?? "", "LocalToolbox", "engines");
+const enginesRoot = value("--engines") ?? defaultEngines();
 const manifest = JSON.parse(readFileSync(new URL("../engines/manifest.json", import.meta.url), "utf8"));
 const netsh = join(process.env.SystemRoot ?? "C:\\Windows", "System32", "netsh.exe");
 
@@ -48,7 +49,7 @@ for (const rule of rules) {
 console.log(`${flag("--remove") ? "Quitadas" : "Creadas"} ${rules.length} reglas para los motores de ${enginesRoot}.`);
 
 // Enviar: la app instalada o, si no, la compilada en este repositorio.
-const appCandidates = [value("--app"), join(process.env.LOCALAPPDATA ?? "", "Local Toolbox", "local-toolbox.exe"), fileURLToPath(new URL("../src-tauri/target/release/local-toolbox.exe", import.meta.url))].filter(Boolean);
+const appCandidates = [value("--app"), join(process.env.LOCALAPPDATA ?? "", "Toolbox", "toolbox.exe"), fileURLToPath(new URL("../src-tauri/target/release/toolbox.exe", import.meta.url))].filter(Boolean);
 const appExe = appCandidates.find((p) => existsSync(p));
 if (!appExe) {
   console.log("No se encuentra local-toolbox.exe: la regla de Enviar se creará al repetir este script tras instalar la app (o con --app <ruta>).");

@@ -1,7 +1,7 @@
 #![allow(dead_code)]
 //! PDF mínimo con una línea de texto por página, y utilidades para comprobar resultados.
-use local_toolbox_lib::pdf::engine::Part;
-use local_toolbox_lib::services::Services;
+use toolbox_lib::pdf::engine::Part;
+use toolbox_lib::services::Services;
 use std::path::{Path, PathBuf};
 
 pub fn make_pdf(pages: &[&str]) -> Vec<u8> {

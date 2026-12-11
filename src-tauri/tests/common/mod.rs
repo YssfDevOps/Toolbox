@@ -1,7 +1,7 @@
 #![allow(dead_code)]
-use local_toolbox_lib::jobs::{JobId, JobQueue, JobState, JobView};
-use local_toolbox_lib::paths::AppPaths;
-use local_toolbox_lib::services::Services;
+use toolbox_lib::jobs::{JobId, JobQueue, JobState, JobView};
+use toolbox_lib::paths::AppPaths;
+use toolbox_lib::services::Services;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{Duration, Instant};
@@ -32,6 +32,6 @@ pub fn run(exe: &Path, args: &[&str], cwd: &Path) {
 }
 
 pub fn sha(p: &Path) -> String {
-    local_toolbox_lib::manifest::sha256_file(p).unwrap()
+    toolbox_lib::manifest::sha256_file(p).unwrap()
 }
 pub mod pdf;

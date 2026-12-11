@@ -3,6 +3,7 @@
 //  2. Pide a ffmpeg que abra una URL HTTPS: con el cortafuegos activo no debe llegar a conectar.
 //  3. Con --utilities, recorre Utilidades dentro de la app con su CSP real (scripts/utilities-inapp.mjs).
 // Uso: node scripts/check-network.mjs [--engines <ruta>] [--skip-batch] [--utilities]
+import { enginesRoot as defaultEngines } from "./paths.mjs";
 import { execFile, execFileSync, spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { readFileSync } from "node:fs";
@@ -11,7 +12,7 @@ import { listExes } from "./firewall-rules.mjs";
 
 const argv = process.argv.slice(2);
 const value = (f) => (argv.indexOf(f) >= 0 ? argv[argv.indexOf(f) + 1] : undefined);
-const enginesRoot = value("--engines") ?? process.env.TOOLBOX_ENGINES ?? join(process.env.LOCALAPPDATA ?? "", "LocalToolbox", "engines");
+const enginesRoot = value("--engines") ?? defaultEngines();
 const manifest = JSON.parse(readFileSync(new URL("../engines/manifest.json", import.meta.url), "utf8"));
 const sys32 = join(process.env.SystemRoot ?? "C:\\Windows", "System32");
 

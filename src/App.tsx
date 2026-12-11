@@ -1,47 +1,58 @@
+import { Activity, ArrowLeftRight, Download, FileText, LayoutGrid, Send as SendIcon, Settings as SettingsIcon, ShieldCheck, Wrench } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { api } from "./api";
-import Convert from "./tabs/Convert";
-import Download from "./tabs/Download";
 import Incoming from "./components/Incoming";
+import { ActivityDrawer, Toasts } from "./components/Results";
+import { Welcome } from "./components/Setup";
+import { StoreProvider, useStore, type Section } from "./store";
+import { VisibleCtx } from "./visibility";
+import Convert from "./tabs/Convert";
+import DownloadTab from "./tabs/Download";
 import Pdf from "./tabs/Pdf";
 import Send from "./tabs/Send";
-import Utilities from "./tabs/Utilities";
 import Settings, { describeUpdate } from "./tabs/Settings";
+import Utilities from "./tabs/Utilities";
 
-const TABS = [
-  { id: "convert", label: "Convertir" },
-  { id: "download", label: "Descargar" },
-  { id: "pdf", label: "PDF" },
-  { id: "send", label: "Enviar" },
-  { id: "utilities", label: "Utilidades" },
-  { id: "settings", label: "Ajustes" },
-] as const;
-
-type TabId = (typeof TABS)[number]["id"];
-
-const PANELS: Partial<Record<TabId, () => ReactNode>> = {
-  convert: () => <Convert />,
-  download: () => <Download />,
-  pdf: () => <Pdf />,
-  send: () => <Send />,
-  utilities: () => <Utilities />,
-  settings: () => <Settings />,
-};
-
-function Pending({ title }: { title: string }) {
-  return (
-    <>
-      <h1>{title}</h1>
-      <p>Disponible en un hito posterior</p>
-    </>
-  );
+interface SectionDef {
+  id: Section;
+  label: string;
+  title: string;
+  lede: string;
+  icon: ReactNode;
+  render: () => ReactNode;
 }
 
-export default function App() {
-  const [active, setActive] = useState<TabId>("convert");
-  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
-  const index = TABS.findIndex((t) => t.id === active);
+const SECTIONS: SectionDef[] = [
+  { id: "convert", label: "Convertir", title: "Convertir", lede: "Cambia el formato de vídeos, audios, imágenes y documentos. El original no se toca.", icon: <ArrowLeftRight size={17} />, render: () => <Convert /> },
+  { id: "download", label: "Descargar", title: "Descargar", lede: "Guarda el vídeo o el audio de un enlace.", icon: <Download size={17} />, render: () => <DownloadTab /> },
+  { id: "pdf", label: "PDF", title: "PDF", lede: "Une, divide, comprime, firma y convierte PDF sin subirlos a ninguna web.", icon: <FileText size={17} />, render: () => <Pdf /> },
+  { id: "send", label: "Enviar", title: "Enviar al móvil", lede: "Pasa archivos al iPhone o a otro PC por tu wifi, con la app LocalSend.", icon: <SendIcon size={17} />, render: () => <Send /> },
+  { id: "utilities", label: "Utilidades", title: "Utilidades", lede: "Más de 800 herramientas pequeñas que funcionan sin conexión.", icon: <LayoutGrid size={17} />, render: () => <Utilities /> },
+];
+const SETTINGS: SectionDef = { id: "settings", label: "Ajustes", title: "Ajustes", lede: "Carpetas, componentes, privacidad y apariencia.", icon: <SettingsIcon size={17} />, render: () => <Settings /> };
+const ALL = [...SECTIONS, SETTINGS];
+
+
+function Shell() {
+  const { section, go, settings, jobs, setActivityOpen } = useStore();
+  const [visited, setVisited] = useState<Set<Section>>(new Set([section]));
   const [warning, setWarning] = useState<string | null>(null);
+  const [scrolled, setScrolled] = useState(false);
+  const [welcome, setWelcome] = useState(false);
+  const buttons = useRef(new Map<Section, HTMLButtonElement>());
+  const content = useRef<HTMLDivElement>(null);
+  const current = ALL.find((s) => s.id === section)!;
+  const running = jobs.filter((j) => j.state === "running" || j.state === "queued").length;
+
+  useEffect(() => {
+    setVisited((v) => (v.has(section) ? v : new Set(v).add(section)));
+    content.current?.scrollTo({ top: 0 });
+    setScrolled(false);
+  }, [section]);
+
+  useEffect(() => {
+    if (settings && !settings.welcomed) setWelcome(true);
+  }, [settings]);
 
   useEffect(() => {
     let stop: (() => void) | undefined;
@@ -62,47 +73,98 @@ export default function App() {
     const step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
     if (!step) return;
     e.preventDefault();
-    const next = (index + step + TABS.length) % TABS.length;
-    setActive(TABS[next].id);
-    buttons.current[next]?.focus();
+    const i = ALL.findIndex((s) => s.id === section);
+    const next = ALL[(i + step + ALL.length) % ALL.length];
+    go(next.id);
+    buttons.current.get(next.id)?.focus();
   }
 
+  const navButton = (s: SectionDef) => (
+    <button
+      key={s.id}
+      ref={(el) => {
+        if (el) buttons.current.set(s.id, el);
+      }}
+      id={`tab-${s.id}`}
+      className="nav-item"
+      data-section={s.id}
+      role="tab"
+      type="button"
+      aria-selected={s.id === section}
+      aria-controls={`panel-${s.id}`}
+      tabIndex={s.id === section ? 0 : -1}
+      onClick={() => go(s.id)}
+    >
+      <span className="nav-icon">{s.icon}</span>
+      <span className="nav-label">{s.label}</span>
+    </button>
+  );
+
   return (
-    <div className="shell">
-      <nav className="drawers" aria-label="Herramientas">
-        <div role="tablist" aria-orientation="vertical" onKeyDown={onKeyDown}>
-          {TABS.map((tab, i) => (
-            <button
-              key={tab.id}
-              ref={(el) => {
-                buttons.current[i] = el;
-              }}
-              id={`tab-${tab.id}`}
-              className="drawer"
-              role="tab"
-              type="button"
-              aria-selected={tab.id === active}
-              aria-controls="panel"
-              tabIndex={tab.id === active ? 0 : -1}
-              onClick={() => setActive(tab.id)}
-            >
-              {tab.label}
-            </button>
-          ))}
+    <div className="shell" data-section={section}>
+      <nav className="sidebar" aria-label="Secciones">
+        <div className="brand">
+          <span className="brand-mark" aria-hidden="true">
+            <Wrench size={17} />
+          </span>
+          <span className="brand-name">Toolbox</span>
+        </div>
+        <div role="tablist" aria-orientation="vertical" className="nav" onKeyDown={onKeyDown}>
+          {SECTIONS.map(navButton)}
+          <div className="nav-spacer" />
+        </div>
+        <div className="nav-spacer" />
+        <div className="sidebar-foot" role="tablist" aria-orientation="vertical" onKeyDown={onKeyDown}>
+          {navButton(SETTINGS)}
+          <p className="privacy-pill" title="Tus archivos se procesan en este PC. Solo Descargar usa internet.">
+            <ShieldCheck size={16} />
+            <span>Todo se procesa en este PC</span>
+          </p>
         </div>
       </nav>
-      <main id="panel" className="bench" role="tabpanel" aria-labelledby={`tab-${active}`}>
+
+      <main className="main">
+        <header className="topbar" data-scrolled={scrolled}>
+          <div className="topbar-titles">
+            <h1>{current.title}</h1>
+            <p className="lede">{current.lede}</p>
+          </div>
+          <div className="topbar-actions">
+            <button type="button" className="btn" onClick={() => setActivityOpen(true)} aria-label={running ? `Actividad, ${running} en curso` : "Actividad"}>
+              <Activity size={16} />
+              Actividad
+              {running > 0 && <span className="nav-badge" style={{ marginLeft: 2 }}>{running}</span>}
+            </button>
+          </div>
+        </header>
         {warning && (
           <div className="banner" role="alert">
             <strong>Aviso de seguridad.</strong> {warning}
-            <button type="button" className="ghost" onClick={() => setWarning(null)}>
+            <button type="button" className="btn small" onClick={() => setWarning(null)}>
               Entendido
             </button>
           </div>
         )}
-        {PANELS[active]?.() ?? <Pending title={TABS[index].label} />}
+        <div className="content" ref={content} onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 4)}>
+          {ALL.filter((s) => visited.has(s.id)).map((s) => (
+            <div key={s.id} id={`panel-${s.id}`} role="tabpanel" aria-labelledby={`tab-${s.id}`} hidden={s.id !== section}>
+              <VisibleCtx.Provider value={s.id === section}>{s.render()}</VisibleCtx.Provider>
+            </div>
+          ))}
+        </div>
       </main>
+      <ActivityDrawer />
+      <Toasts />
       <Incoming />
+      {welcome && <Welcome onClose={() => setWelcome(false)} />}
     </div>
+  );
+}
+
+export default function App({ initialSection }: { initialSection?: Section }) {
+  return (
+    <StoreProvider initialSection={initialSection}>
+      <Shell />
+    </StoreProvider>
   );
 }

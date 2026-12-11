@@ -2,8 +2,8 @@
 //! Usa la red: solo se ejecuta con LT_NET_TESTS=1. Vídeo CC BY de la Blender Foundation.
 mod common;
 use common::*;
-use local_toolbox_lib::download::{self, args::{Choice, Format}};
-use local_toolbox_lib::jobs::JobState;
+use toolbox_lib::download::{self, args::{Choice, Format}};
+use toolbox_lib::jobs::JobState;
 
 const URL: &str = "https://www.youtube.com/watch?v=aqz-KE-bpKQ";
 

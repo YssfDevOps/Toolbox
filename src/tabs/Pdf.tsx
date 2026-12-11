@@ -1,176 +1,202 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import {
+  ArrowDownUp, ChevronRight, Combine, Contrast, Crop, Droplet, EyeOff, FileInput, FileMinus, FileOutput, FileType, FormInput, GitCompare, Globe, Hash,
+  ImagePlus, Images, Layers, LayoutGrid, Lock, LockOpen, Minimize2, PencilRuler, PenLine, Presentation, RotateCw, ScanText, Scissors, Search, Sheet,
+  SunMoon, Tags, Wrench,
+} from "lucide-react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { api, type PdfOp } from "../api";
-import DropZone, { baseName } from "../components/DropZone";
-import JobList from "../components/JobList";
-import OutputPicker from "../components/OutputPicker";
+import ActionBar from "../components/ActionBar";
+import FileTray, { type Accept } from "../components/FileTray";
+import { baseName, stemOf } from "../components/files";
+import { SectionResults } from "../components/Results";
+import { Gate } from "../components/Setup";
 import BoxCanvas from "../pdf/BoxCanvas";
 import { compare, hasChanges, type PageDiff } from "../pdf/compare";
 import { toPdfArea, type Rect } from "../pdf/coords";
 import PageGrid from "../pdf/PageGrid";
 import { openPdf, pageInfo, pageTexts, renderPage, type Doc, type PageInfo } from "../pdf/pdfjs";
 
-type Accept = "pdf" | "pdfs" | "images" | "office" | "html" | "two";
+type AcceptKind = "pdf" | "pdfs" | "images" | "office" | "html" | "two";
 
 interface Tool {
   id: string;
   label: string;
   hint: string;
-  accept: Accept;
+  accept: AcceptKind;
+  icon: ReactNode;
+  /** Sufijo del nombre automático (como en el motor); `null`: varios archivos de salida. */
+  suffix: string | null;
+  ext: string;
+  action: string;
 }
+
+const T = (id: string, label: string, hint: string, accept: AcceptKind, icon: ReactNode, suffix: string | null, action: string, ext = "pdf"): Tool => ({
+  id, label, hint, accept, icon, suffix, action, ext,
+});
 
 const GROUPS: { name: string; tools: Tool[] }[] = [
   {
     name: "Organizar",
     tools: [
-      { id: "merge", label: "Unir", hint: "Junta varios PDF en uno", accept: "pdfs" },
-      { id: "split", label: "Dividir", hint: "Corta un PDF en varios", accept: "pdf" },
-      { id: "extract", label: "Extraer páginas", hint: "Saca las páginas que elijas", accept: "pdf" },
-      { id: "reorder", label: "Ordenar páginas", hint: "Cambia el orden arrastrando", accept: "pdf" },
-      { id: "remove", label: "Quitar páginas", hint: "Borra las páginas que elijas", accept: "pdf" },
-      { id: "rotate", label: "Girar", hint: "Gira todas las páginas", accept: "pdf" },
+      T("merge", "Unir", "Junta varios PDF en uno, en el orden que elijas", "pdfs", <Combine size={18} />, "", "Unir PDF"),
+      T("split", "Dividir", "Corta un PDF en varios archivos", "pdf", <Scissors size={18} />, null, "Dividir PDF"),
+      T("extract", "Extraer páginas", "Guarda solo las páginas que marques", "pdf", <FileOutput size={18} />, "extraido", "Extraer páginas"),
+      T("reorder", "Ordenar páginas", "Arrastra las páginas a su sitio", "pdf", <ArrowDownUp size={18} />, "reordenado", "Guardar en este orden"),
+      T("remove", "Quitar páginas", "Borra las páginas que marques", "pdf", <FileMinus size={18} />, "sin-paginas", "Quitar páginas"),
+      T("rotate", "Girar", "Gira todas las páginas", "pdf", <RotateCw size={18} />, "girado", "Girar PDF"),
     ],
   },
   {
     name: "Optimizar",
     tools: [
-      { id: "compress", label: "Comprimir", hint: "Reduce el tamaño", accept: "pdf" },
-      { id: "repair", label: "Reparar", hint: "Intenta recuperar un PDF dañado", accept: "pdf" },
-      { id: "ocr", label: "OCR", hint: "Hace buscable un PDF escaneado", accept: "pdf" },
+      T("compress", "Comprimir", "Reduce el tamaño del archivo", "pdf", <Minimize2 size={18} />, "comprimido", "Comprimir PDF"),
+      T("repair", "Reparar", "Intenta recuperar un PDF dañado", "pdf", <Wrench size={18} />, "reparado", "Reparar PDF"),
+      T("ocr", "Reconocer texto (OCR)", "Hace que un escaneado se pueda buscar y copiar", "pdf", <ScanText size={18} />, "ocr", "Reconocer texto"),
     ],
   },
   {
     name: "Editar",
     tools: [
-      { id: "watermark", label: "Marca de agua", hint: "Añade un texto en diagonal", accept: "pdf" },
-      { id: "pageNumbers", label: "Numerar páginas", hint: "Añade el número de página", accept: "pdf" },
-      { id: "redact", label: "Censurar", hint: "Borra de verdad texto o zonas", accept: "pdf" },
+      T("watermark", "Marca de agua", "Añade un texto en diagonal en cada página", "pdf", <Droplet size={18} />, "marca-de-agua", "Añadir marca de agua"),
+      T("pageNumbers", "Numerar páginas", "Añade el número en cada página", "pdf", <Hash size={18} />, "numerado", "Numerar páginas"),
+      T("redact", "Censurar", "Elimina de verdad texto o zonas", "pdf", <EyeOff size={18} />, "censurado", "Censurar PDF"),
     ],
   },
   {
     name: "Seguridad",
     tools: [
-      { id: "protect", label: "Proteger", hint: "Pide contraseña para abrirlo", accept: "pdf" },
-      { id: "unprotect", label: "Quitar contraseña", hint: "Si conoces la contraseña", accept: "pdf" },
-      { id: "sign", label: "Firmar", hint: "Con una imagen o un certificado", accept: "pdf" },
+      T("protect", "Proteger con contraseña", "Pide una contraseña para abrirlo", "pdf", <Lock size={18} />, "protegido", "Proteger PDF"),
+      T("unprotect", "Quitar contraseña", "Si conoces la contraseña", "pdf", <LockOpen size={18} />, "sin-contrasena", "Quitar contraseña"),
+      T("sign", "Firmar", "Con la imagen de tu firma o un certificado", "pdf", <PenLine size={18} />, "firmado", "Firmar PDF"),
     ],
   },
   {
     name: "Convertir",
     tools: [
-      { id: "toImages", label: "PDF a imágenes", hint: "Una imagen por página", accept: "pdf" },
-      { id: "fromImages", label: "Imágenes a PDF", hint: "Una página por imagen", accept: "images" },
-      { id: "toWord", label: "PDF a Word", hint: "DOCX editable", accept: "pdf" },
-      { id: "toPowerPoint", label: "PDF a PowerPoint", hint: "PPTX", accept: "pdf" },
-      { id: "toExcel", label: "PDF a Excel", hint: "Tablas a XLSX", accept: "pdf" },
-      { id: "fromOffice", label: "Office a PDF", hint: "Word, Excel, PowerPoint…", accept: "office" },
-      { id: "fromHtml", label: "HTML a PDF", hint: "Página guardada a PDF", accept: "html" },
+      T("toImages", "PDF a imágenes", "Una imagen por página", "pdf", <Images size={18} />, null, "Convertir a imágenes", "png"),
+      T("fromImages", "Imágenes a PDF", "Una página por imagen", "images", <ImagePlus size={18} />, "", "Crear PDF"),
+      T("toWord", "PDF a Word", "Documento DOCX editable", "pdf", <FileType size={18} />, "", "Convertir a Word", "docx"),
+      T("toPowerPoint", "PDF a PowerPoint", "Presentación PPTX", "pdf", <Presentation size={18} />, "", "Convertir a PowerPoint", "pptx"),
+      T("toExcel", "PDF a Excel", "Las tablas, a una hoja XLSX", "pdf", <Sheet size={18} />, "", "Convertir a Excel", "xlsx"),
+      T("fromOffice", "Office a PDF", "Word, Excel, PowerPoint u OpenDocument", "office", <FileInput size={18} />, "", "Convertir a PDF"),
+      T("fromHtml", "HTML a PDF", "Una página web guardada", "html", <Globe size={18} />, "", "Convertir a PDF"),
     ],
   },
   {
     name: "Comparar",
-    tools: [{ id: "compare", label: "Comparar", hint: "Diferencias de texto entre dos PDF", accept: "two" }],
+    tools: [T("compare", "Comparar textos", "Qué ha cambiado entre dos versiones", "two", <GitCompare size={18} />, null, "Comparar")],
   },
 ];
 
 const ALL = GROUPS.flatMap((g) => g.tools);
 
-/** Lo que el motor nativo no hace, y sí está en Utilidades (en el navegador integrado). */
+/** Lo que el motor no hace y sí está en Utilidades (se abre en su ventana). */
 const IN_UTILITIES = [
-  { path: "/pdf/crop-pdf/", label: "Recortar", hint: "Recorta los márgenes de las páginas" },
-  { path: "/pdf/fill-pdf-form/", label: "Rellenar formulario", hint: "Escribe en los campos de un PDF" },
-  { path: "/pdf/pdf-editor/", label: "Editor", hint: "Texto, formas y notas sobre el PDF" },
-  { path: "/pdf/grayscale-pdf/", label: "Escala de grises", hint: "Quita el color" },
-  { path: "/pdf/invert-pdf-colors/", label: "Invertir colores", hint: "Modo oscuro para leer" },
-  { path: "/pdf/pdf-metadata-editor/", label: "Metadatos", hint: "Título, autor y fechas" },
-  { path: "/pdf/pdf-n-up/", label: "Varias por hoja", hint: "2, 4 o más páginas en una" },
-  { path: "/pdf/compare-pdfs/", label: "Diferencias visuales", hint: "Superpone dos PDF y marca lo que cambia de aspecto" },
+  { path: "/pdf/pdf-editor/", label: "Editor", hint: "Texto, formas y notas sobre el PDF", icon: <PencilRuler size={18} /> },
+  { path: "/pdf/fill-pdf-form/", label: "Rellenar formulario", hint: "Escribe en los campos de un PDF", icon: <FormInput size={18} /> },
+  { path: "/pdf/crop-pdf/", label: "Recortar", hint: "Quita márgenes de las páginas", icon: <Crop size={18} /> },
+  { path: "/pdf/grayscale-pdf/", label: "Blanco y negro", hint: "Quita el color", icon: <Contrast size={18} /> },
+  { path: "/pdf/invert-pdf-colors/", label: "Invertir colores", hint: "Fondo oscuro para leer", icon: <SunMoon size={18} /> },
+  { path: "/pdf/pdf-metadata-editor/", label: "Metadatos", hint: "Título, autor y fechas", icon: <Tags size={18} /> },
+  { path: "/pdf/pdf-n-up/", label: "Varias por hoja", hint: "2, 4 o más páginas en una", icon: <LayoutGrid size={18} /> },
+  { path: "/pdf/compare-pdfs/", label: "Diferencias visuales", hint: "Superpone dos PDF y marca lo que cambia", icon: <Layers size={18} /> },
 ];
 
-const EXTS: Record<Exclude<Accept, "two">, { name: string; exts: string[]; reject: string }> = {
-  pdf: { name: "PDF", exts: ["pdf"], reject: "no son PDF" },
-  pdfs: { name: "PDF", exts: ["pdf"], reject: "no son PDF" },
-  images: { name: "Imágenes", exts: ["png", "jpg", "jpeg", "webp", "gif", "bmp", "tif", "tiff"], reject: "no son imágenes" },
-  office: {
-    name: "Documentos",
-    exts: ["docx", "doc", "odt", "rtf", "txt", "xlsx", "xls", "ods", "csv", "pptx", "ppt", "odp"],
-    reject: "no son documentos de Office",
-  },
-  html: { name: "HTML", exts: ["html", "htm"], reject: "no son HTML" },
+const ACCEPT: Record<Exclude<AcceptKind, "two">, Accept> = {
+  pdf: { name: "PDF", extensions: ["pdf"] },
+  pdfs: { name: "PDF", extensions: ["pdf"] },
+  images: { name: "imágenes", extensions: ["png", "jpg", "jpeg", "webp", "gif", "bmp", "tif", "tiff"] },
+  office: { name: "documentos de Office", extensions: ["docx", "doc", "odt", "rtf", "txt", "xlsx", "xls", "ods", "csv", "pptx", "ppt", "odp"] },
+  html: { name: "páginas HTML", extensions: ["html", "htm"] },
 };
 
-const ACTION: Record<string, string> = {
-  merge: "Unir PDF",
-  split: "Dividir PDF",
-  extract: "Extraer páginas",
-  reorder: "Guardar el nuevo orden",
-  remove: "Quitar páginas",
-  rotate: "Girar PDF",
-  compress: "Comprimir PDF",
-  repair: "Reparar PDF",
-  ocr: "Reconocer texto",
-  watermark: "Añadir marca de agua",
-  pageNumbers: "Numerar páginas",
-  redact: "Censurar PDF",
-  protect: "Proteger PDF",
-  unprotect: "Quitar contraseña",
-  sign: "Firmar PDF",
-  toImages: "Convertir a imágenes",
-  fromImages: "Crear PDF",
-  toWord: "Convertir a Word",
-  toPowerPoint: "Convertir a PowerPoint",
-  toExcel: "Convertir a Excel",
-  fromOffice: "Convertir a PDF",
-  fromHtml: "Convertir a PDF",
-};
+const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-const ext = (p: string) => p.split(".").pop()?.toLowerCase() ?? "";
+/** Nombre automático del resultado, igual que lo calcula el motor. */
+export function autoName(tool: Tool, files: string[]) {
+  if (!files.length) return "";
+  if (tool.id === "merge") {
+    const stems = files.map(stemOf);
+    const shown = stems.slice(0, 3).join(" + ");
+    return stems.length > 3 ? `${shown} y ${stems.length - 3} más` : shown;
+  }
+  const stem = stemOf(files[0]);
+  return tool.suffix ? `${stem}-${tool.suffix}` : stem;
+}
 
 export default function Pdf() {
   const [toolId, setToolId] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
   const tool = ALL.find((t) => t.id === toolId);
+
+  const groups = useMemo(() => {
+    const q = norm(query.trim());
+    if (!q) return GROUPS;
+    return GROUPS.map((g) => ({ ...g, tools: g.tools.filter((t) => norm(`${t.label} ${t.hint} ${g.name}`).includes(q)) })).filter((g) => g.tools.length);
+  }, [query]);
+  const utilities = IN_UTILITIES.filter((t) => !query.trim() || norm(`${t.label} ${t.hint}`).includes(norm(query.trim())));
+
   return (
-    <>
-      <h1>PDF</h1>
-      {!tool ? (
-        <>
-          <p className="lede">Todo se hace en este PC con un motor de PDF interno, sin conexión.</p>
-          {GROUPS.map((g) => (
-            <section key={g.name} className="tool-group" aria-labelledby={`grp-${g.name}`}>
-              <h2 id={`grp-${g.name}`}>{g.name}</h2>
-              <div className="tool-cards">
-                {g.tools.map((t) => (
-                  <button key={t.id} type="button" className="tool-card" onClick={() => setToolId(t.id)}>
-                    <span className="tool-name">{t.label}</span>
-                    <span className="tool-hint">{t.hint}</span>
-                  </button>
-                ))}
-              </div>
-            </section>
-          ))}
-          <section className="tool-group" aria-labelledby="grp-utilidades">
-            <h2 id="grp-utilidades">Más en Utilidades</h2>
-            <div className="tool-cards">
-              {IN_UTILITIES.map((t) => (
-                <button key={t.path} type="button" className="tool-card" onClick={() => api.utilitiesOpen(t.path).catch(() => {})}>
-                  <span className="tool-name">{t.label}</span>
-                  <span className="tool-hint">{t.hint}</span>
-                </button>
-              ))}
+    <div className="page">
+      <Gate need="pdf" what="trabajar con PDF">
+        {!tool ? (
+          <>
+            <div className="search">
+              <Search size={18} />
+              <input
+                className="input"
+                type="search"
+                placeholder="Buscar herramienta: unir, comprimir, firmar…"
+                aria-label="Buscar herramienta de PDF"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
             </div>
-          </section>
-        </>
-      ) : (
-        <>
-          <button type="button" className="ghost back" onClick={() => setToolId(null)}>
-            ← Todas las herramientas de PDF
-          </button>
-          <h2>{tool.label}</h2>
-          <p className="lede">{tool.hint}.</p>
-          {tool.accept === "two" ? <Compare onOcr={() => setToolId("ocr")} /> : <ToolPanel key={tool.id} tool={tool} />}
-        </>
-      )}
-      <JobList kind="pdf" />
-    </>
+            {groups.map((g) => (
+              <section key={g.name} className="tool-group" aria-labelledby={`grp-${g.name}`}>
+                <h2 id={`grp-${g.name}`}>{g.name}</h2>
+                <div className="tool-grid">
+                  {g.tools.map((t) => (
+                    <button key={t.id} type="button" className="tool" onClick={() => setToolId(t.id)}>
+                      <span className="tool-icon">{t.icon}</span>
+                      <span className="tool-name">{t.label}</span>
+                      <span className="tool-hint">{t.hint}</span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ))}
+            {utilities.length > 0 && (
+              <section className="tool-group" aria-labelledby="grp-utilidades">
+                <h2 id="grp-utilidades">Más herramientas, en Utilidades</h2>
+                <div className="tool-grid">
+                  {utilities.map((t) => (
+                    <button key={t.path} type="button" className="tool" onClick={() => api.utilitiesOpen(t.path).catch(() => {})}>
+                      <span className="tool-icon">{t.icon}</span>
+                      <span className="tool-name">{t.label}</span>
+                      <span className="tool-hint">{t.hint}</span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+            {groups.length === 0 && utilities.length === 0 && <p className="muted">Ninguna herramienta coincide con «{query}».</p>}
+          </>
+        ) : (
+          <>
+            <nav className="crumbs" aria-label="Ruta">
+              <button type="button" onClick={() => setToolId(null)}>
+                Herramientas de PDF
+              </button>
+              <ChevronRight size={14} />
+              <span aria-current="page">{tool.label}</span>
+            </nav>
+            {tool.accept === "two" ? <Compare onOcr={() => setToolId("ocr")} /> : <ToolPanel key={tool.id} tool={tool} />}
+          </>
+        )}
+      </Gate>
+      <SectionResults kind="pdf" />
+    </div>
   );
 }
 
@@ -205,25 +231,41 @@ function usePdfDoc(path: string | null, thumbWidth: number) {
   return { doc, thumbs, error };
 }
 
-function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
+function Field({ id, label, help, children }: { id: string; label: string; help?: string; children: ReactNode }) {
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
       {children}
+      {help && <span className="help">{help}</span>}
+    </div>
+  );
+}
+
+function Choices<V extends string | number>({ value, onChange, options, label }: { value: V; onChange: (v: V) => void; options: [V, string][]; label: string }) {
+  return (
+    <div className="field">
+      <span className="label">{label}</span>
+      <div className="choices" role="group" aria-label={label}>
+        {options.map(([v, text]) => (
+          <button key={String(v)} type="button" className="choice" aria-pressed={value === v} onClick={() => onChange(v)}>
+            {text}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
 
 function ToolPanel({ tool }: { tool: Tool }) {
-  const accept = EXTS[tool.accept as Exclude<Accept, "two">];
+  const accept = ACCEPT[tool.accept as Exclude<AcceptKind, "two">];
   const multiple = tool.accept === "pdfs" || tool.accept === "images";
   const [files, setFiles] = useState<string[]>([]);
-  const [rejected, setRejected] = useState(0);
   const [outDir, setOutDir] = useState<string | null>(null);
+  // Mientras no lo toques, el nombre sigue a los archivos elegidos.
+  const [name, setName] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
 
-  // Opciones de cada herramienta.
   const [afterPages, setAfterPages] = useState("");
   const [order, setOrder] = useState<number[]>([]);
   const [selected, setSelected] = useState<number[]>([]);
@@ -250,7 +292,7 @@ function ToolPanel({ tool }: { tool: Tool }) {
 
   const needsGrid = ["extract", "reorder", "remove"].includes(tool.id);
   const needsCanvas = (tool.id === "redact" && redactMode === "areas") || (tool.id === "sign" && signMode === "image");
-  const { doc, thumbs, error: docError } = usePdfDoc(needsGrid || needsCanvas ? (files[0] ?? null) : null, needsGrid ? 120 : 64);
+  const { doc, thumbs, error: docError } = usePdfDoc(needsGrid || needsCanvas ? (files[0] ?? null) : null, needsGrid ? 140 : 64);
 
   useEffect(() => {
     if (doc) setOrder(Array.from({ length: doc.numPages }, (_, i) => i + 1));
@@ -264,7 +306,7 @@ function ToolPanel({ tool }: { tool: Tool }) {
     let alive = true;
     (async () => {
       const info = await pageInfo(doc, page);
-      const r = await renderPage(doc, page, 560);
+      const r = await renderPage(doc, page, 620);
       if (alive) setView({ ...r, info });
     })();
     return () => {
@@ -272,29 +314,17 @@ function ToolPanel({ tool }: { tool: Tool }) {
     };
   }, [doc, page, needsCanvas]);
 
-  const onFiles = useCallback(
-    (paths: string[]) => {
-      const ok = paths.filter((p) => accept.exts.includes(ext(p)));
-      setRejected(paths.length - ok.length);
-      setFiles(multiple ? ok : ok.slice(0, 1));
-      setError(null);
-      setSent(false);
-    },
-    [accept, multiple],
-  );
-
   function build(): PdfOp | string {
-    const areas = () =>
-      view ? boxes.map((b) => ({ page, ...toPdfArea(b, view.info, view.info.rotation, view.scale) })) : [];
+    const areas = () => (view ? boxes.map((b) => ({ page, ...toPdfArea(b, view.info, view.info.rotation, view.scale) })) : []);
     switch (tool.id) {
       case "merge":
-        return files.length < 2 ? "Elige al menos dos PDF." : { op: "merge" };
+        return files.length < 2 ? "Añade al menos dos PDF para unirlos." : { op: "merge" };
       case "split":
-        return afterPages.trim() ? { op: "split", afterPages: afterPages.trim() } : "Indica después de qué páginas cortar.";
+        return afterPages.trim() ? { op: "split", afterPages: afterPages.trim() } : "Indica después de qué páginas cortar, por ejemplo 2,5.";
       case "extract":
-        return selected.length ? { op: "extract", pages: selected.join(",") } : "Marca alguna página.";
+        return selected.length ? { op: "extract", pages: selected.join(",") } : "Marca las páginas que quieres guardar.";
       case "remove":
-        if (!selected.length) return "Marca alguna página.";
+        if (!selected.length) return "Marca las páginas que quieres quitar.";
         return selected.length === order.length ? "No se pueden quitar todas las páginas." : { op: "remove", pages: selected.join(",") };
       case "reorder":
         return order.length ? { op: "reorder", order: order.join(",") } : "Espera a que se carguen las páginas.";
@@ -307,20 +337,20 @@ function ToolPanel({ tool }: { tool: Tool }) {
       case "ocr":
         return langs.length ? { op: "ocr", langs } : "Elige al menos un idioma.";
       case "watermark":
-        return wmText.trim() ? { op: "watermark", text: wmText.trim(), opacity: opacity / 100 } : "Escribe el texto de la marca.";
+        return wmText.trim() ? { op: "watermark", text: wmText.trim(), opacity: opacity / 100 } : "Escribe el texto de la marca de agua.";
       case "pageNumbers":
         return { op: "pageNumbers", position, start };
       case "redact": {
         if (redactMode === "words") {
           const list = words.split("\n").map((w) => w.trim()).filter(Boolean);
-          return list.length ? { op: "redactText", words: list } : "Escribe al menos una palabra.";
+          return list.length ? { op: "redactText", words: list } : "Escribe al menos una palabra o frase.";
         }
         const a = areas();
         return a.length ? { op: "redactAreas", areas: a } : "Dibuja al menos una zona sobre la página.";
       }
       case "protect":
         if (!password) return "Escribe una contraseña.";
-        return password === password2 ? { op: "protect", password } : "Las contraseñas no coinciden.";
+        return password === password2 ? { op: "protect", password } : "Las dos contraseñas no coinciden.";
       case "unprotect":
         return { op: "unprotect", password };
       case "sign": {
@@ -330,8 +360,7 @@ function ToolPanel({ tool }: { tool: Tool }) {
         }
         if (!sigImage) return "Elige la imagen de tu firma.";
         const [a] = areas();
-        if (!a || !view) return "Dibuja en la página dónde va la firma.";
-        // El sello se coloca desde la esquina inferior izquierda.
+        if (!a || !view) return "Dibuja en la página el recuadro donde va la firma.";
         return { op: "signImage", image: sigImage, page, x: a.x, y: view.info.height - a.y - a.height, height: a.height };
       }
       case "toImages":
@@ -344,247 +373,241 @@ function ToolPanel({ tool }: { tool: Tool }) {
   async function run() {
     const op = build();
     if (typeof op === "string") return setError(op);
+    setBusy(true);
     try {
-      await api.pdfStart(files, op, outDir);
+      await api.pdfStart(files, op, outDir, tool.suffix !== null && name?.trim() ? name.trim() : null);
       setError(null);
-      setSent(true);
       setPassword("");
       setPassword2("");
+      setFiles([]);
+      setName(null);
     } catch (e) {
       setError(String(e));
+    } finally {
+      setBusy(false);
     }
   }
 
-  const move = (i: number, d: number) => {
-    const copy = files.slice();
-    [copy[i], copy[i + d]] = [copy[i + d], copy[i]];
-    setFiles(copy);
-  };
+  const ext = tool.id === "toImages" ? imgFormat : tool.ext;
+  const auto = autoName(tool, files);
 
   return (
-    <div className="tool-panel">
-      <DropZone
-        files={multiple ? [] : files}
-        onFiles={onFiles}
-        hint={multiple ? `Suelta aquí los archivos (${accept.name}).` : `Suelta aquí el archivo (${accept.name}).`}
+    <>
+      <div className="block-head">
+        <span className="tool-icon" style={{ width: 40, height: 40 }}>
+          {tool.icon}
+        </span>
+        <div className="stack" style={{ gap: 0 }}>
+          <h2 style={{ fontSize: 20 }}>{tool.label}</h2>
+          <span className="muted">{tool.hint}.</span>
+        </div>
+      </div>
+
+      <FileTray
+        files={files}
+        onChange={(f) => {
+          setFiles(f);
+          setError(null);
+        }}
+        accept={accept}
+        multiple={multiple}
+        ordered={multiple}
+        title={multiple ? `Suelta aquí los archivos (${accept.name})` : `Suelta aquí el archivo (${accept.name})`}
+        hint={multiple ? "O pulsa para elegirlos. Puedes añadir más en cualquier momento y cambiar el orden." : "O pulsa para elegirlo."}
+        icon={tool.icon}
       />
-      {rejected > 0 && <p className="notice">Se han ignorado {rejected} archivos que {accept.reject}.</p>}
-      {multiple && files.length > 0 && (
-        <ol className="order-list" aria-label="Orden">
-          {files.map((f, i) => (
-            <li key={f}>
-              <span title={f}>{baseName(f)}</span>
-              <button type="button" className="ghost" disabled={i === 0} onClick={() => move(i, -1)} aria-label={`Subir ${baseName(f)}`}>
-                ↑
-              </button>
-              <button
-                type="button"
-                className="ghost"
-                disabled={i === files.length - 1}
-                onClick={() => move(i, 1)}
-                aria-label={`Bajar ${baseName(f)}`}
-              >
-                ↓
-              </button>
-              <button type="button" className="ghost" onClick={() => setFiles(files.filter((x) => x !== f))} aria-label={`Quitar ${baseName(f)}`}>
-                ✕
-              </button>
-            </li>
-          ))}
-        </ol>
-      )}
 
       {files.length > 0 && (
-        <div className="options">
-          {docError && <p className="job-error">{docError}</p>}
-          {tool.id === "split" && (
-            <Field id="opt-split" label="Cortar después de las páginas (por ejemplo 2,5)">
-              <input id="opt-split" value={afterPages} onChange={(e) => setAfterPages(e.target.value)} inputMode="numeric" />
-            </Field>
-          )}
-          {needsGrid &&
-            (order.length ? (
-              <PageGrid
-                order={order}
-                onOrder={setOrder}
-                selected={tool.id === "reorder" ? undefined : selected}
-                onSelect={setSelected}
-                thumbs={thumbs}
-              />
-            ) : (
-              <p className="muted">Cargando páginas…</p>
-            ))}
-          {tool.id === "rotate" && (
-            <Field id="opt-angle" label="Giro">
-              <select id="opt-angle" value={angle} onChange={(e) => setAngle(Number(e.target.value) as 90 | 180 | 270)}>
-                <option value={90}>90° a la derecha</option>
-                <option value={180}>180°</option>
-                <option value={270}>90° a la izquierda</option>
-              </select>
-            </Field>
-          )}
-          {tool.id === "compress" && (
-            <Field id="opt-level" label="Compresión">
-              <select id="opt-level" value={level} onChange={(e) => setLevel(Number(e.target.value))}>
-                <option value={2}>Ligera (mejor calidad)</option>
-                <option value={5}>Media</option>
-                <option value={8}>Fuerte (archivo más pequeño)</option>
-              </select>
-            </Field>
-          )}
-          {tool.id === "ocr" && (
-            <fieldset className="checks">
-              <legend>Idiomas del documento</legend>
-              {[
-                ["spa", "Español"],
-                ["eng", "Inglés"],
-              ].map(([code, name]) => (
-                <label key={code}>
-                  <input
-                    type="checkbox"
-                    checked={langs.includes(code)}
-                    onChange={(e) => setLangs(e.target.checked ? [...langs, code] : langs.filter((l) => l !== code))}
-                  />
-                  {name}
-                </label>
-              ))}
-            </fieldset>
-          )}
-          {tool.id === "watermark" && (
-            <>
-              <Field id="opt-wm" label="Texto">
-                <input id="opt-wm" value={wmText} onChange={(e) => setWmText(e.target.value)} placeholder="BORRADOR" />
-              </Field>
-              <Field id="opt-op" label={`Opacidad: ${opacity} %`}>
-                <input id="opt-op" type="range" min={5} max={100} step={5} value={opacity} onChange={(e) => setOpacity(Number(e.target.value))} />
-              </Field>
-            </>
-          )}
-          {tool.id === "pageNumbers" && (
-            <>
-              <Field id="opt-pos" label="Posición">
-                <select id="opt-pos" value={position} onChange={(e) => setPosition(Number(e.target.value))}>
-                  <option value={7}>Abajo a la izquierda</option>
-                  <option value={8}>Abajo en el centro</option>
-                  <option value={9}>Abajo a la derecha</option>
-                  <option value={1}>Arriba a la izquierda</option>
-                  <option value={2}>Arriba en el centro</option>
-                  <option value={3}>Arriba a la derecha</option>
-                </select>
-              </Field>
-              <Field id="opt-start" label="Primer número">
-                <input id="opt-start" type="number" min={1} value={start} onChange={(e) => setStart(Math.max(1, Number(e.target.value)))} />
-              </Field>
-            </>
-          )}
-          {tool.id === "redact" && (
-            <>
-              <fieldset className="checks">
-                <legend>Qué censurar</legend>
-                <label>
-                  <input type="radio" name="redact" checked={redactMode === "words"} onChange={() => setRedactMode("words")} />
-                  Palabras o frases
-                </label>
-                <label>
-                  <input type="radio" name="redact" checked={redactMode === "areas"} onChange={() => setRedactMode("areas")} />
-                  Zonas dibujadas
-                </label>
-              </fieldset>
-              {redactMode === "words" ? (
-                <Field id="opt-words" label="Palabras o frases, una por línea">
-                  <textarea id="opt-words" rows={4} value={words} onChange={(e) => setWords(e.target.value)} />
-                </Field>
-              ) : (
-                <PageCanvas doc={doc} page={page} setPage={setPage} view={view} boxes={boxes} setBoxes={setBoxes} single={false} />
-              )}
-              <p className="muted">El texto censurado se elimina del archivo; no solo se tapa. Con zonas, las páginas se convierten en imagen.</p>
-            </>
-          )}
-          {(tool.id === "protect" || tool.id === "unprotect" || (tool.id === "sign" && signMode === "cert")) && (
-            <Field id="opt-pw" label={tool.id === "sign" ? "Contraseña del certificado" : "Contraseña"}>
-              <input id="opt-pw" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-            </Field>
-          )}
-          {tool.id === "protect" && (
-            <Field id="opt-pw2" label="Repite la contraseña">
-              <input id="opt-pw2" type="password" autoComplete="new-password" value={password2} onChange={(e) => setPassword2(e.target.value)} />
-            </Field>
-          )}
-          {tool.id === "sign" && (
-            <>
-              <fieldset className="checks">
-                <legend>Tipo de firma</legend>
-                <label>
-                  <input type="radio" name="sign" checked={signMode === "image"} onChange={() => setSignMode("image")} />
-                  Imagen de mi firma
-                </label>
-                <label>
-                  <input type="radio" name="sign" checked={signMode === "cert"} onChange={() => setSignMode("cert")} />
-                  Certificado digital (.p12 / .pfx)
-                </label>
-              </fieldset>
-              {signMode === "image" ? (
-                <>
-                  <div className="row">
-                    <button
-                      type="button"
-                      className="secondary"
-                      onClick={async () => setSigImage((await api.pickFilesOf("Imágenes", ["png", "jpg", "jpeg"], false))[0] ?? sigImage)}
-                    >
-                      {sigImage ? `Firma: ${baseName(sigImage)}` : "Elegir imagen de la firma"}
-                    </button>
-                  </div>
-                  <PageCanvas doc={doc} page={page} setPage={setPage} view={view} boxes={boxes} setBoxes={setBoxes} single />
-                </>
-              ) : (
-                <>
-                  <div className="row">
-                    <button
-                      type="button"
-                      className="secondary"
-                      onClick={async () => setP12((await api.pickFilesOf("Certificados", ["p12", "pfx"], false))[0] ?? p12)}
-                    >
-                      {p12 ? `Certificado: ${baseName(p12)}` : "Elegir certificado"}
-                    </button>
-                  </div>
-                  <Field id="opt-reason" label="Motivo (opcional)">
-                    <input id="opt-reason" value={reason} onChange={(e) => setReason(e.target.value)} />
-                  </Field>
-                </>
-              )}
-            </>
-          )}
-          {tool.id === "toImages" && (
-            <>
-              <Field id="opt-fmt" label="Formato">
-                <select id="opt-fmt" value={imgFormat} onChange={(e) => setImgFormat(e.target.value as "png" | "jpg")}>
-                  <option value="png">PNG</option>
-                  <option value="jpg">JPG</option>
-                </select>
-              </Field>
-              <Field id="opt-dpi" label="Resolución">
-                <select id="opt-dpi" value={dpi} onChange={(e) => setDpi(Number(e.target.value))}>
-                  <option value={72}>Pantalla (72 ppp)</option>
-                  <option value={150}>Normal (150 ppp)</option>
-                  <option value={300}>Impresión (300 ppp)</option>
-                </select>
-              </Field>
-            </>
-          )}
-          <OutputPicker dir={outDir} onChange={setOutDir} />
-          <button type="button" className="primary" onClick={run}>
-            {ACTION[tool.id]}
-          </button>
-          {error && (
-            <p className="job-error" role="alert">
-              {error}
-            </p>
-          )}
-          {sent && !error && <p role="status">En marcha. El resultado aparece abajo.</p>}
-        </div>
+        <>
+          {docError && <p className="callout error">{docError}</p>}
+          {options()}
+          <ActionBar
+            outDir={outDir}
+            onOutDir={setOutDir}
+            source={files[0]}
+            name={tool.suffix !== null && files.length ? { value: name ?? auto, onChange: setName, placeholder: auto, ext } : undefined}
+            label={tool.action}
+            icon={tool.icon}
+            onRun={run}
+            busy={busy}
+            error={error}
+            note={tool.suffix === null ? "Se crean varios archivos, numerados, en la carpeta elegida." : undefined}
+          />
+        </>
       )}
-    </div>
+    </>
   );
+
+  function options() {
+    switch (tool.id) {
+      case "split":
+        return (
+          <div className="fields">
+            <Field id="opt-split" label="Cortar después de las páginas" help="Por ejemplo 2,5: crea tres archivos (1-2, 3-5 y del 6 al final).">
+              <input id="opt-split" className="input" value={afterPages} onChange={(e) => setAfterPages(e.target.value)} inputMode="numeric" placeholder="2,5" />
+            </Field>
+          </div>
+        );
+      case "extract":
+      case "remove":
+      case "reorder":
+        return order.length ? (
+          <section className="block">
+            <div className="block-head">
+              <h2>{tool.id === "reorder" ? "Páginas" : tool.id === "extract" ? "Páginas que quieres guardar" : "Páginas que quieres quitar"}</h2>
+              {tool.id !== "reorder" && (
+                <span className="hint">
+                  {selected.length ? `${selected.length} de ${order.length} marcadas` : `${order.length} páginas`}
+                </span>
+              )}
+              {tool.id !== "reorder" && order.length > 1 && (
+                <button type="button" className="btn small quiet" onClick={() => setSelected(selected.length === order.length ? [] : order.slice().sort((a, b) => a - b))}>
+                  {selected.length === order.length ? "Desmarcar todas" : "Marcar todas"}
+                </button>
+              )}
+            </div>
+            <PageGrid order={order} onOrder={setOrder} selected={tool.id === "reorder" ? undefined : selected} onSelect={setSelected} thumbs={thumbs} />
+          </section>
+        ) : (
+          <p className="muted">Cargando páginas…</p>
+        );
+      case "rotate":
+        return <Choices label="Giro" value={angle} onChange={setAngle} options={[[90, "90° a la derecha"], [180, "180°"], [270, "90° a la izquierda"]]} />;
+      case "compress":
+        return <Choices label="Compresión" value={level} onChange={setLevel} options={[[2, "Ligera, mejor calidad"], [5, "Equilibrada"], [8, "Fuerte, archivo más pequeño"]]} />;
+      case "ocr":
+        return (
+          <fieldset className="checks">
+            <legend>Idiomas del documento</legend>
+            {[
+              ["spa", "Español"],
+              ["eng", "Inglés"],
+            ].map(([code, label]) => (
+              <label key={code} className="choice">
+                <input type="checkbox" checked={langs.includes(code)} onChange={(e) => setLangs(e.target.checked ? [...langs, code] : langs.filter((l) => l !== code))} />
+                {label}
+              </label>
+            ))}
+          </fieldset>
+        );
+      case "watermark":
+        return (
+          <div className="fields">
+            <Field id="opt-wm" label="Texto">
+              <input id="opt-wm" className="input" value={wmText} onChange={(e) => setWmText(e.target.value)} placeholder="BORRADOR" />
+            </Field>
+            <Field id="opt-op" label={`Opacidad: ${opacity} %`}>
+              <input id="opt-op" type="range" min={5} max={100} step={5} value={opacity} onChange={(e) => setOpacity(Number(e.target.value))} />
+            </Field>
+          </div>
+        );
+      case "pageNumbers":
+        return (
+          <div className="fields">
+            <Field id="opt-pos" label="Posición">
+              <select id="opt-pos" className="select input" value={position} onChange={(e) => setPosition(Number(e.target.value))}>
+                <option value={8}>Abajo en el centro</option>
+                <option value={9}>Abajo a la derecha</option>
+                <option value={7}>Abajo a la izquierda</option>
+                <option value={2}>Arriba en el centro</option>
+                <option value={3}>Arriba a la derecha</option>
+                <option value={1}>Arriba a la izquierda</option>
+              </select>
+            </Field>
+            <Field id="opt-start" label="Primer número">
+              <input id="opt-start" className="input" type="number" min={1} value={start} onChange={(e) => setStart(Math.max(1, Number(e.target.value) || 1))} />
+            </Field>
+          </div>
+        );
+      case "redact":
+        return (
+          <>
+            <Choices label="Qué censurar" value={redactMode} onChange={setRedactMode} options={[["words", "Palabras o frases"], ["areas", "Zonas que dibujo"]]} />
+            {redactMode === "words" ? (
+              <Field id="opt-words" label="Palabras o frases, una por línea" help="Se busca en todo el documento, sin distinguir mayúsculas.">
+                <textarea id="opt-words" className="input" rows={4} value={words} onChange={(e) => setWords(e.target.value)} />
+              </Field>
+            ) : (
+              <PageCanvas doc={doc} page={page} setPage={setPage} view={view} boxes={boxes} setBoxes={setBoxes} single={false} />
+            )}
+            <p className="callout">
+              {redactMode === "words"
+                ? "El texto censurado se elimina del archivo: no solo se tapa."
+                : "Con zonas, las páginas se convierten en imagen para que no quede nada debajo del recuadro."}
+            </p>
+          </>
+        );
+      case "protect":
+        return (
+          <div className="fields">
+            <Field id="opt-pw" label="Contraseña">
+              <input id="opt-pw" className="input" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            </Field>
+            <Field id="opt-pw2" label="Repite la contraseña">
+              <input
+                id="opt-pw2"
+                className="input"
+                type="password"
+                autoComplete="new-password"
+                value={password2}
+                aria-invalid={password2.length > 0 && password2 !== password}
+                onChange={(e) => setPassword2(e.target.value)}
+              />
+            </Field>
+          </div>
+        );
+      case "unprotect":
+        return (
+          <div className="fields">
+            <Field id="opt-pw" label="Contraseña actual del PDF">
+              <input id="opt-pw" className="input" type="password" autoComplete="off" value={password} onChange={(e) => setPassword(e.target.value)} />
+            </Field>
+          </div>
+        );
+      case "sign":
+        return (
+          <>
+            <Choices label="Tipo de firma" value={signMode} onChange={setSignMode} options={[["image", "Imagen de mi firma"], ["cert", "Certificado digital"]]} />
+            {signMode === "image" ? (
+              <>
+                <div className="row">
+                  <button type="button" className="btn" onClick={async () => setSigImage((await api.pickFilesOf("Imágenes", ["png", "jpg", "jpeg"], false))[0] ?? sigImage)}>
+                    <PenLine size={16} />
+                    {sigImage ? `Firma: ${baseName(sigImage)}` : "Elegir la imagen de la firma"}
+                  </button>
+                  <span className="muted small">Mejor un PNG con fondo transparente.</span>
+                </div>
+                <PageCanvas doc={doc} page={page} setPage={setPage} view={view} boxes={boxes} setBoxes={setBoxes} single />
+              </>
+            ) : (
+              <div className="fields">
+                <div className="field">
+                  <span className="label">Certificado (.p12 o .pfx)</span>
+                  <button type="button" className="btn" onClick={async () => setP12((await api.pickFilesOf("Certificados", ["p12", "pfx"], false))[0] ?? p12)}>
+                    {p12 ? baseName(p12) : "Elegir certificado"}
+                  </button>
+                </div>
+                <Field id="opt-pw" label="Contraseña del certificado">
+                  <input id="opt-pw" className="input" type="password" autoComplete="off" value={password} onChange={(e) => setPassword(e.target.value)} />
+                </Field>
+                <Field id="opt-reason" label="Motivo (opcional)">
+                  <input id="opt-reason" className="input" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Conforme" />
+                </Field>
+              </div>
+            )}
+          </>
+        );
+      case "toImages":
+        return (
+          <div className="stack" style={{ gap: 16 }}>
+            <Choices label="Formato" value={imgFormat} onChange={setImgFormat} options={[["png", "PNG, sin pérdida"], ["jpg", "JPG, más ligero"]]} />
+            <Choices label="Resolución" value={dpi} onChange={setDpi} options={[[72, "Pantalla"], [150, "Normal"], [300, "Impresión"]]} />
+          </div>
+        );
+      default:
+        return null;
+    }
+  }
 }
 
 function PageCanvas(props: {
@@ -601,32 +624,38 @@ function PageCanvas(props: {
   const w = view ? Math.round(view.info.rotation % 180 ? view.info.height * view.scale : view.info.width * view.scale) : 0;
   const h = view ? Math.round(view.info.rotation % 180 ? view.info.width * view.scale : view.info.height * view.scale) : 0;
   return (
-    <>
-      <Field id="opt-page" label={`Página (1 a ${doc.numPages})`}>
-        <input
-          id="opt-page"
-          type="number"
-          min={1}
-          max={doc.numPages}
-          value={page}
-          onChange={(e) => setPage(Math.min(doc.numPages, Math.max(1, Number(e.target.value))))}
-        />
-      </Field>
-      <p className="muted">{single ? "Dibuja un recuadro donde quieras la firma." : "Dibuja recuadros sobre lo que quieras censurar."}</p>
+    <section className="block">
+      <div className="block-head">
+        <h2>{single ? "Dibuja dónde va la firma" : "Dibuja sobre lo que quieras censurar"}</h2>
+        <div className="row" style={{ marginLeft: "auto" }}>
+          <button type="button" className="btn small" disabled={page <= 1} onClick={() => setPage(page - 1)} aria-label="Página anterior">
+            ‹
+          </button>
+          <label htmlFor="opt-page" className="muted small">
+            Página
+          </label>
+          <input
+            id="opt-page"
+            className="input"
+            style={{ width: 64, minHeight: 30 }}
+            type="number"
+            min={1}
+            max={doc.numPages}
+            value={page}
+            onChange={(e) => setPage(Math.min(doc.numPages, Math.max(1, Number(e.target.value) || 1)))}
+          />
+          <span className="muted small">de {doc.numPages}</span>
+          <button type="button" className="btn small" disabled={page >= doc.numPages} onClick={() => setPage(page + 1)} aria-label="Página siguiente">
+            ›
+          </button>
+        </div>
+      </div>
       {view ? (
-        <BoxCanvas
-          src={view.url}
-          width={w}
-          height={h}
-          boxes={boxes}
-          onChange={setBoxes}
-          single={single}
-          label={`Página ${page}`}
-        />
+        <BoxCanvas src={view.url} width={w} height={h} boxes={boxes} onChange={setBoxes} single={single} label={`Página ${page}`} />
       ) : (
         <p className="muted">Cargando la página…</p>
       )}
-    </>
+    </section>
   );
 }
 
@@ -667,66 +696,82 @@ function Compare({ onOcr }: { onOcr: () => void }) {
     }
   }
 
+  const changed = result?.filter((p) => p.parts.some((x) => x.kind !== "same")) ?? [];
+
   return (
-    <div className="tool-panel">
-      <div className="row">
-        <button type="button" className="secondary" onClick={() => pick(setA)} aria-label="Elegir el PDF original">
-          {a ? `Original: ${baseName(a)}` : "Elegir el PDF original"}
+    <>
+      <div className="pick-two">
+        <button type="button" className="pick-slot" data-filled={!!a} onClick={() => pick(setA)} aria-label="Elegir el PDF original">
+          <span>Versión original</span>
+          <strong>{a ? baseName(a) : "Elegir PDF"}</strong>
         </button>
-        <button type="button" className="secondary" onClick={() => pick(setB)} aria-label="Elegir el PDF nuevo">
-          {b ? `Nuevo: ${baseName(b)}` : "Elegir el PDF nuevo"}
+        <button type="button" className="pick-slot" data-filled={!!b} onClick={() => pick(setB)} aria-label="Elegir el PDF nuevo">
+          <span>Versión nueva</span>
+          <strong>{b ? baseName(b) : "Elegir PDF"}</strong>
         </button>
       </div>
-      <button type="button" className="primary" disabled={busy} onClick={run}>
-        {busy ? "Comparando…" : "Comparar PDF"}
-      </button>
-      {error && <p className="job-error">{error}</p>}
+      <div className="row">
+        <button type="button" className="btn primary big" disabled={busy || !a || !b} onClick={run}>
+          <GitCompare size={18} />
+          {busy ? "Comparando…" : "Comparar"}
+        </button>
+      </div>
+      {error && <p className="callout error">{error}</p>}
       {scanned && (
-        <p className="notice">
-          {scanned} no tiene texto: parece un escaneado. Pásalo antes por OCR y compara el resultado.{" "}
-          <button type="button" className="secondary" onClick={onOcr}>
-            Hacer OCR primero
-          </button>
-        </p>
-      )}
-      {result && !hasChanges(result) && <p role="status">Los dos PDF tienen el mismo texto.</p>}
-      {result && hasChanges(result) && (
-        <div className="diff">
-          {result
-            .filter((p) => p.parts.some((x) => x.kind !== "same"))
-            .map((p) => (
-              <section key={p.page} className="diff-page" aria-label={`Página ${p.page}`}>
-                <h3>Página {p.page}</h3>
-                <div className="diff-cols">
-                  <div>
-                    <p className="diff-head">Original</p>
-                    <p>
-                      {p.parts
-                        .filter((x) => x.kind !== "added")
-                        .map((x, i) => (
-                          <span key={i} className={x.kind === "removed" ? "diff-removed" : undefined}>
-                            {x.text}{" "}
-                          </span>
-                        ))}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="diff-head">Nuevo</p>
-                    <p>
-                      {p.parts
-                        .filter((x) => x.kind !== "removed")
-                        .map((x, i) => (
-                          <span key={i} className={x.kind === "added" ? "diff-added" : undefined}>
-                            {x.text}{" "}
-                          </span>
-                        ))}
-                    </p>
-                  </div>
-                </div>
-              </section>
-            ))}
+        <div className="callout warn">
+          <div className="callout-body">
+            <span>{scanned} no tiene texto: parece un documento escaneado. Pásalo antes por el reconocimiento de texto y compara el resultado.</span>
+            <div>
+              <button type="button" className="btn small" onClick={onOcr}>
+                Reconocer texto primero
+              </button>
+            </div>
+          </div>
         </div>
       )}
-    </div>
+      {result && !hasChanges(result) && (
+        <p className="callout ok" role="status">
+          Los dos PDF tienen el mismo texto.
+        </p>
+      )}
+      {changed.length > 0 && (
+        <div className="diff">
+          <p className="muted">
+            Cambios en {changed.length === 1 ? "1 página" : `${changed.length} páginas`}. En rojo lo que se ha quitado, en verde lo nuevo.
+          </p>
+          {changed.map((p) => (
+            <section key={p.page} className="diff-page" aria-label={`Página ${p.page}`}>
+              <h3>Página {p.page}</h3>
+              <div className="diff-cols">
+                <div>
+                  <p className="diff-head">Original</p>
+                  <p>
+                    {p.parts
+                      .filter((x) => x.kind !== "added")
+                      .map((x, i) => (
+                        <span key={i} className={x.kind === "removed" ? "diff-removed" : undefined}>
+                          {x.text}{" "}
+                        </span>
+                      ))}
+                  </p>
+                </div>
+                <div>
+                  <p className="diff-head">Nueva</p>
+                  <p>
+                    {p.parts
+                      .filter((x) => x.kind !== "removed")
+                      .map((x, i) => (
+                        <span key={i} className={x.kind === "added" ? "diff-added" : undefined}>
+                          {x.text}{" "}
+                        </span>
+                      ))}
+                  </p>
+                </div>
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
+    </>
   );
 }

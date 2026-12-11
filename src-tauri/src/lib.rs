@@ -1,6 +1,7 @@
 pub mod commands;
 pub mod convert;
 pub mod download;
+pub mod firewall;
 pub mod jobs;
 pub mod manifest;
 pub mod output;
@@ -9,6 +10,7 @@ pub mod pdf;
 pub mod send;
 pub mod services;
 pub mod settings;
+pub mod setup;
 pub mod temp;
 pub mod utilities;
 
@@ -103,7 +105,26 @@ pub fn run() {
             if let (Some(s), true) = (send.clone(), settings.always_receive) {
                 tauri::async_runtime::spawn(async move { s.set_active(None, Some(true)).await });
             }
-            app.manage(AppState { svc, settings: Mutex::new(settings.clone()), last_update: Mutex::new(None), send });
+            // Utilidades viene comprimido con el instalador: se prepara en segundo plano la primera vez.
+            let preparing = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+            if let Ok(zip) = app.path().resource_dir().map(|d| d.join("resources").join("utilities.zip")) {
+                if zip.is_file() {
+                    let (flag, target) = (preparing.clone(), paths.root.join("utilities"));
+                    flag.store(true, std::sync::atomic::Ordering::SeqCst);
+                    std::thread::spawn(move || {
+                        let _ = utilities::ensure_from_bundle(&zip, &target);
+                        flag.store(false, std::sync::atomic::Ordering::SeqCst);
+                    });
+                }
+            }
+            app.manage(AppState {
+                svc,
+                settings: Mutex::new(settings.clone()),
+                last_update: Mutex::new(None),
+                send,
+                setup: Mutex::new(None),
+                utilities_preparing: preparing,
+            });
             if settings.ytdlp_auto_update {
                 let handle = app.handle().clone();
                 std::thread::spawn(move || commands::run_ytdlp_update(&handle));
@@ -128,6 +149,17 @@ pub fn run() {
             commands::job_list,
             commands::job_cancel,
             commands::open_folder,
+            commands::job_reveal,
+            commands::job_open,
+            commands::job_dismiss,
+            commands::file_info,
+            commands::app_info,
+            commands::open_dir,
+            commands::setup_status,
+            commands::setup_install,
+            commands::setup_cancel,
+            commands::firewall_apply,
+            commands::pdf_merged_name,
             commands::settings_get,
             commands::settings_set,
             commands::download_probe,

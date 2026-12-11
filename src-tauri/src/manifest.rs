@@ -9,7 +9,7 @@ const BUNDLED: &str = include_str!("../../engines/manifest.json");
 
 #[derive(Debug, thiserror::Error, PartialEq)]
 pub enum EngineError {
-    #[error("Falta el componente {0}. Ejecuta `npm run engines` para instalarlo.")]
+    #[error("Falta el componente {0}. Instálalo desde Ajustes → Componentes.")]
     Missing(String),
     #[error("El componente {0} no coincide con su huella SHA-256 y no se ejecutará.")]
     HashMismatch(String),
@@ -28,7 +28,30 @@ pub struct EngineEntry {
     pub version: String,
     pub license: String,
     pub network: bool,
-    exes: HashMap<String, ExeEntry>,
+    pub exes: HashMap<String, ExeEntry>,
+    /// Descarga oficial y su SHA-256.
+    #[serde(default)]
+    pub url: String,
+    #[serde(default)]
+    pub sha256: Option<String>,
+    /// zip, 7z, msi, nsis o none.
+    #[serde(default)]
+    pub archive: String,
+    #[serde(default)]
+    pub strip: u32,
+    /// Archivos sueltos que se añaden tras extraer (p. ej. idiomas de Tesseract).
+    #[serde(default)]
+    pub files: Vec<FileEntry>,
+    /// Tamaño aproximado de la descarga, en bytes (para mostrarlo antes de instalar).
+    #[serde(default)]
+    pub size: u64,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct FileEntry {
+    pub path: String,
+    pub url: String,
+    pub sha256: Option<String>,
 }
 
 impl EngineEntry {
@@ -39,9 +62,9 @@ impl EngineEntry {
 }
 
 #[derive(Debug, Deserialize)]
-struct ExeEntry {
-    path: String,
-    sha256: Option<String>,
+pub struct ExeEntry {
+    pub path: String,
+    pub sha256: Option<String>,
 }
 
 pub struct Engines {
@@ -77,6 +100,15 @@ impl Engines {
         }
         self.verified.lock().unwrap().insert(tool.into());
         Ok(path)
+    }
+
+    pub fn root(&self) -> &Path {
+        &self.root
+    }
+
+    /// Olvida las comprobaciones hechas: tras instalar o reinstalar un motor.
+    pub fn forget_verified(&self) {
+        self.verified.lock().unwrap().clear();
     }
 
     pub fn engine_dir(&self, id: &str) -> PathBuf {

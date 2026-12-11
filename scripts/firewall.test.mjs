@@ -45,7 +45,7 @@ test("la regla es de salida, de bloqueo y para todos los perfiles; cada valor es
 import { sendAddArgs, sendRules } from "./firewall-rules.mjs";
 
 test("Enviar: entrada TCP y UDP en 53317, solo la app y solo redes privadas", () => {
-  const rules = sendRules("C:\\Users\\u\\AppData\\Local\\Local Toolbox\\local-toolbox.exe");
+  const rules = sendRules("C:\\Users\\u\\AppData\\Local\\Toolbox\\toolbox.exe");
   assert.deepEqual(rules.map((r) => r.protocol), ["TCP", "UDP"]);
   for (const r of rules) {
     const args = sendAddArgs(r);

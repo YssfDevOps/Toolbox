@@ -19,7 +19,7 @@ pub enum SendError {
     Rejected,
     #[error("El dispositivo está ocupado con otro envío.")]
     Busy,
-    #[error("El dispositivo pide un PIN. Desactívalo en LocalSend del otro dispositivo para usar Local Toolbox.")]
+    #[error("El dispositivo pide un PIN. Desactívalo en LocalSend del otro dispositivo para usar Toolbox.")]
     PinRequired,
     #[error("No se ha podido conectar con el dispositivo: {0}")]
     Connect(String),

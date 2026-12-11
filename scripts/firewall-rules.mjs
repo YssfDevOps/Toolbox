@@ -2,7 +2,7 @@
 import { readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
-export const PREFIX = "Local Toolbox - sin red - ";
+export const PREFIX = "Toolbox - sin red - ";
 
 export function listExes(dir) {
   const out = [];
@@ -44,7 +44,7 @@ export function deleteArgs(rule) {
   return ["advfirewall", "firewall", "delete", "rule", `name=${rule.name}`];
 }
 
-export const SEND_PREFIX = "Local Toolbox - Enviar - ";
+export const SEND_PREFIX = "Toolbox - Enviar - ";
 
 /** Entrada para Enviar (LocalSend): solo la app, solo el puerto 53317 y solo en redes privadas. */
 export function sendRules(appExe) {

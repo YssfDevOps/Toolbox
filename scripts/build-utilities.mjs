@@ -1,17 +1,20 @@
 // Compila Utilidades (OpenJellyKit fijado en third_party/openjellykit) y copia el sitio estático
-// a %LOCALAPPDATA%\LocalToolbox\utilities, de donde lo sirve la app.
-// Uso: node scripts/build-utilities.mjs [--dest <carpeta>] [--skip-build]
+// a la carpeta de datos de Toolbox (utilities), de donde lo sirve la app.
+// Uso: node scripts/build-utilities.mjs [--dest <carpeta>] [--skip-build] [--zip <archivo.zip>]
+// Con --zip no se instala: se crea el ZIP que lleva el instalador (src-tauri/resources/utilities.zip).
+import { dataRoot } from "./paths.mjs";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cleanEnv, PINNED, problemsOf, XLSX_SHA256 } from "./utilities-check.mjs";
+import { zipDir } from "./zip.mjs";
 
 const argv = process.argv.slice(2);
 const value = (f) => (argv.indexOf(f) >= 0 ? argv[argv.indexOf(f) + 1] : undefined);
 const repo = fileURLToPath(new URL("../third_party/openjellykit/", import.meta.url));
-const dest = value("--dest") ?? join(process.env.LOCALAPPDATA ?? "", "LocalToolbox", "utilities");
+const dest = value("--dest") ?? join(dataRoot(), "utilities");
 const fail = (msg) => {
   console.error(msg);
   process.exit(1);
@@ -48,12 +51,21 @@ const walk = (d) => {
 walk(out);
 if (problems.length) fail("La compilación de Utilidades no es aceptable:\n" + problems.slice(0, 20).join("\n"));
 
+const meta = JSON.stringify({ commit: PINNED, files: count, builtAt: new Date().toISOString() }, null, 2);
+const zip = value("--zip");
+if (zip) {
+  mkdirSync(dirname(zip), { recursive: true });
+  zipDir(out, zip, [{ name: ".toolbox.json", data: Buffer.from(meta) }]);
+  console.log(`Utilidades: ${count} archivos de OpenJellyKit ${PINNED.slice(0, 12)} en ${zip}.`);
+  process.exit(0);
+}
+
 // Copia atómica: primero a una carpeta aparte y luego se cambia por la anterior.
 const tmp = `${dest}.nuevo`;
 rmSync(tmp, { recursive: true, force: true });
 mkdirSync(dirname(dest), { recursive: true });
 cpSync(out, tmp, { recursive: true });
-writeFileSync(join(tmp, ".local-toolbox.json"), JSON.stringify({ commit: PINNED, files: count, builtAt: new Date().toISOString() }, null, 2));
+writeFileSync(join(tmp, ".toolbox.json"), meta);
 rmSync(dest, { recursive: true, force: true });
 renameSync(tmp, dest);
 console.log(`Utilidades: ${count} archivos de OpenJellyKit ${PINNED.slice(0, 12)} en ${dest}.`);

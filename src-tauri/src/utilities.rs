@@ -161,10 +161,60 @@ pub fn respond(root: &Path, method: &str, url_path: &str) -> tauri::http::Respon
     }
 }
 
+/// Archivo con el commit compilado, dentro de la carpeta del sitio.
+pub const META: &str = ".toolbox.json";
+const LEGACY_META: &str = ".local-toolbox.json";
+
 /// ¿Está compilado Utilidades? Devuelve el commit si lo está.
 pub fn installed(root: &Path) -> Option<String> {
-    let meta: serde_json::Value = serde_json::from_slice(&std::fs::read(root.join(".local-toolbox.json")).ok()?).ok()?;
+    let bytes = std::fs::read(root.join(META)).or_else(|_| std::fs::read(root.join(LEGACY_META))).ok()?;
+    let meta: serde_json::Value = serde_json::from_slice(&bytes).ok()?;
     root.join("index.html").is_file().then(|| meta["commit"].as_str().unwrap_or("").to_string())
+}
+
+/// Commit del sitio empaquetado en `zip` (su `.toolbox.json`).
+pub fn bundled_commit(zip: &Path) -> Option<String> {
+    let mut z = zip::ZipArchive::new(std::fs::File::open(zip).ok()?).ok()?;
+    let mut f = z.by_name(META).ok()?;
+    let mut s = String::new();
+    std::io::Read::read_to_string(&mut f, &mut s).ok()?;
+    let meta: serde_json::Value = serde_json::from_str(&s).ok()?;
+    meta["commit"].as_str().map(str::to_string)
+}
+
+/// Prepara Utilidades a partir del ZIP que viene con el instalador: lo extrae en `root` si falta
+/// o si es de otro commit. Se extrae aparte y se cambia de golpe, así nunca queda a medias.
+pub fn ensure_from_bundle(zip: &Path, root: &Path) -> std::io::Result<bool> {
+    let Some(commit) = bundled_commit(zip) else { return Ok(false) };
+    if installed(root).as_deref() == Some(commit.as_str()) {
+        return Ok(false);
+    }
+    let tmp = root.with_extension("nuevo");
+    let _ = std::fs::remove_dir_all(&tmp);
+    std::fs::create_dir_all(&tmp)?;
+    let mut z = zip::ZipArchive::new(std::fs::File::open(zip)?).map_err(std::io::Error::other)?;
+    for i in 0..z.len() {
+        let mut f = z.by_index(i).map_err(std::io::Error::other)?;
+        // Solo nombres que quedan dentro de la carpeta.
+        let Some(rel) = f.enclosed_name() else { continue };
+        let out = tmp.join(rel);
+        if f.is_dir() {
+            std::fs::create_dir_all(&out)?;
+            continue;
+        }
+        if let Some(parent) = out.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        std::io::copy(&mut f, &mut std::fs::File::create(&out)?)?;
+    }
+    let old = root.with_extension("viejo");
+    let _ = std::fs::remove_dir_all(&old);
+    if root.exists() {
+        std::fs::rename(root, &old)?;
+    }
+    std::fs::rename(&tmp, root)?;
+    let _ = std::fs::remove_dir_all(&old);
+    Ok(true)
 }
 
 /// Un enlace externo que se puede ofrecer abrir en el navegador del sistema: solo https, sin credenciales.
@@ -243,5 +293,34 @@ mod tests {
         assert_eq!(external_link("file:///C:/Windows/System32/calc.exe"), None);
         assert_eq!(external_link("https://user:pw@example.com/"), None);
         assert_eq!(external_link("javascript:alert(1)"), None);
+    }
+
+    #[test]
+    fn bundle_is_extracted_once_and_replaced_on_new_commit() {
+        use std::io::Write;
+        let d = tempfile::tempdir().unwrap();
+        let make = |commit: &str, body: &str| {
+            let p = d.path().join(format!("{commit}.zip"));
+            let mut w = zip::ZipWriter::new(std::fs::File::create(&p).unwrap());
+            let o = zip::write::SimpleFileOptions::default();
+            w.start_file(META, o).unwrap();
+            w.write_all(format!(r#"{{"commit":"{commit}"}}"#).as_bytes()).unwrap();
+            w.start_file("index.html", o).unwrap();
+            w.write_all(body.as_bytes()).unwrap();
+            w.start_file("../fuera.txt", o).unwrap();
+            w.write_all(b"x").unwrap();
+            w.finish().unwrap();
+            p
+        };
+        let root = d.path().join("utilities");
+        let a = make("aaa", "uno");
+        assert!(ensure_from_bundle(&a, &root).unwrap());
+        assert_eq!(installed(&root).as_deref(), Some("aaa"));
+        assert!(!d.path().join("fuera.txt").exists());
+        assert!(!ensure_from_bundle(&a, &root).unwrap());
+        let b = make("bbb", "dos");
+        assert!(ensure_from_bundle(&b, &root).unwrap());
+        assert_eq!(std::fs::read_to_string(root.join("index.html")).unwrap(), "dos");
+        assert!(!ensure_from_bundle(&d.path().join("no.zip"), &root).unwrap());
     }
 }

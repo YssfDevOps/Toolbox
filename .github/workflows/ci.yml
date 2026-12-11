@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Pruebas (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      TOOLBOX_DATA: ${{ github.workspace }}\.toolbox-data
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Componentes (caché según engines/manifest.json)
+        id: engines
+        uses: actions/cache@v4
+        with:
+          path: .toolbox-data/engines
+          key: engines-${{ hashFiles('engines/manifest.json') }}
+
+      - run: npm ci
+
+      - name: Interfaz
+        run: npx vitest run
+
+      - name: Scripts
+        run: node --test scripts/
+
+      - name: Tipos y compilación de la interfaz
+        run: npm run build
+
+      - name: Descargar y verificar los componentes
+        run: node scripts/fetch-engines.mjs
+
+      - name: Backend y motores reales
+        working-directory: src-tauri
+        run: cargo test --locked --features engine-tests -- --test-threads=2

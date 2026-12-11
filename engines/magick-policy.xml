@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Política de ImageMagick de Local Toolbox: sin red, sin programas externos,
+<!-- Política de ImageMagick de Toolbox: sin red, sin programas externos,
      sin lecturas indirectas y con límites de recursos. -->
 <policymap>
   <policy domain="delegate" rights="none" pattern="*" />

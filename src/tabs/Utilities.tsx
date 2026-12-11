@@ -1,75 +1,104 @@
+import { AudioLines, Braces, Briefcase, Calculator, Database, FileArchive, FileText, Image, LoaderCircle, Palette, QrCode, ShieldCheck, SquareArrowOutUpRight, Type } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api } from "../api";
+import { useSectionVisible } from "../visibility";
 
 const CATEGORIES = [
-  "Imágenes",
-  "PDF",
-  "Datos (CSV, JSON, Excel)",
-  "Desarrollo",
-  "Texto",
-  "Diseño y color",
-  "Archivos y ZIP",
-  "Calculadoras",
-  "Negocio y facturas",
-  "Redes sociales y QR",
-  "Audio y vídeo",
-  "Seguridad, hashes y contraseñas",
+  { path: "/image/", label: "Imágenes", icon: <Image size={18} /> },
+  { path: "/pdf/", label: "PDF", icon: <FileText size={18} /> },
+  { path: "/data/", label: "Datos: CSV, JSON, Excel", icon: <Database size={18} /> },
+  { path: "/code/", label: "Programación", icon: <Braces size={18} /> },
+  { path: "/text/", label: "Texto", icon: <Type size={18} /> },
+  { path: "/design/", label: "Diseño y color", icon: <Palette size={18} /> },
+  { path: "/files/", label: "Archivos y ZIP", icon: <FileArchive size={18} /> },
+  { path: "/calc/", label: "Calculadoras", icon: <Calculator size={18} /> },
+  { path: "/business/", label: "Negocio y facturas", icon: <Briefcase size={18} /> },
+  { path: "/social/", label: "Redes sociales y QR", icon: <QrCode size={18} /> },
+  { path: "/media/", label: "Audio y vídeo", icon: <AudioLines size={18} /> },
+  { path: "/security/", label: "Seguridad y contraseñas", icon: <ShieldCheck size={18} /> },
 ];
 
 export default function Utilities() {
-  const [commit, setCommit] = useState<string | null | undefined>(undefined);
+  const visible = useSectionVisible();
+  const [status, setStatus] = useState<{ commit: string | null; preparing: boolean } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    api
-      .utilitiesStatus()
-      .then((s) => setCommit(s.commit))
-      .catch((e) => setError(String(e)));
-  }, []);
+    if (!visible) return;
+    let alive = true;
+    let timer: number | undefined;
+    const load = () =>
+      api
+        .utilitiesStatus()
+        .then((s) => {
+          if (!alive) return;
+          setStatus(s);
+          if (s.preparing) timer = window.setTimeout(load, 1500);
+        })
+        .catch((e) => alive && setError(String(e)));
+    load();
+    return () => {
+      alive = false;
+      window.clearTimeout(timer);
+    };
+  }, [visible]);
 
-  async function open() {
+  async function open(path: string | null = null) {
     setError(null);
     try {
-      await api.utilitiesOpen();
+      await api.utilitiesOpen(path);
     } catch (e) {
       setError(String(e));
     }
   }
 
+  const ready = !!status?.commit;
+
   return (
-    <>
-      <h1>Utilidades</h1>
-      <p className="lede">Unas 845 herramientas pequeñas que trabajan dentro de la app, sin subir nada a ningún servidor.</p>
-      <ul className="chips" aria-label="Categorías">
-        {CATEGORIES.map((c) => (
-          <li key={c} className="chip">
-            {c}
-          </li>
-        ))}
-      </ul>
-      {commit === null && (
-        <p className="notice">
-          Falta compilar Utilidades. Ejecuta <code>node scripts/build-utilities.mjs</code> en el repositorio y vuelve a esta pestaña.
+    <div className="page">
+      <div className="hero-util">
+        <h2>Calculadoras, conversores, editores y generadores, sin salir de tu PC</h2>
+        <p>
+          Se abren en una ventana aparte que no puede conectarse a internet ni tocar el resto de la app. Los enlaces externos solo se abren en tu
+          navegador si lo confirmas.
+        </p>
+        <button type="button" className="btn primary big" disabled={!ready} onClick={() => open()}>
+          {status?.preparing ? <LoaderCircle size={18} className="spin" /> : <SquareArrowOutUpRight size={18} />}
+          {status?.preparing ? "Preparando…" : "Abrir Utilidades"}
+        </button>
+      </div>
+
+      {status && !status.commit && !status.preparing && (
+        <p className="callout warn">
+          Esta copia de Toolbox no incluye Utilidades. Si la has compilado tú, ejecuta <code>node scripts/build-utilities.mjs</code> y vuelve a esta
+          sección.
         </p>
       )}
-      <button type="button" className="primary" disabled={!commit} onClick={open}>
-        Abrir Utilidades
-      </button>
       {error && (
-        <p className="job-error" role="alert">
+        <p className="callout error" role="alert">
           {error}
         </p>
       )}
-      <p className="muted">
-        Se abren en una ventana aparte que no puede hablar con el resto de la app ni conectarse a internet. Los enlaces externos
-        solo se abren en tu navegador si lo confirmas.
-      </p>
-      {commit && (
-        <p className="muted">
-          Basado en OpenJellyKit (licencia MIT), versión fijada <code>{commit.slice(0, 12)}</code>. Es un
-          proyecto independiente.
+
+      <section className="block" aria-labelledby="util-cats">
+        <div className="block-head">
+          <h2 id="util-cats">Ir directamente a</h2>
+        </div>
+        <div className="cat-grid">
+          {CATEGORIES.map((c) => (
+            <button key={c.path} type="button" className="cat" disabled={!ready} onClick={() => open(c.path)}>
+              {c.icon}
+              {c.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {status?.commit && (
+        <p className="muted small">
+          Basado en OpenJellyKit (licencia MIT), versión <code>{status.commit.slice(0, 12)}</code>. Es un proyecto independiente de Toolbox.
         </p>
       )}
-    </>
+    </div>
   );
 }

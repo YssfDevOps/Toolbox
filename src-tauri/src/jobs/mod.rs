@@ -182,6 +182,15 @@ impl JobQueue {
         }
     }
 
+    /// Quita de la lista los trabajos terminados (no borra sus archivos). `None`: todos los terminados.
+    pub fn dismiss(&self, id: Option<JobId>) {
+        let mut st = self.inner.state.lock().unwrap();
+        st.jobs.retain(|e| {
+            let finished = matches!(e.view.state, JobState::Done | JobState::Failed | JobState::Cancelled);
+            !(finished && id.is_none_or(|i| i == e.view.id))
+        });
+    }
+
     pub fn list(&self) -> Vec<JobView> {
         self.inner.state.lock().unwrap().jobs.iter().map(|e| e.view.clone()).collect()
     }
@@ -267,6 +276,27 @@ mod tests {
         }));
         let v = wait_for(&q, id, JobState::Done);
         assert_eq!(v.progress, Some(1.0));
+    }
+
+    #[test]
+    fn dismiss_only_removes_finished_jobs() {
+        let q = JobQueue::new(1, |_| {});
+        let done = q.submit("t", "a".into(), Box::new(|_| Ok(())));
+        wait_for(&q, done, JobState::Done);
+        let (tx, rx) = std::sync::mpsc::channel::<()>();
+        let rx = Mutex::new(rx);
+        let busy = q.submit("t", "b".into(), Box::new(move |_| {
+            let _ = rx.lock().unwrap().recv_timeout(Duration::from_secs(5));
+            Ok(())
+        }));
+        wait_for(&q, busy, JobState::Running);
+        q.dismiss(None);
+        assert!(q.get(done).is_none());
+        assert!(q.get(busy).is_some());
+        tx.send(()).unwrap();
+        wait_for(&q, busy, JobState::Done);
+        q.dismiss(Some(busy));
+        assert!(q.list().is_empty());
     }
 
     #[test]

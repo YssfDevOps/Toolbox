@@ -19,7 +19,8 @@
           "path": "bin/ffprobe.exe",
           "sha256": "df0199f606faa88e9ad192732a7c3987acfb647663534c297772e17730611a08"
         }
-      }
+      },
+      "size": 119467219
     },
     {
       "id": "imagemagick",
@@ -36,7 +37,8 @@
           "path": "magick.exe",
           "sha256": "26ca6d34e6cf944646f76a8daf0f5c19f5f0ffc2bbbf2ce7ed4ec9dcec890735"
         }
-      }
+      },
+      "size": 12320818
     },
     {
       "id": "pandoc",
@@ -53,7 +55,8 @@
           "path": "pandoc.exe",
           "sha256": "81b551129ae36faa420e07223390252547af92e00e2cc570bc57fee61ccbc623"
         }
-      }
+      },
+      "size": 43614099
     },
     {
       "id": "libreoffice",
@@ -70,7 +73,8 @@
           "path": "program/soffice.exe",
           "sha256": "6c55b6200376b5b6cf75971f3985606c6c0886460d7c83caa39a1ccf531142f1"
         }
-      }
+      },
+      "size": 372000000
     },
     {
       "id": "yt-dlp",
@@ -87,7 +91,8 @@
           "path": "yt-dlp.exe",
           "sha256": "ac8abef21e2c2a6a341cff7969b05497aad40390b22beb5ab1bd1cdcf8792df5"
         }
-      }
+      },
+      "size": 23634477
     },
     {
       "id": "deno",
@@ -104,7 +109,8 @@
           "path": "deno.exe",
           "sha256": "0c4af03c7512cd49fb3133539a75d4df13359ea4dc60fbf0029c8303ec061b88"
         }
-      }
+      },
+      "size": 44360302
     },
     {
       "id": "7zip",
@@ -121,7 +127,8 @@
           "path": "Files/7-Zip/7z.exe",
           "sha256": "dc0493429fe28136fcb177a0e77c9875cbb3b0bff5f2f8eeba4df302e98cef76"
         }
-      }
+      },
+      "size": 2003456
     },
     {
       "id": "jre",
@@ -138,7 +145,8 @@
           "path": "bin/java.exe",
           "sha256": "d412ea875f8d8441db42c15dfacb52d95e76ceaee72d58f4ef81c7a9e5836707"
         }
-      }
+      },
+      "size": 58599439
     },
     {
       "id": "qpdf",
@@ -155,7 +163,8 @@
           "path": "bin/qpdf.exe",
           "sha256": "7426cec9dcbbe47d828205c0ef8d2c67596e8dd52cf6295125cf627f94c98766"
         }
-      }
+      },
+      "size": 28114690
     },
     {
       "id": "tesseract",
@@ -189,7 +198,8 @@
           "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata/ced78752cc61322fb554c280d13360b35b8684e4/osd.traineddata",
           "sha256": "e19f2ae860792fdf372cf48d8ce70ae5da3c4052962fe22e9de1f680c374bb0e"
         }
-      ]
+      ],
+      "size": 102460795
     },
     {
       "id": "stirling-pdf",
@@ -206,7 +216,8 @@
           "path": "Stirling-PDF-server.jar",
           "sha256": "172cd530c5f4ae549a27116e737ae51f18d1c84c1270cb69e5cb86ebc699cf1f"
         }
-      }
+      },
+      "size": 231607117
     }
   ]
 }

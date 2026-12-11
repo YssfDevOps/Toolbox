@@ -1,7 +1,7 @@
 {
-  "name": "local-toolbox",
+  "name": "toolbox",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -15,11 +15,15 @@
     "predev": "node scripts/copy-pdfjs.mjs",
     "prebuild": "node scripts/copy-pdfjs.mjs",
     "utilities": "node scripts/build-utilities.mjs",
-    "audit:utilities": "node scripts/audit-utilities.mjs"
+    "audit:utilities": "node scripts/audit-utilities.mjs",
+    "demo": "node scripts/copy-pdfjs.mjs && vite --mode demo --port 1430"
   },
   "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.1",
+    "@fontsource-variable/instrument-sans": "^5.3.1",
     "@tauri-apps/api": "^2",
     "@tauri-apps/plugin-dialog": "^2.9.0",
+    "lucide-react": "^1.90.0",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"

@@ -13,6 +13,10 @@ pub struct Settings {
     pub receive_dir: Option<PathBuf>,
     /// Recibir aunque la pestaña Enviar esté cerrada.
     pub always_receive: bool,
+    /// "system", "light" o "dark".
+    pub theme: String,
+    /// Ya se ha mostrado la bienvenida (la primera vez se ofrece instalar los componentes).
+    pub welcomed: bool,
 }
 
 impl Default for Settings {
@@ -23,6 +27,8 @@ impl Default for Settings {
             device_alias: default_alias(),
             receive_dir: None,
             always_receive: false,
+            theme: "system".into(),
+            welcomed: false,
         }
     }
 }
@@ -77,6 +83,8 @@ mod tests {
             device_alias: "Mi PC".into(),
             receive_dir: Some(PathBuf::from(r"E:\Recibidos")),
             always_receive: true,
+            theme: "dark".into(),
+            welcomed: true,
         };
         s.save(&file).unwrap();
         assert_eq!(Settings::load(&file), s);

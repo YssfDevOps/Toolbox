@@ -285,7 +285,48 @@ fn unzip_outputs(zip_path: &Path, dir: &Path, stem: &str, suffix: &str, ext: &st
     Ok(names.len())
 }
 
-pub fn submit(svc: &Services, inputs: Vec<PathBuf>, op: PdfOp, out_dir: Option<PathBuf>) -> Result<JobId, PdfError> {
+fn stem_of(p: &Path) -> String {
+    p.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "documento".into())
+}
+
+fn name_of(p: &Path) -> String {
+    p.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default()
+}
+
+/// Nombre por defecto al unir: «A + B», «A + B + C» o «A + B + C y 2 más», sin pasar de ~100 caracteres.
+pub fn merged_stem(inputs: &[PathBuf]) -> String {
+    let stems: Vec<String> = inputs.iter().map(|p| stem_of(p)).collect();
+    let shown = if stems.len() <= 3 { stems.len() } else { 3 };
+    let mut s = stems[..shown].join(" + ");
+    if stems.len() > shown {
+        s.push_str(&format!(" y {} más", stems.len() - shown));
+    }
+    if s.chars().count() > 100 {
+        s = format!("{} y {} más", stems[0].chars().take(60).collect::<String>(), stems.len() - 1);
+    }
+    crate::download::progress::safe_stem(&s)
+}
+
+/// «A.pdf y B.pdf», «A.pdf, B.pdf y C.pdf», «A.pdf, B.pdf y 3 más».
+pub fn list_names(inputs: &[PathBuf]) -> String {
+    let names: Vec<String> = inputs.iter().map(|p| name_of(p)).collect();
+    match names.len() {
+        0 => String::new(),
+        1 => names[0].clone(),
+        2 | 3 => format!("{} y {}", names[..names.len() - 1].join(", "), names[names.len() - 1]),
+        n => format!("{}, {} y {} más", names[0], names[1], n - 2),
+    }
+}
+
+/// Nombre que escribe el usuario: sin caracteres prohibidos y sin la extensión, si la ha puesto.
+pub fn clean_name(name: &str, ext: &str) -> Option<String> {
+    let t = name.trim();
+    let t = t.strip_suffix(&format!(".{ext}")).or_else(|| t.strip_suffix(&format!(".{}", ext.to_uppercase()))).unwrap_or(t);
+    let s = crate::download::progress::safe_stem(t);
+    (!t.trim().is_empty()).then_some(s)
+}
+
+pub fn submit(svc: &Services, inputs: Vec<PathBuf>, op: PdfOp, out_dir: Option<PathBuf>, name: Option<String>) -> Result<JobId, PdfError> {
     if inputs.is_empty() {
         return Err(PdfError::Rejected("Elige un archivo.".into()));
     }
@@ -306,9 +347,18 @@ pub fn submit(svc: &Services, inputs: Vec<PathBuf>, op: PdfOp, out_dir: Option<P
     drop(req);
     let first = inputs[0].clone();
     let dir = out_dir.or_else(|| first.parent().map(Path::to_path_buf)).unwrap_or_default();
-    let stem = first.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "documento".into());
-    let name = first.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
-    let title = if inputs.len() > 1 { format!("{name} y {} más · {}", inputs.len() - 1, label(&op)) } else { format!("{name} · {}", label(&op)) };
+    let ext = req_ext(&op, &inputs);
+    let custom = name.as_deref().and_then(|n| clean_name(n, ext));
+    let (stem, own_name) = match (&custom, &op) {
+        (Some(c), _) => (c.clone(), true),
+        (None, PdfOp::Merge) => (merged_stem(&inputs), true),
+        (None, _) => (stem_of(&first), false),
+    };
+    let title = match &op {
+        PdfOp::Merge => format!("Unir {}", list_names(&inputs)),
+        PdfOp::FromImages if inputs.len() > 1 => format!("{} · {}", list_names(&inputs), label(&op)),
+        _ => format!("{} · {}", name_of(&first), label(&op)),
+    };
     let svc2 = svc.clone();
     Ok(svc.queue.submit("pdf", title, Box::new(move |ctx| {
         let _guard = svc2.pdf.begin_job();
@@ -330,12 +380,17 @@ pub fn submit(svc: &Services, inputs: Vec<PathBuf>, op: PdfOp, out_dir: Option<P
                 Ok(())
             }
             Body::Single => {
-                let reserved = crate::output::reserve(&dir, &stem, req.suffix, req.ext)?;
+                let reserved = crate::output::reserve(&dir, &stem, if own_name { "" } else { req.suffix }, req.ext)?;
                 ctx.track_output(reserved.clone());
                 crate::convert::finish_output(&raw, &reserved).map_err(|e| JobError::Failed(e.to_string()))
             }
         }
     })))
+}
+
+/// Extensión del resultado (para quitarla del nombre que escriba el usuario).
+fn req_ext(op: &PdfOp, inputs: &[PathBuf]) -> &'static str {
+    op.request(inputs).map(|r| r.ext).unwrap_or("pdf")
 }
 
 pub fn label(op: &PdfOp) -> &'static str {
@@ -391,6 +446,26 @@ mod tests {
         assert_eq!(op.key(), "split");
         let op: PdfOp = serde_json::from_str(r#"{"op":"redactAreas","areas":[{"page":1,"x":1,"y":2,"width":3,"height":4}]}"#).unwrap();
         assert_eq!(op.key(), "redactAreas");
+    }
+
+    #[test]
+    fn merged_names_list_the_inputs() {
+        let p = |v: &[&str]| v.iter().map(|s| PathBuf::from(format!("C:/d/{s}.pdf"))).collect::<Vec<_>>();
+        assert_eq!(merged_stem(&p(&["Factura", "Recibo"])), "Factura + Recibo");
+        assert_eq!(merged_stem(&p(&["a", "b", "c"])), "a + b + c");
+        assert_eq!(merged_stem(&p(&["a", "b", "c", "d", "e"])), "a + b + c y 2 más");
+        assert!(merged_stem(&p(&[&"x".repeat(90), &"y".repeat(90)])).chars().count() <= 100);
+        assert_eq!(list_names(&p(&["a", "b"])), "a.pdf y b.pdf");
+        assert_eq!(list_names(&p(&["a", "b", "c"])), "a.pdf, b.pdf y c.pdf");
+        assert_eq!(list_names(&p(&["a", "b", "c", "d"])), "a.pdf, b.pdf y 2 más");
+    }
+
+    #[test]
+    fn custom_names_are_cleaned() {
+        assert_eq!(clean_name("Contrato final.pdf", "pdf").as_deref(), Some("Contrato final"));
+        assert_eq!(clean_name("  a/b:c  ", "pdf").as_deref(), Some("a b c"));
+        assert_eq!(clean_name("   ", "pdf"), None);
+        assert_eq!(clean_name("informe.PDF", "pdf").as_deref(), Some("informe"));
     }
 
     #[test]

@@ -2,5 +2,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    local_toolbox_lib::run()
+    // Relanzada como administrador solo para crear las reglas del cortafuegos.
+    if std::env::args().any(|a| a == toolbox_lib::firewall::CLI_FLAG) {
+        std::process::exit(toolbox_lib::firewall::cli());
+    }
+    toolbox_lib::run()
 }

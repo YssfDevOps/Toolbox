@@ -28,7 +28,7 @@ pub fn explain(tail: &str) -> String {
     if t.contains("drm") {
         "Este contenido está protegido con DRM y no se puede descargar.".into()
     } else if t.contains("private") || t.contains("sign in") || t.contains("login") || t.contains("log in") || t.contains("members-only") {
-        "Este contenido es privado o pide iniciar sesión. Local Toolbox no usa tus cookies ni tu cuenta.".into()
+        "Este contenido es privado o pide iniciar sesión. Toolbox no usa tus cookies ni tu cuenta.".into()
     } else if t.contains("unsupported url") {
         "Este sitio o este enlace no está admitido.".into()
     } else if t.contains("unavailable") || t.contains("removed") || t.contains("404") {

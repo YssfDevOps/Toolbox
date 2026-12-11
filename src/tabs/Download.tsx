@@ -1,28 +1,34 @@
+import { Clapperboard, Download as DownloadIcon, Link2, LoaderCircle, Music, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { api, type MediaInfo } from "../api";
-import JobList from "../components/JobList";
-import OutputPicker from "../components/OutputPicker";
+import ActionBar from "../components/ActionBar";
+import { SectionResults } from "../components/Results";
+import { Gate } from "../components/Setup";
 
-const HEIGHTS = [2160, 1440, 1080, 720, 480];
+const HEIGHTS = [2160, 1440, 1080, 720, 480, 360];
 
 function isWebLink(text: string) {
   return /^https?:\/\/[^\s/?#]+/i.test(text.trim());
 }
 
-function minutes(seconds: number | null) {
+function duration(seconds: number | null) {
   if (!seconds) return null;
-  const m = Math.floor(seconds / 60);
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
   const s = Math.round(seconds % 60);
-  return `${m}:${String(s).padStart(2, "0")}`;
+  return h ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${m}:${String(s).padStart(2, "0")}`;
 }
+
+const heightLabel = (h: number) => (h === 2160 ? "4K" : h === 1440 ? "2K" : `${h}p`);
 
 export default function Download() {
   const [url, setUrl] = useState("");
   const [info, setInfo] = useState<MediaInfo | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [probing, setProbing] = useState(false);
+  const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [format, setFormat] = useState<"mp4" | "mp3">("mp4");
-  const [height, setHeight] = useState<string>("best");
+  const [height, setHeight] = useState<number | null>(null);
   const [outDir, setOutDir] = useState<string | null>(null);
 
   async function probe(e: FormEvent) {
@@ -30,29 +36,32 @@ export default function Download() {
     setInfo(null);
     setError(null);
     if (!isWebLink(url)) {
-      setError("Pega un enlace que empiece por http:// o https://");
+      setError("Pega un enlace completo, que empiece por http:// o https://");
       return;
     }
-    setBusy(true);
+    setProbing(true);
     try {
       setInfo(await api.downloadProbe(url.trim()));
-      setHeight("best");
+      setHeight(null);
     } catch (err) {
       setError(String(err));
     } finally {
-      setBusy(false);
+      setProbing(false);
     }
   }
 
   async function start() {
     if (!info) return;
+    setStarting(true);
+    setError(null);
     try {
-      const maxHeight = format === "mp4" && height !== "best" ? Number(height) : null;
-      await api.downloadStart(url.trim(), info.title, { format, maxHeight }, outDir);
+      await api.downloadStart(url.trim(), info.title, { format, maxHeight: format === "mp4" ? height : null }, outDir);
       setInfo(null);
       setUrl("");
     } catch (err) {
       setError(String(err));
+    } finally {
+      setStarting(false);
     }
   }
 
@@ -60,69 +69,120 @@ export default function Download() {
   const heights = HEIGHTS.filter((h) => h <= top);
 
   return (
-    <>
-      <h1>Descargar</h1>
-      <p className="lede">Vídeo o audio de un enlace, con yt-dlp.</p>
-      <p className="notice">
-        Para uso personal. Respeta las condiciones de cada sitio y los derechos de autor. No se descargan contenidos con DRM ni
-        privados, y la app no usa tus cookies ni tus cuentas.
-      </p>
-      <form className="url-form" onSubmit={probe}>
-        <label htmlFor="dl-url">Enlace</label>
-        <div className="row">
-          <input
-            id="dl-url"
-            type="url"
-            inputMode="url"
-            spellCheck={false}
-            autoComplete="off"
-            placeholder="https://"
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-          />
-          <button type="submit" className="secondary" disabled={busy || !url.trim()}>
-            {busy ? "Consultando…" : "Consultar"}
-          </button>
-        </div>
-      </form>
-      {error && <p className="job-error" role="alert">{error}</p>}
-      {info && (
-        <div className="media-card">
-          <p className="media-title">{info.title}</p>
-          {minutes(info.duration) && <p className="muted">Duración {minutes(info.duration)}</p>}
-          <fieldset className="targets">
-            <legend>Formato</legend>
-            <div className="chips">
-              <label className="radio-chip">
-                <input type="radio" name="fmt" checked={format === "mp4"} onChange={() => setFormat("mp4")} />
-                Vídeo (MP4)
-              </label>
-              <label className="radio-chip">
-                <input type="radio" name="fmt" checked={format === "mp3"} onChange={() => setFormat("mp3")} />
-                Solo audio (MP3)
-              </label>
-            </div>
-          </fieldset>
-          {format === "mp4" && (
-            <div className="field">
-              <label htmlFor="dl-quality">Calidad</label>
-              <select id="dl-quality" value={height} onChange={(e) => setHeight(e.target.value)}>
-                <option value="best">La mejor disponible</option>
-                {heights.map((h) => (
-                  <option key={h} value={String(h)}>
-                    {h === 2160 ? "4K (2160p)" : `${h}p`}
-                  </option>
-                ))}
-              </select>
-            </div>
+    <div className="page">
+      <Gate need="download" what="descargar vídeo y audio">
+        <form className="url-bar" onSubmit={probe}>
+          <label htmlFor="dl-url" className="sr-only">
+            Enlace del vídeo o del audio
+          </label>
+          <div className="search">
+            <Link2 size={18} />
+            <input
+              id="dl-url"
+              className="input"
+              type="url"
+              inputMode="url"
+              spellCheck={false}
+              autoComplete="off"
+              placeholder="Pega aquí el enlace del vídeo o de la canción"
+              value={url}
+              onChange={(e) => {
+                setUrl(e.target.value);
+                if (info) setInfo(null);
+              }}
+            />
+          </div>
+          {url && !probing && (
+            <button type="button" className="btn quiet icon" onClick={() => (setUrl(""), setInfo(null), setError(null))} aria-label="Borrar el enlace" title="Borrar el enlace">
+              <X size={16} />
+            </button>
           )}
-          <OutputPicker dir={outDir} onChange={setOutDir} fallback="la carpeta Descargas" />
-          <button type="button" className="primary" onClick={start}>
-            Descargar {format.toUpperCase()}
+          <button type="submit" className="btn primary" disabled={probing || !url.trim()}>
+            {probing ? <LoaderCircle size={17} className="spin" /> : null}
+            {probing ? "Buscando…" : "Buscar"}
           </button>
-        </div>
-      )}
-      <JobList kind="download" />
-    </>
+        </form>
+
+        {error && (
+          <p className="callout error" role="alert">
+            {error}
+          </p>
+        )}
+
+        {info && (
+          <>
+            <div className="media">
+              <span className="media-thumb">{format === "mp3" ? <Music size={28} /> : <Clapperboard size={28} />}</span>
+              <div className="stack" style={{ gap: 4 }}>
+                <p className="media-title">{info.title}</p>
+                <p className="media-meta">
+                  {[duration(info.duration) && `Duración ${duration(info.duration)}`, top ? `Hasta ${heightLabel(top)}` : null].filter(Boolean).join(". ")}
+                </p>
+              </div>
+            </div>
+
+            <section className="block" aria-labelledby="dl-what">
+              <div className="block-head">
+                <h2 id="dl-what">Qué quieres guardar</h2>
+              </div>
+              <div className="choice-cards">
+                <label className="choice card">
+                  <input type="radio" name="fmt" checked={format === "mp4"} onChange={() => setFormat("mp4")} />
+                  <span className="row" style={{ gap: 8 }}>
+                    <Clapperboard size={17} /> Vídeo
+                  </span>
+                  <small>MP4, se abre en cualquier sitio</small>
+                </label>
+                <label className="choice card">
+                  <input type="radio" name="fmt" checked={format === "mp3"} onChange={() => setFormat("mp3")} />
+                  <span className="row" style={{ gap: 8 }}>
+                    <Music size={17} /> Solo audio
+                  </span>
+                  <small>MP3, para escuchar</small>
+                </label>
+              </div>
+            </section>
+
+            {format === "mp4" && heights.length > 0 && (
+              <section className="block" aria-labelledby="dl-q">
+                <div className="block-head">
+                  <h2 id="dl-q">Calidad</h2>
+                  <span className="hint">Más calidad, archivo más grande</span>
+                </div>
+                <div className="choices">
+                  <button type="button" className="choice" aria-pressed={height === null} onClick={() => setHeight(null)}>
+                    La mejor
+                  </button>
+                  {heights.map((h) => (
+                    <button key={h} type="button" className="choice" aria-pressed={height === h} onClick={() => setHeight(h)}>
+                      {heightLabel(h)}
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            <ActionBar
+              outDir={outDir}
+              onOutDir={setOutDir}
+              useDownloads
+              label={format === "mp3" ? "Descargar audio" : "Descargar vídeo"}
+              icon={<DownloadIcon size={18} />}
+              onRun={start}
+              busy={starting}
+            />
+          </>
+        )}
+
+        {!info && !error && (
+          <p className="muted small">
+            Funciona con YouTube y con cientos de webs más. Solo para uso personal: respeta los derechos de autor y las condiciones de cada web. No se
+            descargan contenidos con DRM ni privados, y Toolbox no usa tus cuentas ni tus cookies.
+          </p>
+        )}
+      </Gate>
+
+      <SectionResults kind="download" title="Descargas" />
+    </div>
   );
 }

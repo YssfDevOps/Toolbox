@@ -1,9 +1,9 @@
 # Third-party components
 
-Local Toolbox does not ship these programs inside its own code. `npm run engines`
-downloads each one from its official source, checks the SHA-256 against
-[`engines/manifest.json`](engines/manifest.json) and unpacks it into
-`%LOCALAPPDATA%\LocalToolbox\engines`. Each keeps its own licence.
+Toolbox does not ship these programs inside its installer. When you install a component from
+the app (or run `npm run engines` while developing), each one is downloaded from its official
+source, checked against the SHA-256 in [`engines/manifest.json`](engines/manifest.json) and
+unpacked into `%LOCALAPPDATA%\io.github.yssfdevops.toolbox\engines`. Each keeps its own licence.
 
 | Component | Version | Licence | Where the hash comes from | Network |
 |---|---|---|---|---|
@@ -45,3 +45,17 @@ telemetry off and no Vercel, Sentry or `NEXT_PUBLIC_*` variables; the build is r
 contains source maps, Vercel analytics or a Sentry DSN. LAME and libheif-js stay separate files
 under their own licences, as OpenJellyKit ships them. The full audit is in
 [docs/utilities-audit.md](docs/utilities-audit.md).
+
+## Bundled with the interface
+
+| Project | Licence |
+|---|---|
+| [React](https://react.dev) | MIT |
+| [Tauri](https://tauri.app) | MIT or Apache-2.0 |
+| [pdf.js](https://mozilla.github.io/pdf.js/) | Apache-2.0 |
+| [Lucide](https://lucide.dev) icons (`lucide-react`) | ISC |
+| [Instrument Sans](https://github.com/Instrument/instrument-sans) (via Fontsource) | SIL Open Font License 1.1 |
+| [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) (via Fontsource) | SIL Open Font License 1.1 |
+
+The fonts are bundled with the app; nothing is loaded from a font CDN.
+

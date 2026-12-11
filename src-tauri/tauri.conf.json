@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Local Toolbox",
-  "version": "0.1.0",
-  "identifier": "local.toolbox.app",
+  "productName": "Toolbox",
+  "version": "0.2.0",
+  "identifier": "io.github.yssfdevops.toolbox",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -12,11 +12,13 @@
   "app": {
     "windows": [
       {
-        "title": "Local Toolbox",
-        "width": 1040,
-        "height": 720,
-        "minWidth": 720,
-        "minHeight": 520
+        "title": "Toolbox",
+        "width": 1180,
+        "height": 780,
+        "minWidth": 800,
+        "minHeight": 560,
+        "center": true,
+        "visible": true
       }
     ],
     "security": {
@@ -34,6 +36,29 @@
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "publisher": "Toolbox",
+    "shortDescription": "Convertir, descargar, PDF y enviar al móvil, todo en tu PC",
+    "longDescription": "Toolbox reúne herramientas para convertir archivos, descargar vídeo y audio, trabajar con PDF y enviar archivos al móvil. Todo se procesa en tu PC.",
+    "category": "Utility",
+    "copyright": "Toolbox contributors",
+    "resources": [
+      "resources/*"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "Spanish",
+          "English"
+        ],
+        "displayLanguageSelector": false,
+        "installerIcon": "icons/icon.ico"
+      },
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      }
+    }
   }
 }

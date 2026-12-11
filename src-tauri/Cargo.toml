@@ -1,12 +1,12 @@
 [package]
-name = "local-toolbox"
-version = "0.1.0"
-description = "Herramientas locales para Windows 11"
+name = "toolbox"
+version = "0.2.0"
+description = "Toolbox: convertir, descargar, PDF y enviar, todo en tu PC"
 edition = "2024"
 publish = false
 
 [lib]
-name = "local_toolbox_lib"
+name = "toolbox_lib"
 crate-type = ["rlib"]
 
 [features]
@@ -32,7 +32,7 @@ hex = "0.4"
 thiserror = "2"
 tokio-util = "0.7"
 uuid = { version = "1", features = ["v4"] }
-windows-sys = { version = "0.59", features = ["Win32_Security_Cryptography", "Win32_Foundation", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_Security"] }
+windows-sys = { version = "0.59", features = ["Win32_Security_Cryptography", "Win32_Foundation", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_Security", "Win32_UI_Shell", "Win32_System_Registry"] }
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "net", "io-util", "fs", "sync", "time", "macros"] }
 hyper = { version = "1.13.1", features = ["server", "client", "http1"] }
 hyper-util = { version = "0.1.22", features = ["tokio"] }

@@ -6,6 +6,7 @@
 // WebView2 solo en 127.0.0.1. Con --build la genera: compila con la feature y MUEVE el ejecutable a
 // src-tauri/target/audit/release, para que en target/release nunca quede uno con depuración.
 // Uso: node scripts/utilities-inapp.mjs [--build] [--exe <local-toolbox.exe>] [--limit N]
+import { dataRoot } from "./paths.mjs";
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, renameSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -16,7 +17,7 @@ const argv = process.argv.slice(2);
 const value = (f) => (argv.indexOf(f) >= 0 ? argv[argv.indexOf(f) + 1] : undefined);
 const exe = value("--exe") ?? fileURLToPath(new URL("../src-tauri/target/audit/release/local-toolbox.exe", import.meta.url));
 const limit = Number(value("--limit") ?? Infinity);
-const site = join(process.env.LOCALAPPDATA ?? "", "LocalToolbox", "utilities");
+const site = join(dataRoot(), "utilities");
 // Puerto fijo: si WebView2 reutiliza su proceso del arranque anterior, sigue siendo el mismo.
 const port = Number(value("--port") ?? 9301);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

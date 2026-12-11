@@ -27,3 +27,4 @@ public/pdfjs/
 # Raw Utilities audit output (summary.json is kept)
 .superpowers/utilities-audit/*
 !.superpowers/utilities-audit/summary.json
+src-tauri/resources/utilities.zip

@@ -1,14 +1,14 @@
 #![cfg(feature = "engine-tests")]
 mod common;
 use common::*;
-use local_toolbox_lib::convert;
-use local_toolbox_lib::jobs::JobState;
+use toolbox_lib::convert;
+use toolbox_lib::jobs::JobState;
 use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
-fn convert_ok(svc: &local_toolbox_lib::services::Services, input: std::path::PathBuf, target: &str) -> std::path::PathBuf {
+fn convert_ok(svc: &toolbox_lib::services::Services, input: std::path::PathBuf, target: &str) -> std::path::PathBuf {
     let v = wait(svc, convert::submit(svc, input, target, None).unwrap());
     assert_eq!(v.state, JobState::Done, "{:?}", v.error);
     let out = v.outputs[0].clone();

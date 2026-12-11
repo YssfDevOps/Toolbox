@@ -1,8 +1,38 @@
-import { useCallback, useEffect, useState } from "react";
-import { api, type Target } from "../api";
-import DropZone from "../components/DropZone";
-import JobList from "../components/JobList";
-import OutputPicker from "../components/OutputPicker";
+import { ArrowLeftRight, Shuffle } from "lucide-react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { api, type ComponentId, type Target } from "../api";
+import ActionBar from "../components/ActionBar";
+import FileTray from "../components/FileTray";
+import { kindOf, plural } from "../components/files";
+import { SectionResults } from "../components/Results";
+import { Gate } from "../components/Setup";
+
+const ENGINE_COMPONENT: Record<Target["engine"], ComponentId> = { ffmpeg: "media", magick: "images", pandoc: "documents", libreoffice: "documents" };
+
+const GROUPS: { name: string; test: (t: Target) => boolean }[] = [
+  { name: "Vídeo", test: (t) => t.engine === "ffmpeg" && ["mp4", "mkv", "webm", "mov", "avi", "gif"].includes(t.ext) },
+  { name: "Audio", test: (t) => t.engine === "ffmpeg" && !["mp4", "mkv", "webm", "mov", "avi", "gif"].includes(t.ext) },
+  { name: "Imagen", test: (t) => t.engine === "magick" },
+  { name: "Documento", test: (t) => t.engine === "pandoc" || t.engine === "libreoffice" },
+];
+
+const WHAT: Record<ComponentId, string> = {
+  media: "convertir vídeo y audio",
+  images: "convertir imágenes",
+  documents: "convertir documentos",
+  download: "descargar",
+  pdf: "trabajar con PDF",
+};
+
+function MaybeGate({ need, children }: { need: ComponentId | null; children: ReactNode }) {
+  return need ? (
+    <Gate need={need} what={WHAT[need]}>
+      {children}
+    </Gate>
+  ) : (
+    <>{children}</>
+  );
+}
 
 export default function Convert() {
   const [files, setFiles] = useState<string[]>([]);
@@ -10,67 +40,109 @@ export default function Convert() {
   const [chosen, setChosen] = useState<string | null>(null);
   const [outDir, setOutDir] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  const onFiles = useCallback((paths: string[]) => {
-    setFiles(paths);
-    setChosen(null);
-    setError(null);
-  }, []);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (files.length === 0) return setTargets(null);
+    setError(null);
+    if (files.length === 0) {
+      setTargets(null);
+      return;
+    }
     let alive = true;
-    api.convertTargets(files).then((t) => alive && setTargets(t));
+    api
+      .convertTargets(files)
+      .then((t) => {
+        if (!alive) return;
+        setTargets(t);
+        setChosen((c) => (c && t.some((x) => x.ext === c) ? c : null));
+      })
+      .catch((e) => alive && setError(String(e)));
     return () => {
       alive = false;
     };
   }, [files]);
 
+  const target = targets?.find((t) => t.ext === chosen) ?? null;
+  const groups = useMemo(() => GROUPS.map((g) => ({ ...g, items: (targets ?? []).filter(g.test) })).filter((g) => g.items.length), [targets]);
+  const mixed = new Set(files.map(kindOf)).size > 1;
+
   async function start() {
     if (!chosen) return;
+    setBusy(true);
+    setError(null);
     try {
       await api.convertStart(files, chosen, outDir);
       setFiles([]);
       setChosen(null);
     } catch (e) {
       setError(String(e));
+    } finally {
+      setBusy(false);
     }
   }
 
   return (
-    <>
-      <h1>Convertir</h1>
-      <p className="lede">Audio, vídeo, imágenes y documentos. El original no se toca.</p>
-      <DropZone files={files} onFiles={onFiles} hint="Suelta aquí los archivos que quieras convertir." />
+    <div className="page">
+      <FileTray
+        files={files}
+        onChange={setFiles}
+        title="Suelta aquí lo que quieras convertir"
+        hint="Vídeo, audio, imágenes, Word, Excel, PowerPoint, Markdown… También puedes pulsar para elegir los archivos."
+        icon={<Shuffle size={24} />}
+      />
+
       {targets && targets.length === 0 && (
-        <p className="notice">
+        <p className="callout warn">
           {files.length > 1
-            ? "Estos archivos no tienen ningún formato de salida en común. Conviértelos por separado."
-            : "Todavía no se puede convertir este tipo de archivo."}
+            ? mixed
+              ? "Estos archivos no tienen ningún formato de destino en común. Conviértelos por tandas del mismo tipo."
+              : "Estos archivos no tienen ningún formato de destino en común."
+            : "Este tipo de archivo todavía no se puede convertir."}
         </p>
       )}
-      {targets && targets.length > 0 && (
-        <fieldset className="targets">
-          <legend>Convertir a</legend>
-          <div className="chips">
-            {targets.map((t) => (
-              <button key={t.ext} type="button" className="chip" aria-pressed={chosen === t.ext} onClick={() => setChosen(t.ext)}>
-                {t.label}
-              </button>
+
+      {groups.length > 0 && (
+        <section className="block" aria-labelledby="conv-to">
+          <div className="block-head">
+            <h2 id="conv-to">Convertir a</h2>
+            {files.length > 1 && <span className="hint">Formatos que sirven para todos los archivos elegidos</span>}
+          </div>
+          <div className="stack" style={{ gap: 14 }}>
+            {groups.map((g) => (
+              <div key={g.name} className="choice-group">
+                {groups.length > 1 && <h3>{g.name}</h3>}
+                <div className="choices">
+                  {g.items.map((t) => (
+                    <button key={t.ext} type="button" className="choice" aria-pressed={chosen === t.ext} onClick={() => setChosen(t.ext)}>
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
-        </fieldset>
+        </section>
       )}
-      {files.length > 0 && (
-        <>
-          <OutputPicker dir={outDir} onChange={setOutDir} />
-          <button type="button" className="primary" disabled={!chosen} onClick={start}>
-            {chosen ? `Convertir a ${chosen.toUpperCase()}` : "Elige un formato"}
-          </button>
-        </>
+
+      {files.length > 0 && targets && targets.length > 0 && (
+        <MaybeGate need={target ? ENGINE_COMPONENT[target.engine] : null}>
+          <ActionBar
+            outDir={outDir}
+            onOutDir={setOutDir}
+            source={files[0]}
+            label={chosen ? `Convertir ${files.length > 1 ? plural(files.length, "archivo", "archivos") + " " : ""}a ${chosen.toUpperCase()}` : "Elige un formato"}
+            icon={<ArrowLeftRight size={18} />}
+            onRun={start}
+            disabled={!chosen}
+            busy={busy}
+            error={error}
+            note={chosen ? "El resultado se guarda con el mismo nombre y la nueva extensión. Si ya existe, se añade un número: nunca se sobrescribe nada." : undefined}
+          />
+        </MaybeGate>
       )}
-      {error && <p className="job-error">{error}</p>}
-      <JobList kind="convert" />
-    </>
+      {error && files.length === 0 && <p className="callout error">{error}</p>}
+
+      <SectionResults kind="convert" />
+    </div>
   );
 }

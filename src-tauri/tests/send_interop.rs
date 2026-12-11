@@ -1,10 +1,10 @@
 //! Interoperabilidad con el LocalSend-CLI oficial 1.19.0 (solo desarrollo).
 //! Se ejecuta con LT_LOCALSEND_CLI=<ruta a LocalSend-CLI-1.19.0-windows-x86-64.exe>; sin esa
 //! variable las pruebas no hacen nada. Usa los puertos 53317 (nuestro) y 53318 (el CLI).
-use local_toolbox_lib::send::client;
-use local_toolbox_lib::send::identity::Identity;
-use local_toolbox_lib::send::protocol::DeviceInfo;
-use local_toolbox_lib::send::server::{Approver, Decision, IncomingRequest, Server};
+use toolbox_lib::send::client;
+use toolbox_lib::send::identity::Identity;
+use toolbox_lib::send::protocol::DeviceInfo;
+use toolbox_lib::send::server::{Approver, Decision, IncomingRequest, Server};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex};
@@ -29,7 +29,7 @@ impl Approver for Accept {
 
 fn info(id: &Identity) -> DeviceInfo {
     DeviceInfo {
-        alias: "Local Toolbox (prueba)".into(),
+        alias: "Toolbox (prueba)".into(),
         version: "2.1".into(),
         device_model: Some("Windows".into()),
         device_type: Some("desktop".into()),
@@ -99,10 +99,10 @@ async fn we_send_to_the_official_cli() {
         }
     });
     let id = Arc::new(Identity::generate().unwrap());
-    local_toolbox_lib::send::tls::set_client_identity(id.clone());
+    toolbox_lib::send::tls::set_client_identity(id.clone());
     let ours = info(&id);
     // El CLI solo escucha en las IP de la red local, no en loopback.
-    let lan = local_toolbox_lib::send::discovery::private_interfaces().into_iter().next().expect("sin red privada");
+    let lan = toolbox_lib::send::discovery::private_interfaces().into_iter().next().expect("sin red privada");
     let addr = std::net::SocketAddr::new(lan.into(), 53318);
     let mut device = None;
     for _ in 0..20 {
@@ -118,7 +118,7 @@ async fn we_send_to_the_official_cli() {
     let device = device.expect("el CLI no responde a /register");
     assert!(device.verified && device.fingerprint.len() == 64);
     let file = tmp.path().join("para el CLI.txt");
-    std::fs::write(&file, "hola desde Local Toolbox").unwrap();
+    std::fs::write(&file, "hola desde Toolbox").unwrap();
     let cancel = CancellationToken::new();
     let (d2, o3, c2) = (device.clone(), ours.clone(), cancel.clone());
     let sending = tokio::spawn(async move { client::send(&d2, &o3, vec![file], c2, Arc::new(|_, _| {})).await });
@@ -126,7 +126,7 @@ async fn we_send_to_the_official_cli() {
     for _ in 0..40 {
         tokio::time::sleep(Duration::from_millis(500)).await;
         let o = out.lock().unwrap().clone();
-        if o.contains("Local Toolbox (prueba)") && o.contains("para el CLI.txt") && o.contains("Accept?") {
+        if o.contains("Toolbox (prueba)") && o.contains("para el CLI.txt") && o.contains("Accept?") {
             asked = true;
             break;
         }

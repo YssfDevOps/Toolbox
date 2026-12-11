@@ -28,6 +28,47 @@ export interface Settings {
   deviceAlias: string;
   receiveDir: string | null;
   alwaysReceive: boolean;
+  theme: "system" | "light" | "dark";
+  welcomed: boolean;
+}
+
+export interface FileInfo {
+  path: string;
+  name: string;
+  size: number | null;
+  isFile: boolean;
+}
+
+export interface AppInfo {
+  version: string;
+  dataDir: string;
+  downloadsDir: string | null;
+}
+
+export type ComponentId = "media" | "images" | "documents" | "download" | "pdf";
+
+export interface ComponentStatus {
+  id: ComponentId;
+  label: string;
+  description: string;
+  engines: string[];
+  download: number;
+  installed: boolean;
+}
+
+export interface SetupStatus {
+  components: ComponentStatus[];
+  installing: boolean;
+  firewall: boolean;
+}
+
+export interface SetupProgress {
+  engine: string;
+  phase: "download" | "verify" | "extract" | "done";
+  done: number;
+  total: number;
+  index: number;
+  count: number;
 }
 
 export interface MediaInfo {
@@ -137,7 +178,20 @@ export const api = {
   ytdlpCheckNow: () => invoke<UpdateOutcome>("ytdlp_check_now"),
   engineVersions: () => invoke<EngineInfo[]>("engine_versions"),
   onYtdlpUpdate: async (cb: (o: UpdateOutcome) => void) => listen<UpdateOutcome>("ytdlp-update", (e) => cb(e.payload)),
-  pdfStart: (paths: string[], op: PdfOp, outDir: string | null) => invoke<number>("pdf_start", { paths, op, outDir }),
+  pdfStart: (paths: string[], op: PdfOp, outDir: string | null, name: string | null = null) =>
+    invoke<number>("pdf_start", { paths, op, outDir, name }),
+  pdfMergedName: (paths: string[]) => invoke<string>("pdf_merged_name", { paths }),
+  jobReveal: (id: number, index = 0) => invoke<void>("job_reveal", { id, index }),
+  jobOpen: (id: number, index = 0) => invoke<void>("job_open", { id, index }),
+  jobDismiss: (id: number | null) => invoke<void>("job_dismiss", { id }),
+  fileInfo: (paths: string[]) => invoke<FileInfo[]>("file_info", { paths }),
+  appInfo: () => invoke<AppInfo>("app_info"),
+  openDir: (which: "data" | "output" | "receive") => invoke<void>("open_dir", { which }),
+  setupStatus: () => invoke<SetupStatus>("setup_status"),
+  setupInstall: (components: ComponentId[]) => invoke<number>("setup_install", { components }),
+  setupCancel: () => invoke<void>("setup_cancel"),
+  onSetupProgress: async (cb: (p: SetupProgress) => void) => listen<SetupProgress>("setup-progress", (e) => cb(e.payload)),
+  firewallApply: () => invoke<boolean>("firewall_apply"),
   readPdf: async (path: string) => new Uint8Array(await invoke<ArrayBuffer>("read_pdf", { path })),
   pickFilesOf: async (name: string, extensions: string[], multiple = true) => {
     const r = await open({ multiple, directory: false, filters: [{ name, extensions }] });
@@ -153,15 +207,19 @@ export const api = {
   onSendDevices: async (cb: (d: Device[]) => void) => listen<Device[]>("send-devices", (e) => cb(e.payload)),
   onSendIncoming: async (cb: (r: IncomingRequest) => void) => listen<IncomingRequest>("send-incoming", (e) => cb(e.payload)),
   onSendReceived: async (cb: (path: string) => void) => listen<string>("send-received", (e) => cb(e.payload)),
-  utilitiesStatus: () => invoke<{ commit: string | null }>("utilities_status"),
+  utilitiesStatus: () => invoke<{ commit: string | null; preparing: boolean }>("utilities_status"),
   utilitiesOpen: (path: string | null = null) => invoke<void>("utilities_open", { path }),
   onJobChanged: async (cb: (job: JobView) => void) => listen<JobView>("job-changed", (e) => cb(e.payload)),
-  onFileDrop: async (cb: (paths: string[]) => void) =>
+  onFileDrop: async (cb: (paths: string[]) => void, hover?: (over: boolean) => void) =>
     getCurrentWebview().onDragDropEvent((e) => {
-      if (e.payload.type === "drop") cb(e.payload.paths);
+      if (e.payload.type === "drop") {
+        hover?.(false);
+        cb(e.payload.paths);
+      } else if (e.payload.type === "leave") hover?.(false);
+      else hover?.(true);
     }),
-  pickFiles: async () => {
-    const r = await open({ multiple: true, directory: false });
+  pickFiles: async (filters?: { name: string; extensions: string[] }[], multiple = true) => {
+    const r = await open({ multiple, directory: false, filters });
     return r ? (Array.isArray(r) ? r : [r]) : [];
   },
   pickFolder: async () => {

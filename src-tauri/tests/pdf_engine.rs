@@ -1,14 +1,14 @@
 #![cfg(feature = "engine-tests")]
 mod common;
-use local_toolbox_lib::paths::AppPaths;
-use local_toolbox_lib::pdf::engine::PdfEngine;
+use toolbox_lib::paths::AppPaths;
+use toolbox_lib::pdf::engine::PdfEngine;
 use std::sync::Arc;
 
 fn engine(root: &std::path::Path) -> PdfEngine {
     let real = AppPaths::from_env();
     let mut paths = AppPaths::new(root);
     paths.engines = real.engines.clone();
-    PdfEngine::new(paths, Arc::new(local_toolbox_lib::manifest::Engines::bundled(real.engines)))
+    PdfEngine::new(paths, Arc::new(toolbox_lib::manifest::Engines::bundled(real.engines)))
 }
 
 fn get(url: &str) -> u16 {

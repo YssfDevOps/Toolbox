@@ -1,0 +1,67 @@
+name: Publicar versión
+
+# Al subir una etiqueta v* se compila el instalador de Windows y se publica en Releases.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Etiqueta que publicar (por ejemplo v0.2.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Instalador de Windows
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          ref: ${{ inputs.tag || github.ref }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - run: npm ci
+
+      - name: Utilidades dentro del instalador
+        run: node scripts/build-utilities.mjs --zip src-tauri/resources/utilities.zip
+
+      - name: Compilar
+        run: npx tauri build --bundles nsis
+
+      - name: Publicar
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          dir=src-tauri/target/release/bundle/nsis
+          src=$(ls "$dir"/*-setup.exe | head -n 1)
+          exe="$dir/Toolbox-$version-Windows-x64-setup.exe"
+          mv "$src" "$exe"
+          (cd "$dir" && sha256sum "$(basename "$exe")" > SHA256SUMS.txt)
+          notes="Descarga **Toolbox-$version-Windows-x64-setup.exe**, ábrelo y sigue los pasos. No hace falta ser administrador.
+
+          Al abrir Toolbox por primera vez, elige qué herramientas quieres tener listas: se descargan una sola vez de sus webs oficiales y se comprueban con su huella SHA-256.
+
+          Windows puede avisar de que el instalador no es habitual (todavía no está firmado): pulsa **Más información → Ejecutar de todas formas**."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$exe" "$dir/SHA256SUMS.txt" --clobber
+          else
+            gh release create "$TAG" "$exe" "$dir/SHA256SUMS.txt" --title "Toolbox $version" --notes "$notes"
+          fi

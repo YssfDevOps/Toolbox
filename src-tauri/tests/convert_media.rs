@@ -1,8 +1,8 @@
 #![cfg(feature = "engine-tests")]
 mod common;
 use common::*;
-use local_toolbox_lib::convert;
-use local_toolbox_lib::jobs::JobState;
+use toolbox_lib::convert;
+use toolbox_lib::jobs::JobState;
 
 #[test]
 fn mp4_to_mp3_with_hostile_name_keeps_original() {

@@ -14,6 +14,32 @@ pub struct AppState {
     pub last_update: Mutex<Option<crate::download::update::UpdateOutcome>>,
     /// `None` si no se pudo crear la identidad del equipo.
     pub send: Option<std::sync::Arc<crate::send::service::SendService>>,
+    /// Instalación de componentes en curso (para cancelarla).
+    pub setup: Mutex<Option<tokio_util::sync::CancellationToken>>,
+    /// Utilidades se está preparando a partir del instalador.
+    pub utilities_preparing: std::sync::Arc<std::sync::atomic::AtomicBool>,
+}
+
+/// Abre el Explorador: con `select`, mostrando el archivo seleccionado; si no, la carpeta o el archivo
+/// con su programa predeterminado. Las comillas no pueden aparecer en un nombre de Windows.
+fn explorer(target: &std::path::Path, select: bool) -> Result<(), String> {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        let shown = target.to_string_lossy().trim_start_matches(r"\\?\").to_string();
+        let mut cmd = std::process::Command::new(r"C:\Windows\explorer.exe");
+        if select {
+            cmd.raw_arg(format!("/select,\"{shown}\""));
+        } else {
+            cmd.raw_arg(format!("\"{shown}\""));
+        }
+        cmd.spawn().map(|_| ()).map_err(|e| e.to_string())
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = (target, select);
+        Err("Solo disponible en Windows.".into())
+    }
 }
 
 fn ext_of(p: &str) -> String {
@@ -45,18 +71,146 @@ pub fn job_cancel(state: State<AppState>, id: JobId) {
     state.svc.queue.cancel(id);
 }
 
+fn job_output(state: &AppState, id: JobId, index: usize) -> Result<PathBuf, String> {
+    let job = state.svc.queue.get(id).ok_or("Ese trabajo ya no está en la lista.")?;
+    if job.state != crate::jobs::JobState::Done {
+        return Err("El trabajo no ha terminado.".into());
+    }
+    job.outputs.get(index).filter(|p| p.exists()).cloned().ok_or_else(|| "El archivo ya no existe: lo has movido o borrado.".into())
+}
+
 /// Muestra en el Explorador el primer resultado del trabajo `id`.
 #[tauri::command]
 pub fn open_folder(state: State<AppState>, id: JobId) -> Result<(), String> {
-    use std::os::windows::process::CommandExt;
-    let job = state.svc.queue.get(id).ok_or("Trabajo desconocido")?;
-    let target = job.outputs.first().filter(|p| p.exists()).ok_or("El resultado ya no existe")?;
-    // Las comillas no pueden aparecer en un nombre de archivo de Windows.
-    std::process::Command::new(r"C:\Windows\explorer.exe")
-        .raw_arg(format!("/select,\"{}\"", target.display()))
-        .spawn()
-        .map(|_| ())
-        .map_err(|e| e.to_string())
+    explorer(&job_output(&state, id, 0)?, true)
+}
+
+/// Muestra en su carpeta el resultado `index` del trabajo `id`.
+#[tauri::command]
+pub fn job_reveal(state: State<AppState>, id: JobId, index: usize) -> Result<(), String> {
+    explorer(&job_output(&state, id, index)?, true)
+}
+
+/// Abre el resultado `index` del trabajo `id` con su programa predeterminado.
+#[tauri::command]
+pub fn job_open(state: State<AppState>, id: JobId, index: usize) -> Result<(), String> {
+    explorer(&job_output(&state, id, index)?, false)
+}
+
+/// Quita de la lista un trabajo terminado, o todos los terminados.
+#[tauri::command]
+pub fn job_dismiss(state: State<AppState>, id: Option<JobId>) {
+    state.svc.queue.dismiss(id);
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FileInfo {
+    path: String,
+    name: String,
+    size: Option<u64>,
+    is_file: bool,
+}
+
+/// Tamaño y nombre de archivos elegidos, para mostrarlos en la lista.
+#[tauri::command(async)]
+pub fn file_info(paths: Vec<String>) -> Vec<FileInfo> {
+    paths
+        .into_iter()
+        .take(5000)
+        .map(|p| {
+            let meta = std::fs::metadata(&p).ok();
+            let name = std::path::Path::new(&p).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| p.clone());
+            FileInfo { is_file: meta.as_ref().is_some_and(|m| m.is_file()), size: meta.filter(|m| m.is_file()).map(|m| m.len()), name, path: p }
+        })
+        .collect()
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AppInfo {
+    version: String,
+    data_dir: PathBuf,
+    downloads_dir: Option<PathBuf>,
+}
+
+#[tauri::command]
+pub fn app_info(app: AppHandle, state: State<AppState>) -> AppInfo {
+    AppInfo { version: app.package_info().version.to_string(), data_dir: state.svc.paths.root.clone(), downloads_dir: app.path().download_dir().ok() }
+}
+
+/// Abre una de las carpetas de la app: "data", "output" (la de resultados) o "receive" (lo recibido).
+#[tauri::command]
+pub fn open_dir(app: AppHandle, state: State<AppState>, which: String) -> Result<(), String> {
+    let s = state.settings.lock().unwrap().clone();
+    let downloads = app.path().download_dir().ok();
+    let dir = match which.as_str() {
+        "data" => Some(state.svc.paths.root.clone()),
+        "output" => s.output_dir.or(downloads),
+        "receive" => s.receive_dir.or(downloads),
+        _ => None,
+    }
+    .ok_or("Carpeta desconocida.")?;
+    if !dir.is_dir() {
+        return Err("Esa carpeta no existe.".into());
+    }
+    explorer(&dir, false)
+}
+
+// ---- Componentes y cortafuegos ----
+use crate::setup;
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SetupStatus {
+    components: Vec<setup::ComponentStatus>,
+    installing: bool,
+    firewall: bool,
+}
+
+#[tauri::command(async)]
+pub fn setup_status(state: State<'_, AppState>) -> SetupStatus {
+    let app_exe = std::env::current_exe().unwrap_or_default();
+    SetupStatus {
+        components: setup::status(&state.svc.engines),
+        installing: state.setup.lock().unwrap().is_some(),
+        firewall: crate::firewall::is_applied(&state.svc.paths.root, &state.svc.engines, &app_exe),
+    }
+}
+
+/// Descarga e instala los motores de estos componentes. Informa con el evento `setup-progress`.
+#[tauri::command(async)]
+pub fn setup_install(app: AppHandle, state: State<'_, AppState>, components: Vec<String>) -> Result<usize, String> {
+    let cancel = {
+        let mut slot = state.setup.lock().unwrap();
+        if slot.is_some() {
+            return Err("Ya se están instalando componentes.".into());
+        }
+        let c = tokio_util::sync::CancellationToken::new();
+        *slot = Some(c.clone());
+        c
+    };
+    let emit_app = app.clone();
+    let result = setup::install(&state.svc.engines, &components, &setup::HttpFetch, &cancel, &move |p| {
+        let _ = emit_app.emit("setup-progress", p);
+    });
+    *state.setup.lock().unwrap() = None;
+    result.map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn setup_cancel(state: State<AppState>) {
+    if let Some(c) = state.setup.lock().unwrap().as_ref() {
+        c.cancel();
+    }
+}
+
+/// Pide permiso de administrador (aviso de Windows) y aplica las reglas del cortafuegos.
+#[tauri::command(async)]
+pub fn firewall_apply(state: State<'_, AppState>) -> Result<bool, String> {
+    crate::firewall::apply_elevated()?;
+    let app_exe = std::env::current_exe().unwrap_or_default();
+    Ok(crate::firewall::is_applied(&state.svc.paths.root, &state.svc.engines, &app_exe))
 }
 
 #[tauri::command]
@@ -163,9 +317,16 @@ pub fn engine_versions(state: State<AppState>) -> Vec<EngineInfo> {
 use crate::pdf::ops::{self as pdf_ops, PdfOp};
 
 #[tauri::command]
-pub fn pdf_start(state: State<AppState>, paths: Vec<String>, op: PdfOp, out_dir: Option<String>) -> Result<JobId, String> {
+pub fn pdf_start(state: State<AppState>, paths: Vec<String>, op: PdfOp, out_dir: Option<String>, name: Option<String>) -> Result<JobId, String> {
     let out_dir = out_dir.map(PathBuf::from).or_else(|| state.settings.lock().unwrap().output_dir.clone());
-    pdf_ops::submit(&state.svc, paths.into_iter().map(PathBuf::from).collect(), op, out_dir).map_err(|e| e.to_string())
+    pdf_ops::submit(&state.svc, paths.into_iter().map(PathBuf::from).collect(), op, out_dir, name).map_err(|e| e.to_string())
+}
+
+/// Nombre que tendrá el resultado de unir estos PDF (el usuario puede cambiarlo).
+#[tauri::command]
+pub fn pdf_merged_name(paths: Vec<String>) -> String {
+    let v: Vec<PathBuf> = paths.into_iter().map(PathBuf::from).collect();
+    if v.is_empty() { String::new() } else { pdf_ops::merged_stem(&v) }
 }
 
 /// Bytes de un PDF elegido por el usuario, para miniaturas y Comparar. Solo `.pdf` y hasta 300 MB.
@@ -293,15 +454,13 @@ pub fn send_answer(app: AppHandle, state: State<AppState>, id: u64, accept: bool
 /// Muestra en el Explorador un archivo recibido (solo dentro de la carpeta de recepción).
 #[tauri::command]
 pub fn send_reveal(app: AppHandle, state: State<AppState>, path: String) -> Result<(), String> {
-    use std::os::windows::process::CommandExt;
     let dir = state.settings.lock().unwrap().receive_dir.clone().or_else(|| app.path().download_dir().ok()).ok_or("Sin carpeta")?;
     let p = std::fs::canonicalize(&path).map_err(|_| "El archivo ya no existe")?;
     let d = std::fs::canonicalize(&dir).map_err(|e| e.to_string())?;
     if !p.starts_with(&d) || !p.is_file() {
         return Err("Solo se pueden mostrar archivos recibidos.".into());
     }
-    let shown = p.to_string_lossy().trim_start_matches(r"\\?\").to_string();
-    std::process::Command::new(r"C:\Windows\explorer.exe").raw_arg(format!("/select,\"{shown}\"")).spawn().map(|_| ()).map_err(|e| e.to_string())
+    explorer(&p, true)
 }
 
 // ---- Utilidades ----
@@ -312,11 +471,16 @@ use crate::utilities;
 pub struct UtilitiesStatus {
     /// Commit de OpenJellyKit compilado, o `None` si falta compilarlo.
     pub commit: Option<String>,
+    /// Se está preparando a partir del instalador (unos segundos, solo la primera vez).
+    pub preparing: bool,
 }
 
 #[tauri::command]
 pub fn utilities_status(state: State<AppState>) -> UtilitiesStatus {
-    UtilitiesStatus { commit: utilities::installed(&state.svc.paths.root.join("utilities")) }
+    UtilitiesStatus {
+        commit: utilities::installed(&state.svc.paths.root.join("utilities")),
+        preparing: state.utilities_preparing.load(std::sync::atomic::Ordering::SeqCst),
+    }
 }
 
 /// Abre (o trae al frente) la ventana de Utilidades. No tiene ninguna capacidad de Tauri.
@@ -325,7 +489,7 @@ pub fn utilities_status(state: State<AppState>) -> UtilitiesStatus {
 pub async fn utilities_open(app: AppHandle, state: State<'_, AppState>, path: Option<String>) -> Result<(), String> {
     let root = state.svc.paths.root.join("utilities");
     if utilities::installed(&root).is_none() {
-        return Err("Utilidades no está compilado. Ejecuta «node scripts/build-utilities.mjs».".into());
+        return Err(if state.utilities_preparing.load(std::sync::atomic::Ordering::SeqCst) { "Utilidades se está preparando. Espera unos segundos.".into() } else { "Utilidades no está incluido en esta versión de la app.".into() });
     }
     // Solo rutas de herramientas que existen: /categoría/herramienta/.
     let path = match path {
@@ -350,7 +514,7 @@ pub async fn utilities_open(app: AppHandle, state: State<'_, AppState>, path: Op
     #[cfg(feature = "inapp-audit")]
     let builder = builder.additional_browser_args(&crate::audit_browser_args());
     builder
-        .title("Utilidades · Local Toolbox")
+        .title("Utilidades · Toolbox")
         .inner_size(1200.0, 820.0)
         .min_inner_size(640.0, 480.0)
         .on_navigation(move |u| {

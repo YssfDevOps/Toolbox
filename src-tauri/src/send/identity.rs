@@ -44,7 +44,7 @@ fn dpapi(data: &[u8], protect: bool) -> Result<Vec<u8>, SendError> {
 impl Identity {
     pub fn generate() -> Result<Identity, SendError> {
         let mut params = rcgen::CertificateParams::new(vec!["localsend".to_string()]).map_err(|e| SendError::Identity(e.to_string()))?;
-        params.distinguished_name.push(rcgen::DnType::CommonName, format!("Local Toolbox {}", &crate::pdf::engine::random_hex(4)));
+        params.distinguished_name.push(rcgen::DnType::CommonName, format!("Toolbox {}", &crate::pdf::engine::random_hex(4)));
         params.not_before = rcgen::date_time_ymd(2024, 1, 1);
         params.not_after = rcgen::date_time_ymd(2044, 1, 1);
         let key = rcgen::KeyPair::generate().map_err(|e| SendError::Identity(e.to_string()))?;
