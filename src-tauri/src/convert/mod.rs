@@ -40,7 +40,7 @@ pub fn submit(svc: &Services, input: PathBuf, target_ext: &str, out_dir: Option<
     let stem = input.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "archivo".into());
     let svc2 = svc.clone();
     let title = format!("{name} → {}", target.ext.to_uppercase());
-    Ok(svc.queue.submit(title, Box::new(move |ctx| {
+    Ok(svc.queue.submit("convert", title, Box::new(move |ctx| {
         let work = JobDir::new(&svc2.paths)?;
         let reserved = crate::output::reserve(&dir, &stem, "", target.ext)?;
         ctx.track_output(reserved.clone());

@@ -1,4 +1,5 @@
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import Convert from "./tabs/Convert";
 
 const TABS = [
   { id: "convert", label: "Convertir" },
@@ -9,6 +10,19 @@ const TABS = [
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
+
+const PANELS: Partial<Record<TabId, () => ReactNode>> = {
+  convert: () => <Convert />,
+};
+
+function Pending({ title }: { title: string }) {
+  return (
+    <>
+      <h1>{title}</h1>
+      <p>Disponible en un hito posterior</p>
+    </>
+  );
+}
 
 export default function App() {
   const [active, setActive] = useState<TabId>("convert");
@@ -49,8 +63,7 @@ export default function App() {
         </div>
       </nav>
       <main id="panel" className="bench" role="tabpanel" aria-labelledby={`tab-${active}`}>
-        <h1>{TABS[index].label}</h1>
-        <p>Disponible en un hito posterior</p>
+        {PANELS[active]?.() ?? <Pending title={TABS[index].label} />}
       </main>
     </div>
   );

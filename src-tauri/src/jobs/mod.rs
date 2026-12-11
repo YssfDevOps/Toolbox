@@ -23,6 +23,8 @@ pub enum JobState {
 #[serde(rename_all = "camelCase")]
 pub struct JobView {
     pub id: JobId,
+    /// Pestaña que lo creó: "convert", "download", "pdf" o "send".
+    pub kind: String,
     pub title: String,
     pub state: JobState,
     pub progress: Option<f32>,
@@ -135,12 +137,12 @@ impl JobQueue {
         }
     }
 
-    pub fn submit(&self, title: String, work: JobFn) -> JobId {
+    pub fn submit(&self, kind: &str, title: String, work: JobFn) -> JobId {
         let view = {
             let mut st = self.inner.state.lock().unwrap();
             let id = st.next_id;
             st.next_id += 1;
-            let view = JobView { id, title, state: JobState::Queued, progress: None, outputs: vec![], error: None };
+            let view = JobView { id, kind: kind.into(), title, state: JobState::Queued, progress: None, outputs: vec![], error: None };
             st.jobs.push(Entry { view: view.clone(), cancel: CancellationToken::new(), work: Some(work) });
             st.queued.push_back(id);
             view
@@ -253,7 +255,7 @@ mod tests {
     #[test]
     fn job_runs_and_reports_done() {
         let q = JobQueue::new(2, |_| {});
-        let id = q.submit("a".into(), Box::new(|ctx| {
+        let id = q.submit("t", "a".into(), Box::new(|ctx| {
             ctx.set_progress(0.5);
             Ok(())
         }));
@@ -268,7 +270,7 @@ mod tests {
         let ids: Vec<_> = (0..5)
             .map(|_| {
                 let peak = peak.clone();
-                q.submit("x".into(), Box::new(move |_| {
+                q.submit("t", "x".into(), Box::new(move |_| {
                     {
                         let mut p = peak.lock().unwrap();
                         p.0 += 1;
@@ -292,7 +294,7 @@ mod tests {
         let out = dir.path().join("salida.mp3");
         let o2 = out.clone();
         let q = JobQueue::new(2, |_| {});
-        let id = q.submit("x".into(), Box::new(move |ctx| {
+        let id = q.submit("t", "x".into(), Box::new(move |ctx| {
             std::fs::write(&o2, b"a medias").unwrap();
             ctx.track_output(o2);
             Err(JobError::Failed("ffmpeg falló".into()))
@@ -308,7 +310,7 @@ mod tests {
         let out = dir.path().join("salida.mp3");
         let o2 = out.clone();
         let q = JobQueue::new(2, |_| {});
-        let id = q.submit("x".into(), Box::new(move |ctx| {
+        let id = q.submit("t", "x".into(), Box::new(move |ctx| {
             std::fs::write(&o2, b"").unwrap();
             ctx.track_output(o2);
             while !ctx.is_cancelled() {
@@ -325,7 +327,7 @@ mod tests {
     #[test]
     fn cancel_queued_job_never_runs_it() {
         let q = JobQueue::new(1, |_| {});
-        let blocker = q.submit("b".into(), Box::new(|ctx| {
+        let blocker = q.submit("t", "b".into(), Box::new(|ctx| {
             while !ctx.is_cancelled() {
                 std::thread::sleep(Duration::from_millis(5));
             }
@@ -333,7 +335,7 @@ mod tests {
         }));
         let ran = Arc::new(Mutex::new(false));
         let r2 = ran.clone();
-        let id = q.submit("q".into(), Box::new(move |_| {
+        let id = q.submit("t", "q".into(), Box::new(move |_| {
             *r2.lock().unwrap() = true;
             Ok(())
         }));
@@ -348,8 +350,8 @@ mod tests {
     #[test]
     fn panicking_job_is_failed_and_queue_keeps_going() {
         let q = JobQueue::new(1, |_| {});
-        let bad = q.submit("p".into(), Box::new(|_| panic!("boom")));
-        let good = q.submit("g".into(), Box::new(|_| Ok(())));
+        let bad = q.submit("t", "p".into(), Box::new(|_| panic!("boom")));
+        let good = q.submit("t", "g".into(), Box::new(|_| Ok(())));
         wait_for(&q, bad, JobState::Failed);
         wait_for(&q, good, JobState::Done);
     }
@@ -359,7 +361,7 @@ mod tests {
         let seen = Arc::new(Mutex::new(vec![]));
         let s2 = seen.clone();
         let q = JobQueue::new(2, move |v| s2.lock().unwrap().push(v.state));
-        let id = q.submit("a".into(), Box::new(|_| Ok(())));
+        let id = q.submit("t", "a".into(), Box::new(|_| Ok(())));
         wait_for(&q, id, JobState::Done);
         let seen = seen.lock().unwrap();
         assert_eq!(seen.first(), Some(&JobState::Queued));

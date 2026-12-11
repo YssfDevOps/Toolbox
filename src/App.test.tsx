@@ -1,6 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
+import { makeApi } from "./test-api";
+
+vi.mock("./api", () => ({ api: makeApi().fake }));
 import App from "./App";
 
 test("muestra las cinco pestañas en orden", () => {
