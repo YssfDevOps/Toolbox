@@ -60,8 +60,8 @@
 ```
 engines/manifest.json         binarios fijados
 scripts/fetch-engines.mjs     descarga, verifica y extrae
-scripts/firewall.ps1          reglas (administrador, una vez)
-scripts/check-network.ps1     prueba de privacidad
+scripts/firewall.mjs          reglas (administrador, una vez)
+scripts/check-network.mjs     prueba de privacidad
 src-tauri/src/
   paths.rs manifest.rs settings.rs temp.rs output.rs
   jobs/{mod,process}.rs       cola; proceso hijo, progreso y cancelación
@@ -194,13 +194,15 @@ Imágenes (ImageMagick): jpg, png, webp, avif, heic (solo lectura), tiff, bmp, g
 
 ### Task 9: Firewall, prueba de privacidad y cierre del hito 1
 
-**Files:** Create: `scripts/firewall.ps1`, `scripts/check-network.ps1`; Modify: `README.md`.
+**Files:** Create: `scripts/firewall.mjs`, `scripts/firewall-rules.mjs`, `scripts/check-network.mjs`; Modify: `README.md`.
 
-- [ ] `firewall.ps1` crea con `netsh advfirewall` una regla de bloqueo de salida por cada `.exe` de las carpetas de motores con `network: false`. Así se incluyen los auxiliares como `soffice.bin` y `java.exe`. Tiene `-Remove` y `-WhatIf`, se puede repetir sin duplicar reglas y recibe la ruta de motores como parámetro, porque el administrador puede ser otra cuenta.
-- [ ] `check-network.ps1` hace dos comprobaciones: vigila las conexiones de los procesos de la app mientras ejecuta un lote de conversiones, y falla si un motor sin red conecta fuera de `127.0.0.1` o `::1`; e intenta abrir una URL HTTPS con ffmpeg, que debe fallar. La segunda es necesaria porque la vigilancia por muestreo puede perder conexiones muy cortas.
+> Cambio respecto al plan inicial: los scripts son de Node y no de PowerShell, porque en este PC la ejecución de scripts de PowerShell está desactivada y no se debe saltar esa directiva.
+
+- [ ] `firewall.mjs` crea con `netsh advfirewall` una regla de bloqueo de salida por cada `.exe` de las carpetas de motores con `network: false`. Así se incluyen los auxiliares como `soffice.bin` y `java.exe`. Tiene `-Remove` y `-WhatIf`, se puede repetir sin duplicar reglas y recibe la ruta de motores como parámetro, porque el administrador puede ser otra cuenta.
+- [ ] `check-network.mjs` hace dos comprobaciones: vigila las conexiones de los procesos de la app mientras ejecuta un lote de conversiones, y falla si un motor sin red conecta fuera de `127.0.0.1` o `::1`; e intenta abrir una URL HTTPS con ffmpeg, que debe fallar. La segunda es necesaria porque la vigilancia por muestreo puede perder conexiones muy cortas.
 - [ ] Confirmar que el script detecta el fallo: antes de crear las reglas, la segunda comprobación debe dar error.
-- [ ] **Necesita al usuario:** ejecutar `firewall.ps1` como administrador.
-- [ ] Todas las pruebas, `check-network.ps1` y la compilación del instalador terminan bien. Commit.
+- [ ] **Necesita al usuario:** ejecutar `firewall.mjs` como administrador.
+- [ ] Todas las pruebas, `check-network.mjs` y la compilación del instalador terminan bien. Commit.
 
 ---
 
@@ -248,8 +250,8 @@ Imágenes (ImageMagick): jpg, png, webp, avif, heic (solo lectura), tiff, bmp, g
 
 - [ ] Pruebas en rojo: `compare` detecta una palabra cambiada y una página añadida; `PageGrid` reordena con ratón y con teclado; `RedactCanvas` convierte píxeles a puntos PDF en una página girada 90°.
 - [ ] Implementar: cuadrícula de herramientas por grupos, miniaturas con pdfjs-dist empaquetado en local, y comparación en dos columnas. Si un PDF escaneado no tiene texto, Comparar propone hacer antes el OCR.
-- [ ] Probar cada herramienta en la app. Ampliar `check-network.ps1` con un lote de PDF.
-- [ ] **Necesita al usuario:** repetir `firewall.ps1` para incluir los motores nuevos.
+- [ ] Probar cada herramienta en la app. Ampliar `check-network.mjs` con un lote de PDF.
+- [ ] **Necesita al usuario:** repetir `firewall.mjs` para incluir los motores nuevos.
 - [ ] Todas las pruebas y la compilación terminan bien. Commit.
 
 ---
@@ -290,13 +292,13 @@ Imágenes (ImageMagick): jpg, png, webp, avif, heic (solo lectura), tiff, bmp, g
 
 ### Task 16: Interfaz de Enviar, interoperabilidad y cierre
 
-**Files:** Create: `src/tabs/Send.tsx` y pruebas; Modify: `scripts/firewall.ps1`, `scripts/check-network.ps1`, `README.md`.
+**Files:** Create: `src/tabs/Send.tsx` y pruebas; Modify: `scripts/firewall.mjs`, `scripts/check-network.mjs`, `README.md`.
 
 - [ ] Pruebas en rojo: la solicitud entrante muestra alias, huella, archivos y tamaño; el botón con el foco inicial es Rechazar; un dispositivo ya aceptado cuya huella cambia muestra un aviso.
-- [ ] Implementar. `firewall.ps1` añade una regla de entrada para la app en el puerto 53317, TCP y UDP, solo en redes privadas.
+- [ ] Implementar. `firewall.mjs` añade una regla de entrada para la app en el puerto 53317, TCP y UDP, solo en redes privadas.
 - [ ] Probar en ambos sentidos con `LocalSend-CLI` 1.19.0 oficial, fijado en el manifiesto solo para desarrollo. Si no puede convivir con la app en el mismo PC, anotarlo como no comprobado.
-- [ ] **Necesita al usuario:** repetir `firewall.ps1` y probar con el iPhone real: enviar una foto, recibir un vídeo, rechazar un envío. Si no funciona y no tiene arreglo razonable, consultar el plan B del diseño.
-- [ ] Todas las pruebas, `check-network.ps1` y el instalador terminan bien. Commit.
+- [ ] **Necesita al usuario:** repetir `firewall.mjs` y probar con el iPhone real: enviar una foto, recibir un vídeo, rechazar un envío. Si no funciona y no tiene arreglo razonable, consultar el plan B del diseño.
+- [ ] Todas las pruebas, `check-network.mjs` y el instalador terminan bien. Commit.
 
 ---
 
@@ -322,10 +324,10 @@ Se puede adelantar a después del hito 1 si el usuario lo prefiere: solo depende
 
 ### Task 18: Auditoría de red y de funcionamiento de Utilidades
 
-**Files:** Create: `scripts/audit-utilities.mjs`, `scripts/deny-proxy.mjs`, `docs/utilities-audit.md`; Modify: `scripts/check-network.ps1`.
+**Files:** Create: `scripts/audit-utilities.mjs`, `scripts/deny-proxy.mjs`, `docs/utilities-audit.md`; Modify: `scripts/check-network.mjs`.
 
 - [ ] `audit-utilities.mjs` lanza las pruebas de OpenJellyKit (smoke de las 870 rutas, pruebas por herramienta y modo sin conexión) en Edge, el mismo motor que WebView2. Todo el tráfico que no va a localhost pasa por `deny-proxy.mjs`, que lo registra y lo rechaza. Falla si el registro no está vacío.
-- [ ] `check-network.ps1` añade una pasada por Utilidades dentro de la app: recorre todas las rutas con la CSP real y anota cualquier petición que no sea a `utilidades.localhost`. Los procesos de WebView2 son compartidos con otras apps de Windows, así que aquí no hay regla de firewall: la barrera es la CSP más esta prueba.
+- [ ] `check-network.mjs` añade una pasada por Utilidades dentro de la app: recorre todas las rutas con la CSP real y anota cualquier petición que no sea a `utilidades.localhost`. Los procesos de WebView2 son compartidos con otras apps de Windows, así que aquí no hay regla de firewall: la barrera es la CSP más esta prueba.
 - [ ] `docs/utilities-audit.md` recoge el commit, las licencias, las vulnerabilidades conocidas, las pruebas que pasan y fallan, y las conexiones registradas.
 - [ ] Inventario de huecos frente a las 12 categorías de jellykit.site, con lo que falta. Se evalúan como herramientas propias el editor LaTeX y el área de pruebas HTML/JavaScript; esta última se descarta si exige permitir conexiones externas.
 - [ ] Todas las pruebas, la auditoría y la compilación terminan bien. Commit.

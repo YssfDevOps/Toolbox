@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "tauri": "tauri",
     "test": "vitest run && node --test scripts/*.test.mjs",
-    "engines": "node scripts/fetch-engines.mjs"
+    "engines": "node scripts/fetch-engines.mjs",
+    "firewall": "node scripts/firewall.mjs",
+    "check-network": "node scripts/check-network.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2",
