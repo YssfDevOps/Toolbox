@@ -37,11 +37,11 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "publisher": "Toolbox",
+    "publisher": "YssfDevOps",
     "shortDescription": "Convertir, descargar, PDF y enviar al móvil, todo en tu PC",
     "longDescription": "Toolbox reúne herramientas para convertir archivos, descargar vídeo y audio, trabajar con PDF y enviar archivos al móvil. Todo se procesa en tu PC.",
     "category": "Utility",
-    "copyright": "Toolbox contributors",
+    "copyright": "© YssfDevOps",
     "resources": [
       "resources/*"
     ],
