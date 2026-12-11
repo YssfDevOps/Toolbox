@@ -60,6 +60,32 @@ export interface EngineInfo {
   installed: boolean;
 }
 
+export type PdfOp =
+  | { op: "merge" }
+  | { op: "split"; afterPages: string }
+  | { op: "extract"; pages: string }
+  | { op: "reorder"; order: string }
+  | { op: "remove"; pages: string }
+  | { op: "rotate"; angle: 90 | 180 | 270 }
+  | { op: "compress"; level: number }
+  | { op: "repair" }
+  | { op: "ocr"; langs: string[] }
+  | { op: "watermark"; text: string; opacity: number }
+  | { op: "pageNumbers"; position: number; start: number }
+  | { op: "redactText"; words: string[] }
+  | { op: "redactAreas"; areas: { page: number; x: number; y: number; width: number; height: number }[] }
+  | { op: "protect"; password: string }
+  | { op: "unprotect"; password: string }
+  | { op: "signImage"; image: string; page: number; x: number; y: number; height: number }
+  | { op: "signCert"; p12: string; password: string; reason: string }
+  | { op: "toImages"; format: "png" | "jpg"; dpi: number }
+  | { op: "fromImages" }
+  | { op: "toWord" }
+  | { op: "toPowerPoint" }
+  | { op: "toExcel" }
+  | { op: "fromOffice" }
+  | { op: "fromHtml" };
+
 export const api = {
   convertTargets: (paths: string[]) => invoke<Target[]>("convert_targets", { paths }),
   convertStart: (paths: string[], targetExt: string, outDir: string | null) =>
@@ -76,6 +102,12 @@ export const api = {
   ytdlpCheckNow: () => invoke<UpdateOutcome>("ytdlp_check_now"),
   engineVersions: () => invoke<EngineInfo[]>("engine_versions"),
   onYtdlpUpdate: async (cb: (o: UpdateOutcome) => void) => listen<UpdateOutcome>("ytdlp-update", (e) => cb(e.payload)),
+  pdfStart: (paths: string[], op: PdfOp, outDir: string | null) => invoke<number>("pdf_start", { paths, op, outDir }),
+  readPdf: async (path: string) => new Uint8Array(await invoke<ArrayBuffer>("read_pdf", { path })),
+  pickFilesOf: async (name: string, extensions: string[], multiple = true) => {
+    const r = await open({ multiple, directory: false, filters: [{ name, extensions }] });
+    return r ? (Array.isArray(r) ? r : [r]) : [];
+  },
   onJobChanged: async (cb: (job: JobView) => void) => listen<JobView>("job-changed", (e) => cb(e.payload)),
   onFileDrop: async (cb: (paths: string[]) => void) =>
     getCurrentWebview().onDragDropEvent((e) => {

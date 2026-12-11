@@ -64,6 +64,7 @@ pub fn run() {
             commands::ytdlp_check_now,
             commands::engine_versions,
             commands::pdf_start,
+            commands::read_pdf,
         ])
         .build(tauri::generate_context!())
         .expect("no se pudo iniciar la aplicación");

@@ -26,6 +26,9 @@ export function makeApi() {
       updateListener = cb;
       return () => {};
     }),
+    pdfStart: vi.fn(async () => 1),
+    readPdf: vi.fn(async () => new Uint8Array([37, 80, 68, 70])),
+    pickFilesOf: vi.fn(async () => [] as string[]),
     onFileDrop: vi.fn(async () => () => {}),
     pickFiles: vi.fn(async () => [] as string[]),
     pickFolder: vi.fn(async () => null as string | null),
