@@ -1,7 +1,9 @@
+pub mod convert;
 pub mod jobs;
 pub mod manifest;
 pub mod output;
 pub mod paths;
+pub mod services;
 pub mod settings;
 pub mod temp;
 
