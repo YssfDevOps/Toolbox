@@ -28,3 +28,7 @@ public/pdfjs/
 .superpowers/utilities-audit/*
 !.superpowers/utilities-audit/summary.json
 src-tauri/resources/utilities.zip
+
+# Informes de auditoria locales (se quedan en el disco)
+.superpowers/audit/
+.superpowers/pnpm-audit.json
