@@ -1,6 +1,6 @@
 // Estado compartido por toda la app: sección abierta, ajustes, componentes, trabajos y avisos.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { api, type AppInfo, type ComponentId, type JobView, type SetupProgress, type SetupStatus, type Settings } from "./api";
+import { api, type AppInfo, type AppUpdateCheck, type ComponentId, type JobView, type SetupProgress, type SetupStatus, type Settings } from "./api";
 
 export type Section = "convert" | "download" | "pdf" | "send" | "utilities" | "settings";
 
@@ -39,6 +39,9 @@ interface Store {
   setActivityOpen: (open: boolean) => void;
   /** Quita de la lista un trabajo terminado, o todos los terminados. */
   dismissJobs: (id: number | null) => void;
+  /** Última comprobación de versiones nuevas de Toolbox. */
+  appUpdate: AppUpdateCheck | null;
+  checkAppUpdate: () => Promise<AppUpdateCheck>;
 }
 
 const Ctx = createContext<Store | null>(null);
@@ -64,6 +67,8 @@ export function StoreProvider({ children, initialSection = "convert" }: { childr
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [install, setInstall] = useState<Install>({ running: false, progress: null, error: null, ids: [] });
   const [activityOpen, setActivityOpen] = useState(false);
+  const [appUpdate, setAppUpdate] = useState<AppUpdateCheck | null>(null);
+  const autoChecked = useRef(false);
   const nextToast = useRef(1);
   const known = useRef(new Map<number, JobView["state"]>());
 
@@ -140,6 +145,20 @@ export function StoreProvider({ children, initialSection = "convert" }: { childr
     };
   }, []);
 
+  const checkAppUpdate = useCallback(async () => {
+    const r = await api.appUpdateCheck().catch((e): AppUpdateCheck => ({ result: "error", message: String(e) }));
+    setAppUpdate(r);
+    return r;
+  }, []);
+
+  // Una sola consulta silenciosa al abrir la app, si está permitido en Ajustes.
+  useEffect(() => {
+    if (!settings || autoChecked.current) return;
+    autoChecked.current = true;
+    if (!settings.appUpdateCheck) return;
+    setTimeout(() => void checkAppUpdate(), 4000);
+  }, [settings, checkAppUpdate]);
+
   const saveSettings = useCallback(
     async (patch: Partial<Settings>) => {
       if (!settings) return;
@@ -200,8 +219,10 @@ export function StoreProvider({ children, initialSection = "convert" }: { childr
       activityOpen,
       setActivityOpen,
       dismissJobs,
+      appUpdate,
+      checkAppUpdate,
     }),
-    [section, settings, saveSettings, setup, refreshSetup, info, jobs, toasts, pushToast, dropToast, install, startInstall, cancelInstall, activityOpen, dismissJobs],
+    [section, settings, saveSettings, setup, refreshSetup, info, jobs, toasts, pushToast, dropToast, install, startInstall, cancelInstall, activityOpen, dismissJobs, appUpdate, checkAppUpdate],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

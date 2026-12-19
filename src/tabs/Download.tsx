@@ -1,7 +1,8 @@
-import { Clapperboard, Download as DownloadIcon, Link2, LoaderCircle, Music, X } from "lucide-react";
+import { Clapperboard, Download as DownloadIcon, Globe, Link2, LoaderCircle, Music, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { api, type MediaInfo } from "../api";
 import ActionBar from "../components/ActionBar";
+import { SideCard, Split } from "../components/Layout";
 import { SectionResults } from "../components/Results";
 import { Gate } from "../components/Setup";
 
@@ -17,6 +18,25 @@ function duration(seconds: number | null) {
   const m = Math.floor((seconds % 3600) / 60);
   const s = Math.round(seconds % 60);
   return h ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${m}:${String(s).padStart(2, "0")}`;
+}
+
+const SITES = ["YouTube", "Vimeo", "TikTok", "Instagram", "X / Twitter", "Twitch", "SoundCloud", "Dailymotion", "Bandcamp", "Reddit"];
+
+function Sites() {
+  return (
+    <SideCard title="Funciona con" icon={<Globe size={16} />}>
+      <ul className="chips" aria-label="Algunas webs compatibles">
+        {SITES.map((s) => (
+          <li key={s}>{s}</li>
+        ))}
+        <li className="chip-more">y cientos más</li>
+      </ul>
+      <p className="side-note">
+        Solo para uso personal: respeta los derechos de autor y las condiciones de cada web. No se descargan contenidos con DRM ni privados, y Toolbox no usa tus
+        cuentas ni tus cookies.
+      </p>
+    </SideCard>
+  );
 }
 
 const heightLabel = (h: number) => (h === 2160 ? "4K" : h === 1440 ? "2K" : `${h}p`);
@@ -69,8 +89,25 @@ export default function Download() {
   const heights = HEIGHTS.filter((h) => h <= top);
 
   return (
-    <div className="page">
+    <Split
+      side={
+        <>
+          <SectionResults kind="download" title="Descargas" empty="Lo que descargues aparecerá aquí, con su progreso y un botón para abrirlo." />
+          <Sites />
+        </>
+      }
+    >
       <Gate need="download" what="descargar vídeo y audio">
+        <div className="link-zone" data-compact={!!info}>
+          {!info && (
+            <div className="link-zone-head">
+              <span className="tray-icon">
+                <DownloadIcon size={24} />
+              </span>
+              <strong>Pega el enlace de lo que quieras guardar</strong>
+              <span className="muted small">Un vídeo, una canción o una lista de reproducción.</span>
+            </div>
+          )}
         <form className="url-bar" onSubmit={probe}>
           <label htmlFor="dl-url" className="sr-only">
             Enlace del vídeo o del audio
@@ -112,6 +149,7 @@ export default function Download() {
             {probing ? "Buscando…" : "Buscar"}
           </button>
         </form>
+        </div>
 
         {error && (
           <p className="callout error" role="alert">
@@ -201,15 +239,7 @@ export default function Download() {
           </ol>
         )}
 
-        {!info && !error && (
-          <p className="muted small">
-            Funciona con YouTube y con cientos de webs más. Solo para uso personal: respeta los derechos de autor y las condiciones de cada web. No se
-            descargan contenidos con DRM ni privados, y Toolbox no usa tus cuentas ni tus cookies.
-          </p>
-        )}
       </Gate>
-
-      <SectionResults kind="download" title="Descargas" />
-    </div>
+    </Split>
   );
 }

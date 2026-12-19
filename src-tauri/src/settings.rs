@@ -17,6 +17,8 @@ pub struct Settings {
     pub theme: String,
     /// Ya se ha mostrado la bienvenida (la primera vez se ofrece instalar los componentes).
     pub welcomed: bool,
+    /// Avisar cuando haya una versión nueva de Toolbox (se consulta GitHub al abrir la app).
+    pub app_update_check: bool,
 }
 
 impl Default for Settings {
@@ -29,6 +31,7 @@ impl Default for Settings {
             always_receive: false,
             theme: "system".into(),
             welcomed: false,
+            app_update_check: true,
         }
     }
 }
@@ -85,6 +88,7 @@ mod tests {
             always_receive: true,
             theme: "dark".into(),
             welcomed: true,
+            app_update_check: false,
         };
         s.save(&file).unwrap();
         assert_eq!(Settings::load(&file), s);

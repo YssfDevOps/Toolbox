@@ -1,6 +1,7 @@
 // Doble de `api` para las pruebas: cada función es un vi.fn() con una respuesta neutra.
 import { vi } from "vitest";
 import type {
+  AppUpdateCheck,
   ComponentId,
   ComponentStatus,
   Device,
@@ -40,6 +41,7 @@ export const SETTINGS: Settings = {
   alwaysReceive: false,
   theme: "system",
   welcomed: true,
+  appUpdateCheck: false,
 };
 
 export function makeApi() {
@@ -51,6 +53,7 @@ export function makeApi() {
     received?: (p: string) => void;
     setup?: (p: SetupProgress) => void;
     drop?: (p: string[]) => void;
+    appUpdate?: (p: { done: number; total: number }) => void;
   } = {};
   const on =
     <K extends keyof typeof listeners>(k: K) =>
@@ -84,6 +87,9 @@ export function makeApi() {
     downloadStart: vi.fn(async (..._a: unknown[]) => 1),
     ytdlpStatus: vi.fn(async () => ({ version: "2026.12.06", last: null, log: [] as never[] })),
     ytdlpCheckNow: vi.fn(async () => ({ result: "upToDate", version: "2026.12.06" }) as UpdateOutcome),
+    appUpdateCheck: vi.fn(async (): Promise<AppUpdateCheck> => ({ result: "upToDate", version: "0.2.0" })),
+    appUpdateInstall: vi.fn(async () => {}),
+    onAppUpdateProgress: vi.fn(on("appUpdate")),
     engineVersions: vi.fn(async () => [{ id: "ffmpeg", version: "9.1", license: "GPL-3.0", installed: true }]),
     onYtdlpUpdate: vi.fn(on("update")),
     pdfStart: vi.fn(async (..._a: unknown[]) => 1),
@@ -121,6 +127,7 @@ export function makeApi() {
     emitIncoming: (r: IncomingRequest) => listeners.incoming?.(r),
     emitReceived: (p: string) => listeners.received?.(p),
     emitSetup: (p: SetupProgress) => listeners.setup?.(p),
+    emitAppUpdate: (p: { done: number; total: number }) => listeners.appUpdate?.(p),
     /** Suelta archivos sobre la ventana: los recibe la sección a la vista. */
     drop: (p: string[]) => listeners.drop?.(p),
   };

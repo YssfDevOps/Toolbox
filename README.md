@@ -102,8 +102,14 @@ come from [OpenJellyKit](https://github.com/OpenJellyKit/openjellykit) and work 
 - **Your choices stay put.** Switch to another section and come back: your files are still there.
 - **One place for everything that's running.** *Activity* lists every job with its progress,
   and lets you cancel, open or clear them.
+- **Made for any window size.** Maximised, each section opens into two columns: your work on the left, and on the right what helps (results, supported formats and sites, this PC's name for Send). In a small window it all stacks up neatly, and Toolbox remembers the size and position you left it at.
+- **Updates in one click.** When a new version is out, Toolbox tells you and installs it over the current one from *Settings*: no uninstalling, and your settings and components (LibreOffice, FFmpeg…) stay where they are. The installer is only run if its SHA-256 matches the one published with the release.
 - **Helpful from the first second.** Empty screens show common examples and short how-tos, and pasting a link in Download searches it straight away.
 - **Light and dark themes**, following Windows by default.
+
+<p align="center">
+  <img src="docs/screenshots/fullscreen.png" alt="Toolbox maximised on a 1920 by 1080 screen: the conversion on the left and, on the right, the results and the formats it can convert" width="900">
+</p>
 
 <p align="center">
   <img src="docs/screenshots/activity-dark.png" alt="The Activity panel in dark mode: a finished download, a conversion at 62 percent with Cancel, a merged PDF with Open and Show, and a failed job with its explanation" width="900">
@@ -124,6 +130,10 @@ come from [OpenJellyKit](https://github.com/OpenJellyKit/openjellykit) and work 
    need them.
 4. Optionally let Toolbox block the internet for those tools (Windows asks for permission once).
 
+**Updating:** from version 0.4 on, open **Ajustes → Toolbox** and click *Actualizar ahora* when a
+new version is out (the sidebar tells you). You can also just run a newer setup file over the
+old one. Either way nothing is uninstalled, and your settings and components are kept.
+
 <p align="center">
   <img src="docs/screenshots/welcome.png" alt="First run: pick Video and audio, Images, Documents, Downloads and PDF, with the size of each download" width="700">
 </p>
@@ -143,6 +153,7 @@ anywhere. The only things that use the network are:
 | **Download** | It has to fetch the video from the site you pasted. |
 | **Installing components** | Each one is downloaded once from its official website and verified with SHA-256. |
 | **yt-dlp updates** | Sites change often, so the downloader updates itself. Every update is checked against the official checksum, logged in Settings, and can be switched off. |
+| **Toolbox updates** | Once when the app opens, Toolbox asks GitHub whether there's a newer release. Nothing about you is sent, and it can be switched off. Updates are only installed when you click, and only if the SHA-256 matches. |
 | **Send** | Only on your local network, directly to your phone, only while you're on the Send section (unless you choose otherwise), and only after you accept. |
 
 The details:

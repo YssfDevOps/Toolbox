@@ -18,6 +18,10 @@ pub struct AppState {
     pub setup: Mutex<Option<tokio_util::sync::CancellationToken>>,
     /// Utilidades se está preparando a partir del instalador.
     pub utilities_preparing: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    /// Última comprobación de versiones nuevas de Toolbox.
+    pub app_update: Mutex<Option<crate::app_update::Check>>,
+    /// Se está descargando una versión nueva de Toolbox.
+    pub app_updating: std::sync::atomic::AtomicBool,
 }
 
 /// Abre el Explorador: con `select`, mostrando el archivo seleccionado; si no, la carpeta o el archivo
@@ -288,6 +292,56 @@ pub fn run_ytdlp_update(app: &AppHandle) -> UpdateOutcome {
 #[tauri::command(async)]
 pub fn ytdlp_check_now(app: AppHandle) -> UpdateOutcome {
     run_ytdlp_update(&app)
+}
+
+/// Busca una versión nueva de Toolbox en sus Releases de GitHub.
+#[tauri::command(async)]
+pub fn app_update_check(app: AppHandle) -> crate::app_update::Check {
+    let check = crate::app_update::check(&app.package_info().version.to_string());
+    *app.state::<AppState>().app_update.lock().unwrap() = Some(check.clone());
+    check
+}
+
+#[derive(Clone, serde::Serialize)]
+pub struct AppUpdateProgress {
+    done: u64,
+    total: u64,
+}
+
+/// Descarga la versión nueva, comprueba su huella y la instala encima: la app se cierra y el
+/// instalador la vuelve a abrir. Ajustes y componentes se conservan.
+#[tauri::command(async)]
+pub fn app_update_install(app: AppHandle) -> Result<(), String> {
+    use std::sync::atomic::Ordering;
+    let state = app.state::<AppState>();
+    let release = match state.app_update.lock().unwrap().clone() {
+        Some(crate::app_update::Check::Available { release, .. }) => release,
+        _ => return Err("No hay ninguna versión nueva pendiente. Pulsa «Buscar actualizaciones».".into()),
+    };
+    if state.app_updating.swap(true, Ordering::SeqCst) {
+        return Err("La actualización ya se está descargando.".into());
+    }
+    let result = (|| {
+        let sums = crate::app_update::fetch_sums(&release).map_err(|e| e.to_string())?;
+        let dir = std::env::temp_dir().join("Toolbox-update");
+        let emit = app.clone();
+        let installer = crate::app_update::download(&release, &sums, &dir, &crate::setup::HttpFetch, &tokio_util::sync::CancellationToken::new(), &mut |done, total| {
+            let _ = emit.emit("app-update-progress", AppUpdateProgress { done, total });
+        })
+        .map_err(|e| e.to_string())?;
+        crate::app_update::launch(&installer).map_err(|e| format!("No se ha podido abrir el instalador: {e}"))
+    })();
+    if result.is_err() {
+        state.app_updating.store(false, Ordering::SeqCst);
+        return result;
+    }
+    // El instalador espera a que la app se cierre; luego la vuelve a abrir.
+    let handle = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(800));
+        handle.exit(0);
+    });
+    Ok(())
 }
 
 #[derive(serde::Serialize)]

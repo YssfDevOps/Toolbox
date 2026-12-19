@@ -10,6 +10,7 @@ const fresh = params.has("fresh");
 const missing = params.get("missing")?.split(",") ?? [];
 
 const jobListeners: Listener<import("../api").JobView>[] = [];
+const appUpdateListeners: Listener<{ done: number; total: number }>[] = [];
 const progressListeners: Listener<import("../api").SetupProgress>[] = [];
 let nextId = 10;
 const jobs: import("../api").JobView[] = params.has("jobs")
@@ -64,6 +65,7 @@ const settings = {
   alwaysReceive: false,
   theme: ((params.get("theme") as "light" | "dark" | null) ?? "system") as "system" | "light" | "dark",
   welcomed: !fresh,
+  appUpdateCheck: true,
 };
 
 const components = [
@@ -132,6 +134,26 @@ export const api: Api = {
   },
   downloadStart: async (_u, title, c) => fakeJob("download", title, `C:\\Users\\Ana\\Downloads\\${title}.${c.format}`),
   ytdlpStatus: async () => ({ version: "2026.12.06", last: null, log: [] }),
+  appUpdateCheck: async () => {
+    await sleep(700);
+    return params.has("update")
+      ? {
+          result: "available",
+          current: "0.3.0",
+          release: { version: "0.4.0", installerName: "Toolbox-0.4.0-Windows-x64-setup.exe", installerUrl: "", sumsUrl: "", size: 59_895_265, notes: "" },
+        }
+      : { result: "upToDate", version: "0.4.0" };
+  },
+  appUpdateInstall: async () => {
+    for (let i = 1; i <= 20; i++) {
+      await sleep(150);
+      appUpdateListeners.forEach((cb) => cb({ done: i * 3_000_000, total: 60_000_000 }));
+    }
+  },
+  onAppUpdateProgress: async (cb) => {
+    appUpdateListeners.push(cb);
+    return () => {};
+  },
   ytdlpCheckNow: async () => ({ result: "upToDate", version: "2026.12.06" }),
   engineVersions: async () => [
     { id: "ffmpeg", version: "9.1", license: "GPL-3.0-or-later", installed: installed.has("media") },
@@ -151,7 +173,7 @@ export const api: Api = {
     for (let i = jobs.length - 1; i >= 0; i--) if ((id === null || jobs[i].id === id) && jobs[i].state !== "running") jobs.splice(i, 1);
   },
   fileInfo: async (paths) => paths.map((p, i) => ({ path: p, name: p.split("\\").pop()!, size: [2_480_113, 845_002, 1_204_993_211, 58_993_100][i % 4], isFile: true })),
-  appInfo: async () => ({ version: "0.2.0", dataDir: "C:\\Users\\Ana\\AppData\\Local\\io.github.yssfdevops.toolbox", downloadsDir: "C:\\Users\\Ana\\Downloads" }),
+  appInfo: async () => ({ version: params.has("update") ? "0.3.0" : "0.4.0", dataDir: "C:\\Users\\Ana\\AppData\\Local\\io.github.yssfdevops.toolbox", downloadsDir: "C:\\Users\\Ana\\Downloads" }),
   openDir: async () => {},
   setupStatus: async () => ({
     components: components.map((c) => ({ ...c, engines: [...c.engines], download: installed.has(c.id) ? 0 : c.download, installed: installed.has(c.id) })),

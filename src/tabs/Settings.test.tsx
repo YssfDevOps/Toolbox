@@ -101,3 +101,44 @@ test("Enviar: nombre del equipo y recibir siempre se guardan", async () => {
   await userEvent.tab();
   expect(h.current!.fake.settingsSet).toHaveBeenLastCalledWith(expect.objectContaining({ deviceAlias: "Portátil" }));
 });
+
+test("una versión nueva de Toolbox se instala encima desde Ajustes", async () => {
+  h.current!.fake.appUpdateCheck.mockResolvedValue({
+    result: "available",
+    current: "0.3.0",
+    release: { version: "0.4.0", installerName: "Toolbox-0.4.0-Windows-x64-setup.exe", installerUrl: "", sumsUrl: "", size: 60_000_000, notes: "Mejoras" },
+  });
+  renderInStore(<Settings />);
+  await userEvent.click(await screen.findByRole("button", { name: "Buscar actualizaciones" }));
+  const card = await screen.findByRole("region", { name: "Versión nueva disponible" });
+  expect(within(card).getByText("Toolbox 0.4.0 está disponible")).toBeInTheDocument();
+  expect(within(card).getByText(/se conservan: no hay que volver a descargarlos/)).toBeInTheDocument();
+  await userEvent.click(within(card).getByRole("button", { name: /Actualizar ahora/ }));
+  expect(h.current!.fake.appUpdateInstall).toHaveBeenCalled();
+});
+
+test("si la instalación de la versión nueva falla, se explica y se puede reintentar", async () => {
+  h.current!.fake.appUpdateCheck.mockResolvedValue({
+    result: "available",
+    current: "0.3.0",
+    release: { version: "0.4.0", installerName: "x.exe", installerUrl: "", sumsUrl: "", size: 0, notes: "" },
+  });
+  h.current!.fake.appUpdateInstall.mockRejectedValueOnce("El instalador descargado no coincide con su huella SHA-256 oficial.");
+  renderInStore(<Settings />);
+  await userEvent.click(await screen.findByRole("button", { name: "Buscar actualizaciones" }));
+  await userEvent.click(await screen.findByRole("button", { name: /Actualizar ahora/ }));
+  expect(await screen.findByRole("alert")).toHaveTextContent(/no coincide con su huella/);
+  expect(screen.getByRole("button", { name: /Actualizar ahora/ })).toBeEnabled();
+});
+
+test("ya al día: lo dice al comprobar", async () => {
+  renderInStore(<Settings />);
+  await userEvent.click(await screen.findByRole("button", { name: "Buscar actualizaciones" }));
+  expect(await screen.findByText("Tienes la última versión.")).toBeInTheDocument();
+});
+
+test("el aviso de versiones nuevas se puede apagar", async () => {
+  renderInStore(<Settings />);
+  await userEvent.click(await screen.findByRole("checkbox", { name: "Avisar de versiones nuevas de Toolbox" }));
+  expect(h.current!.fake.settingsSet).toHaveBeenCalledWith(expect.objectContaining({ appUpdateCheck: true }));
+});

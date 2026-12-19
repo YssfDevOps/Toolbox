@@ -1,13 +1,14 @@
 import {
-  ArrowDownUp, ChevronRight, Combine, Contrast, Crop, Droplet, EyeOff, FileInput, FileText, FileMinus, FileOutput, FileType, FormInput, GitCompare, Globe, Hash,
+  ArrowDownUp, Check, ChevronRight, Combine, Contrast, Crop, Droplet, EyeOff, FileInput, FileText, FileMinus, FileOutput, FileType, FormInput, GitCompare, Globe, Hash,
   ImagePlus, Images, Layers, LayoutGrid, Lock, LockOpen, Minimize2, PencilRuler, PenLine, Presentation, RotateCw, ScanText, Scissors, Search, Sheet,
-  SunMoon, Tags, Wrench,
+  ShieldCheck, SunMoon, Tags, Wrench,
 } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { api, type PdfOp } from "../api";
 import ActionBar from "../components/ActionBar";
 import FileTray, { type Accept } from "../components/FileTray";
 import { baseName, stemOf } from "../components/files";
+import { SideCard, Split } from "../components/Layout";
 import { SectionResults } from "../components/Results";
 import { Gate } from "../components/Setup";
 import BoxCanvas from "../pdf/BoxCanvas";
@@ -137,7 +138,26 @@ export default function Pdf() {
   const utilities = IN_UTILITIES.filter((t) => !query.trim() || norm(`${t.label} ${t.hint}`).includes(norm(query.trim())));
 
   return (
-    <div className="page">
+    <Split
+      side={
+        <>
+          <SectionResults kind="pdf" empty="Los PDF que crees aparecerán aquí, listos para abrir." />
+          <SideCard title="Tus PDF no salen de aquí" icon={<ShieldCheck size={16} />} wideOnly>
+            <ul className="checklist plain">
+              <li>
+                <Check size={15} /> Nada se sube a ninguna web
+              </li>
+              <li>
+                <Check size={15} /> El original no se modifica
+              </li>
+              <li>
+                <Check size={15} /> Funciona sin conexión
+              </li>
+            </ul>
+          </SideCard>
+        </>
+      }
+    >
       <Gate need="pdf" what="trabajar con PDF">
         {!tool ? (
           <>
@@ -195,8 +215,7 @@ export default function Pdf() {
           </>
         )}
       </Gate>
-      <SectionResults kind="pdf" />
-    </div>
+    </Split>
   );
 }
 

@@ -107,3 +107,21 @@ test("los resultados ofrecen Cancelar, Abrir, Mostrar y quitar de la lista", asy
   expect(screen.queryByText("Este archivo no tiene audio.")).not.toBeInTheDocument();
   expect(h.current!.fake.jobDismiss).toHaveBeenCalledWith(3);
 });
+
+test("un ejemplo de «Lo más habitual» abre el selector con ese formato y deja marcado el destino", async () => {
+  const MP4 = { ext: "mp4", engine: "ffmpeg", label: "Vídeo MP4" } as const;
+  h.current!.fake.convertTargets.mockResolvedValue([MP4, MP3] as never[]);
+  h.current!.fake.pickFiles.mockResolvedValueOnce(["C:\\a\\clip.mov"]);
+  renderInStore(<Convert />);
+  await userEvent.click(screen.getByRole("button", { name: /Vídeos del iPhone/ }));
+  expect(h.current!.fake.pickFiles).toHaveBeenCalledWith([{ name: "MOV", extensions: ["mov"] }], true);
+  expect(await screen.findByRole("button", { name: "Vídeo MP4" })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("button", { name: "Convertir a MP4" })).toBeEnabled();
+});
+
+test("cancelar el selector de un ejemplo no cambia nada", async () => {
+  renderInStore(<Convert />);
+  await userEvent.click(screen.getByRole("button", { name: /Word a PDF/ }));
+  expect(screen.getByRole("button", { name: /Suelta aquí lo que quieras convertir/ })).toBeInTheDocument();
+  expect(h.current!.fake.convertTargets).not.toHaveBeenCalled();
+});

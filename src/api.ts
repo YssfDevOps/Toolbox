@@ -30,7 +30,24 @@ export interface Settings {
   alwaysReceive: boolean;
   theme: "system" | "light" | "dark";
   welcomed: boolean;
+  /** Avisar cuando haya una versión nueva de Toolbox. */
+  appUpdateCheck: boolean;
 }
+
+export interface AppRelease {
+  version: string;
+  installerName: string;
+  installerUrl: string;
+  sumsUrl: string;
+  size: number;
+  notes: string;
+}
+
+export type AppUpdateCheck =
+  | { result: "upToDate"; version: string }
+  | { result: "available"; current: string; release: AppRelease }
+  | { result: "offline" }
+  | { result: "error"; message: string };
 
 export interface FileInfo {
   path: string;
@@ -176,6 +193,10 @@ export const api = {
     invoke<number>("download_start", { url, title, choice, outDir }),
   ytdlpStatus: () => invoke<YtdlpStatus>("ytdlp_status"),
   ytdlpCheckNow: () => invoke<UpdateOutcome>("ytdlp_check_now"),
+  appUpdateCheck: () => invoke<AppUpdateCheck>("app_update_check"),
+  appUpdateInstall: () => invoke<void>("app_update_install"),
+  onAppUpdateProgress: async (cb: (p: { done: number; total: number }) => void) =>
+    listen<{ done: number; total: number }>("app-update-progress", (e) => cb(e.payload)),
   engineVersions: () => invoke<EngineInfo[]>("engine_versions"),
   onYtdlpUpdate: async (cb: (o: UpdateOutcome) => void) => listen<UpdateOutcome>("ytdlp-update", (e) => cb(e.payload)),
   pdfStart: (paths: string[], op: PdfOp, outDir: string | null, name: string | null = null) =>

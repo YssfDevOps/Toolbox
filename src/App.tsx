@@ -1,4 +1,4 @@
-import { Activity, ArrowLeftRight, Download, FileText, LayoutGrid, Send as SendIcon, Settings as SettingsIcon, ShieldCheck } from "lucide-react";
+import { Activity, ArrowLeftRight, Download, FileText, LayoutGrid, Send as SendIcon, Settings as SettingsIcon, ShieldCheck, Sparkles } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { api } from "./api";
 import Incoming from "./components/Incoming";
@@ -38,7 +38,7 @@ const ALL = [...SECTIONS, SETTINGS];
 
 
 function Shell() {
-  const { section, go, settings, jobs, setActivityOpen } = useStore();
+  const { section, go, settings, jobs, setActivityOpen, appUpdate } = useStore();
   const [visited, setVisited] = useState<Set<Section>>(new Set([section]));
   const [warning, setWarning] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -117,6 +117,15 @@ function Shell() {
           <div className="nav-spacer" />
         </div>
         <div className="nav-spacer" />
+        {appUpdate?.result === "available" && (
+          <button type="button" className="update-pill" onClick={() => go("settings")} title={`Toolbox ${appUpdate.release.version} está disponible`}>
+            <Sparkles size={16} />
+            <span>
+              <strong>Versión {appUpdate.release.version}</strong>
+              <small>Actualizar en un clic</small>
+            </span>
+          </button>
+        )}
         <div className="sidebar-foot" role="tablist" aria-orientation="vertical" onKeyDown={onKeyDown}>
           {navButton(SETTINGS)}
           <p className="privacy-pill" title="Tus archivos se procesan en este PC. Solo Descargar usa internet.">
@@ -128,6 +137,9 @@ function Shell() {
 
       <main className="main">
         <header className="topbar" data-scrolled={scrolled}>
+          <span className="topbar-icon" aria-hidden="true">
+            {current.icon}
+          </span>
           <div className="topbar-titles">
             <h1>{current.title}</h1>
             <p className="lede">{current.lede}</p>

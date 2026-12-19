@@ -2,6 +2,7 @@ import { describeUpdate } from "./describeUpdate";
 import { CircleCheck, Download, FolderOpen, LoaderCircle, Monitor, Moon, RefreshCw, RotateCcw, ShieldAlert, ShieldCheck, Sun } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { api, type ComponentId, type EngineInfo, type YtdlpStatus } from "../api";
+import AppUpdate from "../components/AppUpdate";
 import { formatSize } from "../components/files";
 import { COMPONENT_LOOK, engineName, InstallProgress } from "../components/Setup";
 import { useStore } from "../store";
@@ -69,7 +70,7 @@ export default function Settings() {
   const missing = setup?.components.filter((c) => !c.installed) ?? [];
 
   return (
-    <div className="page">
+    <div className="page settings-page">
       <section className="settings-section">
         <h2>Apariencia</h2>
         <Setting title="Tema" text="Por defecto sigue al de Windows.">
@@ -90,6 +91,11 @@ export default function Settings() {
             ))}
           </div>
         </Setting>
+      </section>
+
+      <section className="settings-section">
+        <h2>Toolbox</h2>
+        <AppUpdate />
       </section>
 
       <section className="settings-section">
@@ -225,7 +231,7 @@ export default function Settings() {
           title={setup?.firewall ? "Componentes sin acceso a internet" : "Bloquear internet a los componentes"}
           text={
             setup?.firewall
-              ? "El cortafuegos de Windows impide que se conecten. Solo Descargar y su actualizador usan la red, y el móvil puede enviarte archivos en redes privadas."
+              ? "El cortafuegos de Windows impide que se conecten. Solo Descargar, las actualizaciones y la búsqueda de versiones nuevas usan la red, y el móvil puede enviarte archivos en redes privadas."
               : "Pide a Windows que impida que los componentes se conecten a internet. Hay que repetirlo al instalar componentes nuevos. Windows te pedirá permiso de administrador."
           }
         >
@@ -295,7 +301,7 @@ export default function Settings() {
 
       <section className="settings-section">
         <h2>Acerca de</h2>
-        <Setting title={`Toolbox ${info?.version ?? ""}`} text="Software libre. Usa FFmpeg, ImageMagick, Pandoc, LibreOffice, yt-dlp, Stirling-PDF, Tesseract y OpenJellyKit, cada uno con su licencia." />
+        <Setting title="Software libre" text="Toolbox usa FFmpeg, ImageMagick, Pandoc, LibreOffice, yt-dlp, Stirling-PDF, Tesseract y OpenJellyKit, cada uno con su licencia." />
       </section>
     </div>
   );

@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { api, type JobView } from "../api";
 import { useStore } from "../store";
 import { baseName, plural } from "./files";
+import { SideCard } from "./Layout";
 
 const STATE_TEXT: Record<JobView["state"], string> = {
   queued: "En cola",
@@ -108,28 +109,38 @@ export function ResultItem({ job, showKind = false }: { job: JobView; showKind?:
   );
 }
 
-/** Resultados de una sección (los más recientes primero). */
-export function SectionResults({ kind, title = "Resultados" }: { kind: JobView["kind"]; title?: string }) {
+/** Resultados de una sección (los más recientes primero). `empty`: texto cuando aún no hay nada (solo en pantallas anchas). */
+export function SectionResults({ kind, title = "Resultados", empty }: { kind: JobView["kind"]; title?: string; empty?: string }) {
   const { jobs, dismissJobs } = useStore();
   const mine = jobs.filter((j) => j.kind === kind).reverse();
-  if (!mine.length) return null;
+  if (!mine.length) {
+    if (!empty) return null;
+    return (
+      <SideCard title={title} icon={<Inbox size={16} />} wideOnly>
+        <p className="side-empty">{empty}</p>
+      </SideCard>
+    );
+  }
   const finished = mine.filter((j) => j.state !== "running" && j.state !== "queued").length;
+  const running = mine.length - finished;
   return (
-    <section className="block" aria-label={title}>
-      <div className="block-head">
-        <h2>{title}</h2>
-        {finished > 1 && (
+    <SideCard
+      title={title}
+      icon={running ? <LoaderCircle size={16} className="spin" /> : <Check size={16} />}
+      action={
+        finished > 1 ? (
           <button type="button" className="btn small quiet" onClick={() => mine.forEach((j) => j.state !== "running" && j.state !== "queued" && dismissJobs(j.id))}>
             Limpiar terminados
           </button>
-        )}
-      </div>
+        ) : undefined
+      }
+    >
       <ul className="results">
         {mine.slice(0, 30).map((j) => (
           <ResultItem key={j.id} job={j} />
         ))}
       </ul>
-    </section>
+    </SideCard>
   );
 }
 

@@ -105,3 +105,23 @@ test("una actualización con hash incorrecto avisa en toda la app", async () => 
   await userEvent.click(screen.getByRole("tab", { name: "Ajustes" }));
   expect(screen.getByRole("alert")).toBeInTheDocument();
 });
+
+test("al abrir, avisa en la barra lateral si hay una versión nueva y lleva a Ajustes", async () => {
+  h.current!.fake.settingsGet.mockResolvedValue({ ...SETTINGS, appUpdateCheck: true });
+  h.current!.fake.appUpdateCheck.mockResolvedValue({
+    result: "available",
+    current: "0.3.0",
+    release: { version: "0.4.0", installerName: "x.exe", installerUrl: "", sumsUrl: "", size: 0, notes: "" },
+  });
+  render(<App />);
+  const pill = await screen.findByRole("button", { name: /Versión 0.4.0/ }, { timeout: 6000 });
+  await userEvent.click(pill);
+  expect(screen.getByRole("tab", { name: "Ajustes" })).toHaveAttribute("aria-selected", "true");
+}, 10000);
+
+test("con el aviso apagado no se consulta nada al abrir", async () => {
+  render(<App />);
+  await waitFor(() => expect(h.current!.fake.settingsGet).toHaveBeenCalled());
+  await new Promise((r) => setTimeout(r, 4300));
+  expect(h.current!.fake.appUpdateCheck).not.toHaveBeenCalled();
+}, 10000);

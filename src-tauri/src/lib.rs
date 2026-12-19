@@ -1,3 +1,4 @@
+pub mod app_update;
 pub mod commands;
 pub mod convert;
 pub mod download;
@@ -85,6 +86,8 @@ pub fn run() {
             }
         }))
         .plugin(tauri_plugin_dialog::init())
+        // Recuerda el tamaño, la posición y si la ventana estaba maximizada.
+        .plugin(tauri_plugin_window_state::Builder::default().with_denylist(&[utilities::WINDOW]).build())
         .setup(move |app| {
             // Solo la primera instancia llega aquí: es seguro vaciar los temporales.
             temp::purge(&paths);
@@ -124,6 +127,8 @@ pub fn run() {
                 send,
                 setup: Mutex::new(None),
                 utilities_preparing: preparing,
+                app_update: Mutex::new(None),
+                app_updating: std::sync::atomic::AtomicBool::new(false),
             });
             if settings.ytdlp_auto_update {
                 let handle = app.handle().clone();
@@ -166,6 +171,8 @@ pub fn run() {
             commands::download_start,
             commands::ytdlp_status,
             commands::ytdlp_check_now,
+            commands::app_update_check,
+            commands::app_update_install,
             commands::engine_versions,
             commands::pdf_start,
             commands::read_pdf,

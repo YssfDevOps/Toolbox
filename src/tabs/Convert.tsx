@@ -1,9 +1,10 @@
-import { ArrowLeftRight, Shuffle } from "lucide-react";
+import { ArrowLeftRight, Check, Layers, ShieldCheck, Shuffle } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { api, type ComponentId, type Target } from "../api";
 import ActionBar from "../components/ActionBar";
 import FileTray from "../components/FileTray";
-import { kindOf, plural } from "../components/files";
+import { addPaths, kindOf, plural } from "../components/files";
+import { SideCard, Split } from "../components/Layout";
 import { SectionResults } from "../components/Results";
 import { Gate } from "../components/Setup";
 
@@ -34,6 +35,46 @@ const IDEAS: [string, string, string][] = [
   ["xlsx", "csv", "Hojas de cálculo a texto"],
 ];
 
+/** Qué entra, de un vistazo. */
+const FORMATS: [string, string[]][] = [
+  ["Vídeo", ["mp4", "mov", "mkv", "webm", "avi", "gif"]],
+  ["Audio", ["mp3", "m4a", "wav", "flac", "ogg"]],
+  ["Imagen", ["jpg", "png", "heic", "webp", "avif"]],
+  ["Documento", ["docx", "xlsx", "pptx", "odt", "md"]],
+];
+
+function Formats() {
+  return (
+    <SideCard title="Qué puedes convertir" icon={<Layers size={16} />} wideOnly>
+      <dl className="formats">
+        {FORMATS.map(([name, exts]) => (
+          <div key={name}>
+            <dt>{name}</dt>
+            <dd>
+              {exts.map((e) => (
+                <span key={e} className="ext" data-kind={kindOf(`x.${e}`)}>
+                  {e.toUpperCase()}
+                </span>
+              ))}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <ul className="checklist">
+        <li>
+          <Check size={15} /> El original no se toca
+        </li>
+        <li>
+          <Check size={15} /> Nunca se sobrescribe nada
+        </li>
+        <li>
+          <ShieldCheck size={15} /> Sin subir nada a internet
+        </li>
+      </ul>
+    </SideCard>
+  );
+}
+
 function MaybeGate({ need, children }: { need: ComponentId | null; children: ReactNode }) {
   return need ? (
     <Gate need={need} what={WHAT[need]}>
@@ -51,11 +92,14 @@ export default function Convert() {
   const [outDir, setOutDir] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Formato elegido desde un ejemplo: se marca solo en cuanto se sabe que sirve. */
+  const [wanted, setWanted] = useState<string | null>(null);
 
   useEffect(() => {
     setError(null);
     if (files.length === 0) {
       setTargets(null);
+      setWanted(null);
       return;
     }
     let alive = true;
@@ -64,7 +108,7 @@ export default function Convert() {
       .then((t) => {
         if (!alive) return;
         setTargets(t);
-        setChosen((c) => (c && t.some((x) => x.ext === c) ? c : null));
+        setChosen((c) => (c && t.some((x) => x.ext === c) ? c : wanted && t.some((x) => x.ext === wanted) ? wanted : null));
       })
       .catch((e) => alive && setError(String(e)));
     return () => {
@@ -75,6 +119,14 @@ export default function Convert() {
   const target = targets?.find((t) => t.ext === chosen) ?? null;
   const groups = useMemo(() => GROUPS.map((g) => ({ ...g, items: (targets ?? []).filter(g.test) })).filter((g) => g.items.length), [targets]);
   const mixed = new Set(files.map(kindOf)).size > 1;
+
+  async function fromIdea(from: string, to: string) {
+    const exts = from === "jpg" ? ["jpg", "jpeg"] : [from];
+    const picked = await api.pickFiles([{ name: from.toUpperCase(), extensions: exts }], true).catch(() => [] as string[]);
+    if (!picked.length) return;
+    setWanted(to);
+    setFiles((f) => addPaths(f, picked));
+  }
 
   async function start() {
     if (!chosen) return;
@@ -92,7 +144,14 @@ export default function Convert() {
   }
 
   return (
-    <div className="page">
+    <Split
+      side={
+        <>
+          <SectionResults kind="convert" title="Conversiones" empty="Aquí aparecerá lo que conviertas, con botones para abrirlo o verlo en su carpeta." />
+          <Formats />
+        </>
+      }
+    >
       <FileTray
         files={files}
         onChange={setFiles}
@@ -104,9 +163,10 @@ export default function Convert() {
       {files.length === 0 && (
         <section className="ideas" aria-labelledby="ideas-h">
           <h2 id="ideas-h">Lo más habitual</h2>
+          <p className="muted small">Pulsa uno para elegir los archivos con el formato ya marcado.</p>
           <div className="idea-grid">
             {IDEAS.map(([from, to, text]) => (
-              <div key={from + to} className="idea">
+              <button key={from + to} type="button" className="idea" onClick={() => fromIdea(from, to)} title={`Elegir archivos ${from.toUpperCase()} para pasarlos a ${to.toUpperCase()}`}>
                 <span className="ext" data-kind={kindOf(`x.${from}`)}>
                   {from.toUpperCase()}
                 </span>
@@ -115,7 +175,7 @@ export default function Convert() {
                   {to.toUpperCase()}
                 </span>
                 <small>{text}</small>
-              </div>
+              </button>
             ))}
           </div>
         </section>
@@ -171,8 +231,6 @@ export default function Convert() {
         </MaybeGate>
       )}
       {error && files.length === 0 && <p className="callout error">{error}</p>}
-
-      <SectionResults kind="convert" />
-    </div>
+    </Split>
   );
 }
