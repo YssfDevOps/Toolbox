@@ -1,17 +1,21 @@
-import { Activity, ArrowLeftRight, Download, FileText, LayoutGrid, Send as SendIcon, Settings as SettingsIcon, ShieldCheck, Wrench } from "lucide-react";
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Activity, ArrowLeftRight, Download, FileText, LayoutGrid, Send as SendIcon, Settings as SettingsIcon, ShieldCheck } from "lucide-react";
+import { lazy, Suspense, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { api } from "./api";
 import Incoming from "./components/Incoming";
+import Logo from "./components/Logo";
 import { ActivityDrawer, Toasts } from "./components/Results";
 import { Welcome } from "./components/Setup";
 import { StoreProvider, useStore, type Section } from "./store";
 import { VisibleCtx } from "./visibility";
 import Convert from "./tabs/Convert";
-import DownloadTab from "./tabs/Download";
-import Pdf from "./tabs/Pdf";
-import Send from "./tabs/Send";
-import Settings, { describeUpdate } from "./tabs/Settings";
-import Utilities from "./tabs/Utilities";
+import { describeUpdate } from "./tabs/describeUpdate";
+
+// Convertir se abre al arrancar; las demás secciones se cargan la primera vez que se visitan.
+const DownloadTab = lazy(() => import("./tabs/Download"));
+const Pdf = lazy(() => import("./tabs/Pdf"));
+const Send = lazy(() => import("./tabs/Send"));
+const Settings = lazy(() => import("./tabs/Settings"));
+const Utilities = lazy(() => import("./tabs/Utilities"));
 
 interface SectionDef {
   id: Section;
@@ -94,6 +98,7 @@ function Shell() {
       aria-controls={`panel-${s.id}`}
       tabIndex={s.id === section ? 0 : -1}
       onClick={() => go(s.id)}
+      title={s.label}
     >
       <span className="nav-icon">{s.icon}</span>
       <span className="nav-label">{s.label}</span>
@@ -104,9 +109,7 @@ function Shell() {
     <div className="shell" data-section={section}>
       <nav className="sidebar" aria-label="Secciones">
         <div className="brand">
-          <span className="brand-mark" aria-hidden="true">
-            <Wrench size={17} />
-          </span>
+          <Logo size={32} className="brand-mark" />
           <span className="brand-name">Toolbox</span>
         </div>
         <div role="tablist" aria-orientation="vertical" className="nav" onKeyDown={onKeyDown}>
@@ -148,7 +151,9 @@ function Shell() {
         <div className="content" ref={content} onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 4)}>
           {ALL.filter((s) => visited.has(s.id)).map((s) => (
             <div key={s.id} id={`panel-${s.id}`} role="tabpanel" aria-labelledby={`tab-${s.id}`} hidden={s.id !== section}>
-              <VisibleCtx.Provider value={s.id === section}>{s.render()}</VisibleCtx.Provider>
+              <VisibleCtx.Provider value={s.id === section}>
+                <Suspense fallback={<div className="page" aria-busy="true" />}>{s.render()}</Suspense>
+              </VisibleCtx.Provider>
             </div>
           ))}
         </div>

@@ -1,6 +1,6 @@
 [package]
 name = "toolbox"
-version = "0.2.0"
+version = "0.3.0"
 description = "Toolbox: convertir, descargar, PDF y enviar, todo en tu PC"
 edition = "2024"
 publish = false

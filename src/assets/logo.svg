@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b2f3d"/>
+      <stop offset="1" stop-color="#13151c"/>
+    </linearGradient>
+    <linearGradient id="box" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e6e8ef"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="232" fill="url(#bg)"/>
+  <rect x="3" y="3" width="1018" height="1018" rx="229" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="6"/>
+  <!-- herramientas: una por sección -->
+  <rect x="236" y="268" width="96" height="340" rx="48" fill="#5b6cf0"/>
+  <rect x="352" y="196" width="96" height="412" rx="48" fill="#f29a2e"/>
+  <rect x="464" y="300" width="96" height="308" rx="48" fill="#e5475e"/>
+  <rect x="576" y="228" width="96" height="380" rx="48" fill="#14a988"/>
+  <rect x="692" y="292" width="96" height="316" rx="48" fill="#8b65ea"/>
+  <!-- caja -->
+  <path d="M176 500h672l-28 256a72 72 0 0 1-72 64H276a72 72 0 0 1-72-64z" fill="url(#box)"/>
+  <rect x="160" y="468" width="704" height="92" rx="40" fill="#ffffff"/>
+  <rect x="452" y="604" width="120" height="44" rx="22" fill="#2b2f3d" opacity=".9"/>
+</svg>

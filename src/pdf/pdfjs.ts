@@ -1,9 +1,15 @@
 // pdf.js empaquetado en local: sin CDN y sin XFA. La CSP de la app no permite eval.
-import * as pdfjs from "pdfjs-dist";
+// Se carga solo al abrir el primer PDF: así la app arranca antes.
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 
-pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+let lib: Promise<typeof import("pdfjs-dist")> | null = null;
+function pdfjs() {
+  return (lib ??= import("pdfjs-dist").then((m) => {
+    m.GlobalWorkerOptions.workerSrc = workerUrl;
+    return m;
+  }));
+}
 
 export type Doc = PDFDocumentProxy;
 
@@ -13,8 +19,8 @@ export interface PageInfo {
   rotation: number;
 }
 
-export function openPdf(data: Uint8Array): Promise<Doc> {
-  return pdfjs.getDocument({
+export async function openPdf(data: Uint8Array): Promise<Doc> {
+  return (await pdfjs()).getDocument({
     data,
     enableXfa: false,
     cMapUrl: "/pdfjs/cmaps/",
@@ -52,4 +58,12 @@ export async function pageTexts(doc: Doc): Promise<string[]> {
     out.push(tc.items.map((it) => ("str" in it ? it.str : "")).join(" "));
   }
   return out;
+}
+
+/** Explicación para personas de por qué no se abre un PDF. */
+export function pdfError(e: unknown): string {
+  const name = (e as { name?: string } | null)?.name ?? "";
+  if (name === "PasswordException") return "Este PDF tiene contraseña. Quítasela primero con la herramienta «Quitar contraseña» y vuelve a intentarlo.";
+  if (name === "InvalidPDFException") return "No se puede abrir: el archivo está vacío, dañado o no es un PDF de verdad. Prueba con «Reparar».";
+  return `No se ha podido abrir el PDF (${e instanceof Error ? e.message : String(e)}).`;
 }

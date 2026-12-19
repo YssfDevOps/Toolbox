@@ -1,5 +1,5 @@
 import {
-  ArrowDownUp, ChevronRight, Combine, Contrast, Crop, Droplet, EyeOff, FileInput, FileMinus, FileOutput, FileType, FormInput, GitCompare, Globe, Hash,
+  ArrowDownUp, ChevronRight, Combine, Contrast, Crop, Droplet, EyeOff, FileInput, FileText, FileMinus, FileOutput, FileType, FormInput, GitCompare, Globe, Hash,
   ImagePlus, Images, Layers, LayoutGrid, Lock, LockOpen, Minimize2, PencilRuler, PenLine, Presentation, RotateCw, ScanText, Scissors, Search, Sheet,
   SunMoon, Tags, Wrench,
 } from "lucide-react";
@@ -14,7 +14,7 @@ import BoxCanvas from "../pdf/BoxCanvas";
 import { compare, hasChanges, type PageDiff } from "../pdf/compare";
 import { toPdfArea, type Rect } from "../pdf/coords";
 import PageGrid from "../pdf/PageGrid";
-import { openPdf, pageInfo, pageTexts, renderPage, type Doc, type PageInfo } from "../pdf/pdfjs";
+import { openPdf, pageInfo, pageTexts, pdfError, renderPage, type Doc, type PageInfo } from "../pdf/pdfjs";
 
 type AcceptKind = "pdf" | "pdfs" | "images" | "office" | "html" | "two";
 
@@ -191,7 +191,7 @@ export default function Pdf() {
               <ChevronRight size={14} />
               <span aria-current="page">{tool.label}</span>
             </nav>
-            {tool.accept === "two" ? <Compare onOcr={() => setToolId("ocr")} /> : <ToolPanel key={tool.id} tool={tool} />}
+            {tool.accept === "two" ? <Compare tool={tool} onOcr={() => setToolId("ocr")} /> : <ToolPanel key={tool.id} tool={tool} />}
           </>
         )}
       </Gate>
@@ -221,7 +221,7 @@ function usePdfDoc(path: string | null, thumbWidth: number) {
           if (alive) setThumbs((t) => ({ ...t, [i]: url }));
         }
       } catch (e) {
-        if (alive) setError(`No se ha podido abrir el PDF: ${String(e)}`);
+        if (alive) setError(pdfError(e));
       }
     })();
     return () => {
@@ -251,6 +251,18 @@ function Choices<V extends string | number>({ value, onChange, options, label }:
             {text}
           </button>
         ))}
+      </div>
+    </div>
+  );
+}
+
+function ToolHeader({ tool }: { tool: Tool }) {
+  return (
+    <div className="tool-head">
+      <span className="tool-icon">{tool.icon}</span>
+      <div>
+        <h2>{tool.label}</h2>
+        <p>{tool.hint}.</p>
       </div>
     </div>
   );
@@ -393,15 +405,7 @@ function ToolPanel({ tool }: { tool: Tool }) {
 
   return (
     <>
-      <div className="block-head">
-        <span className="tool-icon" style={{ width: 40, height: 40 }}>
-          {tool.icon}
-        </span>
-        <div className="stack" style={{ gap: 0 }}>
-          <h2 style={{ fontSize: 20 }}>{tool.label}</h2>
-          <span className="muted">{tool.hint}.</span>
-        </div>
-      </div>
+      <ToolHeader tool={tool} />
 
       <FileTray
         files={files}
@@ -419,8 +423,13 @@ function ToolPanel({ tool }: { tool: Tool }) {
 
       {files.length > 0 && (
         <>
-          {docError && <p className="callout error">{docError}</p>}
-          {options()}
+          {docError && (needsGrid || needsCanvas) ? (
+            <p className="callout error" role="alert">
+              {docError}
+            </p>
+          ) : (
+            options()
+          )}
           <ActionBar
             outDir={outDir}
             onOutDir={setOutDir}
@@ -429,6 +438,7 @@ function ToolPanel({ tool }: { tool: Tool }) {
             label={tool.action}
             icon={tool.icon}
             onRun={run}
+            disabled={!!docError && (needsGrid || needsCanvas)}
             busy={busy}
             error={error}
             note={tool.suffix === null ? "Se crean varios archivos, numerados, en la carpeta elegida." : undefined}
@@ -659,7 +669,7 @@ function PageCanvas(props: {
   );
 }
 
-function Compare({ onOcr }: { onOcr: () => void }) {
+function Compare({ tool, onOcr }: { tool: Tool; onOcr: () => void }) {
   const [a, setA] = useState<string | null>(null);
   const [b, setB] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -690,7 +700,7 @@ function Compare({ onOcr }: { onOcr: () => void }) {
         setResult(null);
       } else setResult(compare(ta, tb));
     } catch (e) {
-      setError(`No se ha podido leer el PDF: ${String(e)}`);
+      setError(pdfError(e));
     } finally {
       setBusy(false);
     }
@@ -700,15 +710,25 @@ function Compare({ onOcr }: { onOcr: () => void }) {
 
   return (
     <>
+      <ToolHeader tool={tool} />
       <div className="pick-two">
-        <button type="button" className="pick-slot" data-filled={!!a} onClick={() => pick(setA)} aria-label="Elegir el PDF original">
-          <span>Versión original</span>
-          <strong>{a ? baseName(a) : "Elegir PDF"}</strong>
-        </button>
-        <button type="button" className="pick-slot" data-filled={!!b} onClick={() => pick(setB)} aria-label="Elegir el PDF nuevo">
-          <span>Versión nueva</span>
-          <strong>{b ? baseName(b) : "Elegir PDF"}</strong>
-        </button>
+        {(
+          [
+            ["Versión original", a, setA, "Elegir el PDF original"],
+            ["Versión nueva", b, setB, "Elegir el PDF nuevo"],
+          ] as const
+        ).map(([label, path, set, aria]) => (
+          <button key={label} type="button" className="pick-slot" data-filled={!!path} onClick={() => pick(set)} aria-label={aria}>
+            <span className="pick-icon">
+              <FileText size={20} />
+            </span>
+            <span className="pick-text">
+              <span>{label}</span>
+              <strong title={path ?? undefined}>{path ? baseName(path) : "Elegir PDF"}</strong>
+            </span>
+            {path && <span className="pick-change">Cambiar</span>}
+          </button>
+        ))}
       </div>
       <div className="row">
         <button type="button" className="btn primary big" disabled={busy || !a || !b} onClick={run}>

@@ -31,17 +31,17 @@ export default function Download() {
   const [height, setHeight] = useState<number | null>(null);
   const [outDir, setOutDir] = useState<string | null>(null);
 
-  async function probe(e: FormEvent) {
-    e.preventDefault();
+  async function probe(e?: FormEvent, value = url) {
+    e?.preventDefault();
     setInfo(null);
     setError(null);
-    if (!isWebLink(url)) {
+    if (!isWebLink(value)) {
       setError("Pega un enlace completo, que empiece por http:// o https://");
       return;
     }
     setProbing(true);
     try {
-      setInfo(await api.downloadProbe(url.trim()));
+      setInfo(await api.downloadProbe(value.trim()));
       setHeight(null);
     } catch (err) {
       setError(String(err));
@@ -90,6 +90,16 @@ export default function Download() {
                 setUrl(e.target.value);
                 if (info) setInfo(null);
               }}
+              onPaste={(e) => {
+                // Al pegar un enlace completo en la caja vacía se busca sin más.
+                const text = e.clipboardData.getData("text").trim();
+                if (!url.trim() && isWebLink(text) && !probing) {
+                  e.preventDefault();
+                  setUrl(text);
+                  probe(undefined, text);
+                }
+              }}
+              autoFocus
             />
           </div>
           {url && !probing && (
@@ -172,6 +182,23 @@ export default function Download() {
               busy={starting}
             />
           </>
+        )}
+
+        {!info && !probing && (
+          <ol className="steps" aria-label="Cómo se usa">
+            <li className="step">
+              <strong>Copia el enlace</strong>
+              <span>En YouTube y otras webs: Compartir → Copiar enlace.</span>
+            </li>
+            <li className="step">
+              <strong>Pégalo arriba</strong>
+              <span>Con Ctrl+V. Se busca al momento.</span>
+            </li>
+            <li className="step">
+              <strong>Elige vídeo o audio</strong>
+              <span>Y la calidad. Se guarda en tu carpeta de Descargas.</span>
+            </li>
+          </ol>
         )}
 
         {!info && !error && (

@@ -106,10 +106,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .shell { display: grid; grid-template-columns: 224px minmax(0, 1fr); height: 100vh; }
 .sidebar { display: flex; flex-direction: column; gap: 4px; padding: 14px 10px 12px; min-height: 0; }
 .brand { display: flex; align-items: center; gap: 10px; padding: 6px 10px 16px; }
-.brand-mark {
-  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px;
-  background: var(--ink); color: var(--bg);
-}
+.brand-mark { flex: none; display: block; filter: drop-shadow(0 1px 2px rgb(20 24 34 / 25%)); }
 .brand-name { font: 650 19px/1 var(--font-display); letter-spacing: -0.01em; }
 .nav { display: grid; gap: 2px; }
 .nav-item {
@@ -176,6 +173,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .btn svg { flex: none; }
 .btn.primary { border-color: transparent; background: var(--accent); color: var(--accent-ink); box-shadow: 0 1px 2px color-mix(in oklab, var(--accent) 40%, transparent); }
 .btn.primary:hover:not(:disabled) { background: color-mix(in oklab, var(--accent) 88%, var(--ink)); }
+.btn.primary:disabled { opacity: 1; border-color: var(--line); background: var(--sunken); color: var(--ink-3); box-shadow: none; }
 .btn.big { min-height: 44px; padding: 0 22px; border-radius: var(--r-m); font-size: 15px; }
 .btn.quiet { border-color: transparent; background: transparent; color: var(--ink-2); }
 .btn.quiet:hover:not(:disabled) { background: color-mix(in oklab, var(--ink) 6%, transparent); color: var(--ink); border-color: transparent; }
@@ -393,6 +391,7 @@ input[type="range"] { accent-color: var(--accent); }
 .welcome { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 24px; overflow: auto; background: var(--bg); }
 .welcome-card { display: grid; gap: 22px; width: min(720px, 100%); padding: 36px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); box-shadow: var(--pop); }
 .welcome-head { display: grid; gap: 10px; }
+.welcome-logo { display: block; margin-bottom: 6px; filter: drop-shadow(0 6px 14px rgb(20 24 34 / 25%)); }
 .welcome-head h1 { font: 650 34px/1.08 var(--font-display); letter-spacing: -0.02em; }
 .welcome-head p { color: var(--ink-2); font-size: 15px; max-width: 60ch; }
 .comp-list { display: grid; gap: 8px; }
@@ -463,11 +462,23 @@ input[type="range"] { accent-color: var(--accent); }
 .diff-head { margin-bottom: 4px; color: var(--ink-3); font-size: 12px; font-weight: 600; }
 .diff-removed { background: var(--danger-soft); color: var(--danger); text-decoration: line-through; border-radius: 3px; }
 .diff-added { background: var(--ok-soft); color: var(--ok); border-radius: 3px; }
-.pick-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.pick-slot { display: grid; gap: 6px; justify-items: start; padding: 16px; border: 1.5px dashed var(--line-strong); border-radius: var(--r-m); background: var(--sunken); text-align: left; cursor: pointer; }
-.pick-slot[data-filled="true"] { border-style: solid; background: var(--surface); }
-.pick-slot span { color: var(--ink-3); font-size: 12.5px; }
-.pick-slot strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.pick-slot {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 16px;
+  border: 1.5px dashed var(--line-strong); border-radius: var(--r-m); background: var(--sunken); color: var(--ink);
+  text-align: left; cursor: pointer; transition: border-color .15s, background .15s;
+}
+.pick-slot:hover { border-color: var(--accent); background: var(--accent-soft); }
+.pick-slot[data-filled="true"] { border-style: solid; border-color: var(--line); background: var(--surface); }
+.pick-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); }
+.pick-text { display: grid; gap: 2px; min-width: 0; }
+.pick-text > span { color: var(--ink-3); font-size: 12.5px; }
+.pick-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-change { color: var(--accent); font-size: 13px; font-weight: 600; }
+.tool-head { display: flex; align-items: center; gap: 14px; }
+.tool-head .tool-icon { width: 44px; height: 44px; border-radius: 12px; }
+.tool-head h2 { font: 650 21px/1.2 var(--font-display); letter-spacing: -0.01em; }
+.tool-head p { color: var(--ink-3); }
 
 /* ---------- Descargar ---------- */
 .url-bar { display: flex; gap: 8px; }
@@ -540,3 +551,22 @@ input[type="range"] { accent-color: var(--accent); }
 .log li { padding: 4px 0; color: var(--ink-3); }
 .banner { display: flex; align-items: center; gap: 12px; margin: 0 32px 12px; padding: 10px 14px; border-radius: var(--r-m); background: var(--danger-soft); color: var(--danger); }
 .banner .btn { margin-left: auto; }
+
+/* ---------- Ayuda en los estados vacíos ---------- */
+.ideas { display: grid; gap: 12px; }
+.ideas h2 { color: var(--ink-2); font: 600 13px/1.3 var(--font-ui); letter-spacing: .02em; text-transform: uppercase; }
+.idea-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.idea {
+  display: grid; grid-template-columns: auto auto auto minmax(0, 1fr); align-items: center; gap: 8px;
+  padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--surface);
+}
+.idea .arrow { color: var(--ink-3); }
+.idea small { color: var(--ink-3); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; counter-reset: step; }
+.step { display: grid; align-content: start; gap: 4px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--sunken); }
+.step::before {
+  counter-increment: step; content: counter(step); display: grid; place-items: center; width: 26px; height: 26px; margin-bottom: 6px;
+  border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 13px;
+}
+.step strong { font-weight: 600; }
+.step span { color: var(--ink-3); font-size: 13px; }

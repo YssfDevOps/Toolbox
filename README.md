@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/logo.svg" alt="" width="96">
+
 # Toolbox
 
 **Convert files, download videos, edit PDFs, send things to your phone and use 800+ small tools.
@@ -80,6 +82,9 @@ come from [OpenJellyKit](https://github.com/OpenJellyKit/openjellykit) and work 
   <img src="docs/screenshots/pdf-merge.png" alt="Merging two PDFs: both files in order, a suggested name 'Contrato + Anexo I', and where the result will be saved" width="49%">
 </p>
 <p align="center">
+  <img src="docs/screenshots/pdf-compare.png" alt="Comparing two versions of a contract in dark mode: the rent changed from 850 to 900 and a clause about pets changed" width="98%">
+</p>
+<p align="center">
   <img src="docs/screenshots/download-dark.png" alt="Download in dark mode: a video found from a link, Video or Audio only, and quality from 360p to 4K" width="49%">
   <img src="docs/screenshots/send.png" alt="Send to phone: nearby devices, a drop area for files, and the Send button" width="49%">
 </p>
@@ -97,6 +102,7 @@ come from [OpenJellyKit](https://github.com/OpenJellyKit/openjellykit) and work 
 - **Your choices stay put.** Switch to another section and come back: your files are still there.
 - **One place for everything that's running.** *Activity* lists every job with its progress,
   and lets you cancel, open or clear them.
+- **Helpful from the first second.** Empty screens show common examples and short how-tos, and pasting a link in Download searches it straight away.
 - **Light and dark themes**, following Windows by default.
 
 <p align="center">

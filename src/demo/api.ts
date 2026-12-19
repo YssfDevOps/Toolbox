@@ -21,6 +21,40 @@ const jobs: import("../api").JobView[] = params.has("jobs")
     ]
   : [];
 
+let pdfPick = 0;
+
+/** Un PDF de verdad, pequeño, para ver miniaturas y comparaciones en la demo. */
+function samplePdf(version: 1 | 2): Uint8Array<ArrayBuffer> {
+  const pages = [
+    ["CONTRATO DE ARRENDAMIENTO", "", "Entre Ana Garcia y Inmobiliaria Sol.", `Renta mensual: ${version === 1 ? "850" : "900"} euros.`, "Duracion: 12 meses."],
+    ["CLAUSULAS", "", "1. El pago se hara antes del dia 5.", "2. La fianza es de dos mensualidades.", version === 1 ? "3. Se admiten mascotas." : "3. No se admiten mascotas."],
+    ["ANEXO I", "", "Inventario del piso.", "Firmas de las partes."],
+  ];
+  const objs: string[] = [];
+  const kids = pages.map((_, i) => `${4 + i * 2} 0 R`).join(" ");
+  objs.push("<< /Type /Catalog /Pages 2 0 R >>");
+  objs.push(`<< /Type /Pages /Kids [${kids}] /Count ${pages.length} >>`);
+  objs.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+  pages.forEach((lines, i) => {
+    const text = lines
+      .map((l, j) => `BT /F1 ${j === 0 ? 22 : 13} Tf 72 ${740 - j * 30} Td (${l}) Tj ET`)
+      .concat(["0.85 0.87 0.92 rg 72 420 451 150 re f", "0.35 0.42 0.94 rg 72 380 200 12 re f"])
+      .join("\n");
+    objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents ${5 + i * 2} 0 R >>`);
+    objs.push(`<< /Length ${text.length} >>\nstream\n${text}\nendstream`);
+  });
+  let out = "%PDF-1.4\n";
+  const offsets: number[] = [];
+  objs.forEach((o, i) => {
+    offsets.push(out.length);
+    out += `${i + 1} 0 obj\n${o}\nendobj\n`;
+  });
+  const xref = out.length;
+  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${offsets.map((o) => `${String(o).padStart(10, "0")} 00000 n \n`).join("")}`;
+  out += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  return new Uint8Array(new TextEncoder().encode(out));
+}
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const settings = {
   outputDir: null as string | null,
@@ -141,8 +175,9 @@ export const api: Api = {
     return () => {};
   },
   firewallApply: async () => true,
-  readPdf: async () => new Uint8Array(),
-  pickFilesOf: async () => [],
+  readPdf: async (path) => samplePdf(/v2|nuev/i.test(path) ? 2 : 1),
+  pickFilesOf: async (_name, _ext, multiple) =>
+    multiple === false ? [pdfPick++ % 2 ? "C:\\Users\\Ana\\Documents\\Contrato v2.pdf" : "C:\\Users\\Ana\\Documents\\Contrato v1.pdf"] : [],
   sendStatus: async () => ({
     running: true,
     alias: "PC de Ana",

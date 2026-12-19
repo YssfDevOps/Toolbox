@@ -1,3 +1,4 @@
+import Logo from "./Logo";
 import { CircleCheck, Download, FileText, Film, Image, LoaderCircle, Package, ShieldCheck } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { api, type ComponentId, type ComponentStatus } from "../api";
@@ -174,6 +175,7 @@ export function Welcome({ onClose }: { onClose: () => void }) {
         {step === "pick" ? (
           <>
             <div className="welcome-head">
+              <Logo size={56} className="welcome-logo" />
               <h1 id="welcome-title">Bienvenido a Toolbox</h1>
               <p>
                 Convierte, descarga, trabaja con PDF y envía archivos al móvil. Todo ocurre en este PC: tus archivos no se suben a ningún sitio.

@@ -69,3 +69,19 @@ test("sin el componente de descargas ofrece instalarlo", async () => {
   expect(await screen.findByText("Falta un componente: Descargas")).toBeInTheDocument();
   expect(screen.queryByLabelText("Enlace del vídeo o del audio")).not.toBeInTheDocument();
 });
+
+test("al pegar un enlace en la caja vacía busca sin pulsar nada", async () => {
+  renderInStore(<Download />);
+  const box = await screen.findByLabelText("Enlace del vídeo o del audio");
+  await userEvent.click(box);
+  await userEvent.paste("https://example.org/v");
+  expect(h.current!.fake.downloadProbe).toHaveBeenCalledWith("https://example.org/v");
+  expect(box).toHaveValue("https://example.org/v");
+});
+
+test("pegar algo que no es un enlace solo lo escribe", async () => {
+  renderInStore(<Download />);
+  await userEvent.click(await screen.findByLabelText("Enlace del vídeo o del audio"));
+  await userEvent.paste("hola");
+  expect(h.current!.fake.downloadProbe).not.toHaveBeenCalled();
+});

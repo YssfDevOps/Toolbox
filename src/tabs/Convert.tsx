@@ -24,6 +24,16 @@ const WHAT: Record<ComponentId, string> = {
   pdf: "trabajar con PDF",
 };
 
+/** Ejemplos para quien llega por primera vez. */
+const IDEAS: [string, string, string][] = [
+  ["mov", "mp4", "Vídeos del iPhone"],
+  ["heic", "jpg", "Fotos del iPhone"],
+  ["mp4", "mp3", "Quedarte con el audio"],
+  ["docx", "pdf", "Word a PDF"],
+  ["png", "webp", "Imágenes más ligeras"],
+  ["xlsx", "csv", "Hojas de cálculo a texto"],
+];
+
 function MaybeGate({ need, children }: { need: ComponentId | null; children: ReactNode }) {
   return need ? (
     <Gate need={need} what={WHAT[need]}>
@@ -90,6 +100,26 @@ export default function Convert() {
         hint="Vídeo, audio, imágenes, Word, Excel, PowerPoint, Markdown… También puedes pulsar para elegir los archivos."
         icon={<Shuffle size={24} />}
       />
+
+      {files.length === 0 && (
+        <section className="ideas" aria-labelledby="ideas-h">
+          <h2 id="ideas-h">Lo más habitual</h2>
+          <div className="idea-grid">
+            {IDEAS.map(([from, to, text]) => (
+              <div key={from + to} className="idea">
+                <span className="ext" data-kind={kindOf(`x.${from}`)}>
+                  {from.toUpperCase()}
+                </span>
+                <span className="arrow" aria-label="a">→</span>
+                <span className="ext" data-kind={kindOf(`x.${to}`)}>
+                  {to.toUpperCase()}
+                </span>
+                <small>{text}</small>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {targets && targets.length === 0 && (
         <p className="callout warn">

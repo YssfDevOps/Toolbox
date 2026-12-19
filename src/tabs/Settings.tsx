@@ -1,27 +1,13 @@
+import { describeUpdate } from "./describeUpdate";
 import { CircleCheck, Download, FolderOpen, LoaderCircle, Monitor, Moon, RefreshCw, RotateCcw, ShieldAlert, ShieldCheck, Sun } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { api, type ComponentId, type EngineInfo, type UpdateOutcome, type YtdlpStatus } from "../api";
+import { api, type ComponentId, type EngineInfo, type YtdlpStatus } from "../api";
 import { formatSize } from "../components/files";
 import { COMPONENT_LOOK, engineName, InstallProgress } from "../components/Setup";
 import { useStore } from "../store";
 import { useSectionVisible } from "../visibility";
 
-export function describeUpdate(o: UpdateOutcome): string {
-  switch (o.result) {
-    case "upToDate":
-      return `Ya tienes la última versión (${o.version}).`;
-    case "installed":
-      return `Actualizado de ${o.from} a ${o.to}.`;
-    case "hashMismatch":
-      return `La versión ${o.version} no coincide con su huella SHA-256 oficial. No se ha instalado y se sigue usando la anterior.`;
-    case "offline":
-      return "Sin conexión. Se sigue usando la versión instalada.";
-    case "disabled":
-      return "La actualización automática está apagada.";
-    case "error":
-      return `No se ha podido comprobar: ${o.message}`;
-  }
-}
+export { describeUpdate };
 
 function Setting({ title, text, children, wide }: { title: string; text?: ReactNode; children?: ReactNode; wide?: ReactNode }) {
   return (
